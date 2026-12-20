@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 01 – Leçon 05 | Unités de stockage (HDD, SSD, NVMe) – CFPA Negrine</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Data Show High-Contrast Pedagogical Palette)
+       ========================================================================== */
+    :root {
+      --blue-dark: #0a365c;
+      --blue-primary: #0f4c81;
+      --blue-accent: #1e6fb8;
+      --blue-soft: #e6f0fa;
+      --bg-light: #f4f6f9;
+      --white: #ffffff;
+      --text-main: #182230;
+      --text-muted: #4b5563;
+      --border: #d0d7de;
+      --green: #198754;
+      --green-soft: #e7f6ee;
+      --red: #dc3545;
+      --red-soft: #fcebec;
+      --amber: #d97706;
+      --amber-soft: #fef5e7;
+      --shadow-sm: 0 2px 6px rgba(15, 76, 129, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 76, 129, 0.12);
+      --shadow-lg: 0 14px 34px rgba(15, 76, 129, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-fr: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      --font-ar: "Segoe UI", Tahoma, "Arabic Typesetting", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-fr);
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: var(--font-ar);
+      text-align: right;
+    }
+
+    .ar-inline {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: var(--font-ar);
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue-primary));
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      border-bottom: 3px solid var(--amber);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--amber);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .step-indicator {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .timer-display {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      min-width: 72px;
+      text-align: center;
+      color: #fde68a;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-tool:hover {
+      background: var(--blue-accent);
+    }
+
+    /* Navigation Tabs & Progress Bar */
+    .nav-strip {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.1);
+      color: #dbeafe;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--white);
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--blue-primary);
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SECTIONS
+       ========================================================================== */
+    .container {
+      max-width: 1360px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid var(--blue-soft);
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    .duration-pill {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      border: 1px solid #bfdbfe;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       SECTION 1: ACCUEIL
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 36px;
+      text-align: center;
+    }
+
+    .institution-tag {
+      display: inline-block;
+      background: var(--blue-primary);
+      color: var(--white);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero-title-fr {
+      font-size: clamp(1.5rem, 3vw, 2.3rem);
+      color: var(--blue-dark);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .hero-title-ar {
+      font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+      color: var(--blue-accent);
+      font-weight: 800;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      text-align: left;
+      margin: 24px 0 30px;
+    }
+
+    .meta-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--blue-accent);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-cta {
+      background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+      color: var(--white);
+      padding: 16px 38px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(30, 111, 184, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(30, 111, 184, 0.45);
+    }
+
+    .btn-primary {
+      background: var(--blue-primary);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-accent);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--blue-primary);
+      border: 2px solid var(--blue-primary);
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-soft);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       SECTION 2: INTRODUCTION
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .callout-blue {
+      background: var(--blue-soft);
+      border-left: 6px solid var(--blue-primary);
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .callout-amber {
+      background: var(--amber-soft);
+      border-left: 6px solid var(--amber);
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .svg-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      max-height: 310px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .q-reveal-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .q-reveal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .answer-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--green-soft);
+      border-left: 5px solid var(--green);
+      border-radius: 6px;
+      color: #0f5132;
+      font-weight: 600;
+    }
+
+    .answer-panel.open {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       SECTION 3: PRÉSENTATION & EXPLORATION
+       ========================================================================== */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subtab-btn {
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--blue-primary);
+      border: 2px solid var(--border);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .subtab-btn.active {
+      background: var(--blue-primary);
+      color: var(--white);
+      border-color: var(--blue-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subpanel {
+      display: none;
+    }
+
+    .subpanel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .lesson-card-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+    }
+
+    .card-selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .el-btn {
+      text-align: left;
+      background: var(--white);
+      border: 2px solid var(--border);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .el-btn:hover {
+      border-color: var(--blue-accent);
+      background: var(--blue-soft);
+    }
+
+    .el-btn.active {
+      background: var(--blue-primary);
+      color: var(--white);
+      border-color: var(--blue-primary);
+    }
+
+    .el-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--amber);
+      color: #fff;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .detail-box {
+      background: var(--white);
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .check-box {
+      margin-top: 18px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .check-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-msg.ok {
+      display: block;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #a3cfbb;
+    }
+
+    .feedback-msg.err {
+      display: block;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #f1aeb5;
+    }
+
+    /* Interactive Explorer Hotspots */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .hotspot {
+      cursor: pointer;
+    }
+
+    .hotspot circle.hs-ring {
+      fill: rgba(217, 119, 6, 0.25);
+      stroke: #d97706;
+      stroke-width: 2;
+      transition: all 0.2s ease;
+    }
+
+    .hotspot circle.hs-dot {
+      fill: #0f4c81;
+      stroke: #fff;
+      stroke-width: 2;
+    }
+
+    .hotspot:hover circle.hs-dot,
+    .hotspot.active circle.hs-dot {
+      fill: #d97706;
+    }
+
+    .explorer-info-card {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      min-height: 280px;
+    }
+
+    /* ==========================================================================
+       SECTION 4: ÉVALUATION & SYNTHÈSE
+       ========================================================================== */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-item {
+      padding: 14px;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .match-item:hover {
+      border-color: var(--blue-accent);
+    }
+
+    .match-item.selected {
+      background: var(--blue-soft);
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(30, 111, 184, 0.2);
+    }
+
+    .match-item.matched {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #0f5132;
+      cursor: default;
+    }
+
+    .match-item.wrong {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .qcm-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qcm-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .qcm-opt {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 6px;
+      background: var(--white);
+      border: 2px solid var(--border);
+      font-weight: 600;
+    }
+
+    .qcm-opt:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      background: var(--blue-soft);
+    }
+
+    .qcm-opt.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #0f5132;
+    }
+
+    .qcm-opt.incorrect {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .score-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--blue-primary);
+      color: var(--white);
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-primary);
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    td.blur-cell {
+      cursor: pointer;
+      transition: filter 0.25s ease;
+    }
+
+    td.blur-cell.hidden-ans {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    .section-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .nav-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .lesson-card-grid,
+      .explorer-grid,
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY TOP NAVIGATION BAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">MQ 01 • L05</span>
+        <div>
+          <div class="brand-title">Unités de stockage (HDD, SSD, NVMe)</div>
+          <div class="brand-sub ar-inline">CFPA Saoudi Mohamed Ben Larbi – Negrine</div>
+        </div>
+      </div>
+
+      <div class="step-indicator" id="stepIndicator">Étape 1 / 4 : Accueil</div>
+
+      <div class="toolbar-controls">
+        <div class="timer-box" title="Minuteur global de la séance (120 min)">
+          <span class="timer-display" id="timerDisplay">120:00</span>
+          <button class="btn-tool" id="timerToggleBtn" onclick="toggleTimer()">▶ Start</button>
+          <button class="btn-tool" onclick="resetTimer()">↺</button>
+        </div>
+        <button class="btn-tool" onclick="toggleFullscreen()" title="Plein écran (Data Show)">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <nav class="nav-strip" aria-label="Navigation des étapes">
+      <button class="nav-tab active" onclick="goToSection(0)">1. Accueil</button>
+      <button class="nav-tab" onclick="goToSection(1)">2. Introduction (30m)</button>
+      <button class="nav-tab" onclick="goToSection(2)">3. Présentation (75m)</button>
+      <button class="nav-tab" onclick="goToSection(3)">4. Évaluation (15m)</button>
+    </nav>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ====================================================================
+         SECTION 1 : ACCUEIL
+         ==================================================================== -->
+    <section class="section active" id="sec-0">
+      <div class="hero-card">
+        <div class="institution-tag ar-inline">
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+        <div style="font-size:0.95rem; font-weight:700; color:var(--text-muted); margin-bottom:16px;">
+          CFPA Saoudi Mohamed Ben Larbi – Negrine – Wilaya de Bir El Ater
+        </div>
+
+        <h1 class="hero-title-fr">Installation des unités de stockage (HDD, SSD, NVMe) et lecteurs optiques</h1>
+        <h2 class="hero-title-ar ar">تركيب وحدات التخزين (HDD, SSD, NVMe) وقارئات الأقراص</h2>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">Spécialité / التخصص</div>
+            <div class="meta-value">Opérateur en Micro-Informatique <br /><span class="ar-inline">عامل في الميكرو معلوماتية</span></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Module / المقياس</div>
+            <div class="meta-value">MQ 01 – Installation et configuration du matériel informatique <br /><span class="ar-inline">تثبيت وتهيئة عتاد الإعلام الآلي</span></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Leçon / الدرس</div>
+            <div class="meta-value">N° 05 — Durée totale : <strong>120 minutes</strong><br />(30m Intro + 75m Cours + 15m Éval.)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Formateur / الأستاذ</div>
+            <div class="meta-value">Hichem Haroun — <span class="ar-inline">هشام هارون</span></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Objectif Intermédiaire (OPI)</div>
+            <div class="meta-value">OPI 1.4 : <span class="ar-inline">تجميع المكونات المادية للوحدة المركزية لحاسوب مكتبي</span></div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Objectif Opérationnel / الهدف الإجرائي العملي</div>
+            <div class="meta-value">[غير محدد] (Non spécifié)</div>
+          </div>
+        </div>
+
+        <button class="btn-cta" onclick="goToSection(1)">
+          <span class="ar-inline">ابدأ الدرس</span>
+          <span>• Commencer la leçon →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2 : INTRODUCTION (30 minutes)
+         ==================================================================== -->
+    <section class="section" id="sec-1">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">2. Introduction & Accroche — <span class="ar-inline">التمهيد والانطلاق</span></h2>
+          <span class="duration-pill">⏱ 30 minutes</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="callout-blue">
+              <div style="font-weight:800; color:var(--blue-primary); margin-bottom:6px;">❓ Question d'ouverture / السؤال الافتتاحي</div>
+              <p class="ar" style="font-size:1.15rem; font-weight:700; color:var(--blue-dark);">
+                ما الفروقات التقنية من حيث السرعة والواجهة بين أقراص HDD و SSD SATA و M.2 NVMe؟
+              </p>
+            </div>
+
+            <div class="callout-amber">
+              <div style="font-weight:800; color:var(--amber); margin-bottom:6px;">⚠️ Situation-problème / وضعية مشكلة</div>
+              <p class="ar" style="font-size:1.02rem;">
+                أحضر أحد الزبائن وحدة مركزية بطيئة جداً في الإقلاع وفتح البرامج، تحتوي على قرص صلب قديم <strong>HDD</strong>. يريد الزبون ترقية الحاسوب بتركيب قرص <strong>SSD SATA</strong> أو <strong>M.2 NVMe</strong> مع الاحتفاظ بالقرص القديم لتخزين الملفات.
+                <br /><strong>كيف سنختار الوحدة المناسبة وكيف نثبتها بأمان داخل العلبة؟</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="svg-box" aria-label="Comparaison HDD 3.5, SSD SATA 2.5 et M.2 NVMe">
+            <svg viewBox="0 0 540 290" xmlns="http://www.w3.org/2000/svg">
+              <rect width="540" height="290" rx="12" fill="#f8fafc"/>
+              <text x="270" y="26" text-anchor="middle" fill="#0f4c81" font-size="14" font-weight="bold">Comparaison Taille / Interface / Vitesse</text>
+
+              <!-- HDD 3.5" -->
+              <g transform="translate(26, 48)">
+                <rect x="0" y="0" width="145" height="165" rx="8" fill="#64748b" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="72" cy="70" r="46" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                <circle cx="72" cy="70" r="14" fill="#334155"/>
+                <path d="M118 125 L82 82" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                <text x="72" y="150" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">HDD 3.5" (SATA)</text>
+                <!-- Speed bar -->
+                <rect x="0" y="180" width="145" height="14" rx="4" fill="#e2e8f0"/>
+                <rect x="0" y="180" width="22" height="14" rx="4" fill="#d97706"/>
+                <text x="72" y="212" text-anchor="middle" fill="#182230" font-size="11" font-weight="bold">~100 – 160 Mo/s</text>
+              </g>
+
+              <!-- SSD SATA 2.5" -->
+              <g transform="translate(205, 88)">
+                <rect x="0" y="0" width="115" height="125" rx="8" fill="#0f4c81" stroke="#0a365c" stroke-width="2.5"/>
+                <rect x="14" y="18" width="87" height="54" rx="4" fill="#1e6fb8"/>
+                <text x="57" y="49" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">SSD</text>
+                <text x="57" y="108" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="bold">2.5" (SATA III)</text>
+                <!-- Speed bar -->
+                <rect x="0" y="140" width="115" height="14" rx="4" fill="#e2e8f0"/>
+                <rect x="0" y="140" width="48" height="14" rx="4" fill="#1e6fb8"/>
+                <text x="57" y="172" text-anchor="middle" fill="#182230" font-size="11" font-weight="bold">~500 – 550 Mo/s</text>
+              </g>
+
+              <!-- M.2 NVMe -->
+              <g transform="translate(360, 128)">
+                <rect x="0" y="0" width="150" height="44" rx="5" fill="#198754" stroke="#0f5132" stroke-width="2.5"/>
+                <rect x="12" y="8" width="28" height="28" rx="2" fill="#182230"/>
+                <rect x="48" y="8" width="38" height="28" rx="2" fill="#182230"/>
+                <rect x="94" y="8" width="34" height="28" rx="2" fill="#182230"/>
+                <!-- Gold connector -->
+                <rect x="-8" y="7" width="8" height="30" fill="#eab308"/>
+                <text x="75" y="70" text-anchor="middle" fill="#0f5132" font-size="12" font-weight="bold">M.2 NVMe (PCIe)</text>
+                <!-- Speed bar -->
+                <rect x="0" y="100" width="150" height="14" rx="4" fill="#e2e8f0"/>
+                <rect x="0" y="100" width="142" height="14" rx="4" fill="#198754"/>
+                <text x="75" y="132" text-anchor="middle" fill="#182230" font-size="11" font-weight="bold">3500 – 7000+ Mo/s</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <h3 style="color:var(--blue-primary); margin:20px 0 12px;">Questions exploratoires / <span class="ar-inline">أسئلة استكشافية موجهة للمتربصين</span></h3>
+
+        <div class="q-reveal-item">
+          <div class="q-reveal-header">
+            <span class="ar" style="font-weight:700; font-size:1.05rem;">1. لماذا يُعد القرص HDD أبطأ بكثير من أقراص SSD و NVMe؟</span>
+            <button class="btn-primary" onclick="toggleAnswer('intro-a1')">Révéler / إظهار الإجابة</button>
+          </div>
+          <div class="answer-panel ar" id="intro-a1">
+            لأن القرص HDD يعتمد على أجزاء ميكانيكية متحركة (أقراص ممغنطة ورأس قراءة)، بينما تعتمد أقراص SSD و NVMe على ذاكرة فلاش إلكترونية (NAND) بدون أي أجزاء متحركة.
+          </div>
+        </div>
+
+        <div class="q-reveal-item">
+          <div class="q-reveal-header">
+            <span class="ar" style="font-weight:700; font-size:1.05rem;">2. ما الواجهة التي تربط قرص SSD 2.5" باللوحة الأم؟ وما الواجهة التي يستعملها M.2 NVMe؟</span>
+            <button class="btn-primary" onclick="toggleAnswer('intro-a2')">Révéler / إظهار الإجابة</button>
+          </div>
+          <div class="answer-panel ar" id="intro-a2">
+            يرتبط SSD 2.5" عبر كابل وواجهة <strong>SATA III</strong> (بسرعة تصل إلى 6 Gb/s)، بينما يثبت M.2 NVMe مباشرة على اللوحة الأم عبر منفذ <strong>M.2</strong> ويستخدم مسارات <strong>PCIe</strong> فائقة السرعة.
+          </div>
+        </div>
+
+        <div class="q-reveal-item">
+          <div class="q-reveal-header">
+            <span class="ar" style="font-weight:700; font-size:1.05rem;">3. لماذا يُنصح بتثبيت نظام التشغيل على SSD/NVMe والاحتفاظ بـ HDD للملفات الكبيرة؟</span>
+            <button class="btn-primary" onclick="toggleAnswer('intro-a3')">Révéler / إظهار الإجابة</button>
+          </div>
+          <div class="answer-panel ar" id="intro-a3">
+            لأن ذلك يجمع بين سرعة الإقلاع والأداء العالي (على SSD/NVMe) والسعة التخزينية الكبيرة بتكلفة أقل (على HDD).
+          </div>
+        </div>
+
+        <div class="section-nav-footer">
+          <button class="btn-secondary" onclick="goToSection(0)">← Accueil</button>
+          <button class="btn-primary" onclick="goToSection(2)">Suivant : Présentation & Exploration (75m) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3 : PRÉSENTATION & EXPLORATION (75 minutes)
+         ==================================================================== -->
+    <section class="section" id="sec-2">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">3. Présentation & Exploration — <span class="ar-inline">العرض والتطبيق الجزئي</span></h2>
+          <span class="duration-pill">⏱ 75 minutes</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="btn-partA" onclick="switchSec3('partA')">
+            Partie A : Les 5 Fiches Pédagogiques
+          </button>
+          <button class="subtab-btn" id="btn-partB" onclick="switchSec3('partB')">
+            Partie B : Explorateur Visuel Interactif (<span class="ar-inline">الاستكشاف التفاعلي</span>)
+          </button>
+        </div>
+
+        <!-- PART A: 5 INTERACTIVE LESSON CARDS -->
+        <div class="subpanel active" id="panel-partA">
+          <div class="lesson-card-grid">
+            <div class="card-selector-list" id="elementBtnList"></div>
+            <div class="detail-box" id="elementDetailBox"></div>
+          </div>
+        </div>
+
+        <!-- PART B: INTERACTIVE VISUAL EXPLORER -->
+        <div class="subpanel" id="panel-partB">
+          <p class="ar" style="font-weight:700; color:var(--blue-primary); margin-bottom:12px;">
+            انقر على أي نقطة مرقمة (1 إلى 5) داخل مخطط الوحدة المركزية لاستعراض البطاقة التقنية ونصائح التركيب:
+          </p>
+          <div class="explorer-grid">
+            <div class="svg-box" style="padding:10px;">
+              <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                <!-- Case Frame -->
+                <rect x="18" y="18" width="564" height="364" rx="14" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+                <rect x="34" y="34" width="532" height="332" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+                <!-- Motherboard -->
+                <rect x="55" y="55" width="285" height="250" rx="8" fill="#0f4c81" stroke="#0a365c" stroke-width="3"/>
+                <text x="197" y="80" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="bold">Carte Mère (Motherboard)</text>
+                <!-- CPU Socket -->
+                <rect x="125" y="100" width="80" height="80" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                <text x="165" y="145" text-anchor="middle" fill="#182230" font-size="13" font-weight="bold">CPU</text>
+                <!-- M.2 Slot -->
+                <rect x="125" y="205" width="115" height="24" rx="3" fill="#198754" stroke="#fff" stroke-width="1.5"/>
+                <text x="182" y="221" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Slot M.2 NVMe</text>
+                <!-- SATA Ports on Mobo -->
+                <rect x="295" y="210" width="32" height="65" rx="3" fill="#d97706" stroke="#fff" stroke-width="1.5"/>
+                <text x="311" y="290" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="bold">SATA</text>
+                <!-- PSU (Bottom) -->
+                <rect x="55" y="315" width="150" height="40" rx="5" fill="#334155"/>
+                <text x="130" y="340" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Alimentation (PSU)</text>
+                <!-- Drive Bays (Right) -->
+                <rect x="415" y="60" width="130" height="90" rx="6" fill="#475569"/>
+                <text x="480" y="108" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Baie SSD 2.5"</text>
+                <rect x="415" y="170" width="130" height="110" rx="6" fill="#64748b"/>
+                <text x="480" y="228" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Baie HDD 3.5"</text>
+                <!-- Cable Management Zone -->
+                <path d="M350 70 C385 110, 385 260, 350 325" stroke="#1e6fb8" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M327 242 C365 242, 380 225, 415 225" stroke="#dc3545" stroke-width="5" fill="none"/>
+                <path d="M205 335 C340 335, 390 250, 415 250" stroke="#111827" stroke-width="5" fill="none"/>
+
+                <!-- Hotspots 1..5 -->
+                <g class="hotspot active" data-idx="0" onclick="selectHotspot(0)">
+                  <circle class="hs-ring" cx="480" cy="105" r="20"/>
+                  <circle class="hs-dot" cx="480" cy="105" r="13"/>
+                  <text x="480" y="110" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">1</text>
+                </g>
+                <g class="hotspot" data-idx="1" onclick="selectHotspot(1)">
+                  <circle class="hs-ring" cx="311" cy="242" r="20"/>
+                  <circle class="hs-dot" cx="311" cy="242" r="13"/>
+                  <text x="311" y="247" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">2</text>
+                </g>
+                <g class="hotspot" data-idx="2" onclick="selectHotspot(2)">
+                  <circle class="hs-ring" cx="182" cy="217" r="20"/>
+                  <circle class="hs-dot" cx="182" cy="217" r="13"/>
+                  <text x="182" y="222" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">3</text>
+                </g>
+                <g class="hotspot" data-idx="3" onclick="selectHotspot(3)">
+                  <circle class="hs-ring" cx="480" cy="230" r="20"/>
+                  <circle class="hs-dot" cx="480" cy="230" r="13"/>
+                  <text x="480" y="235" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">4</text>
+                </g>
+                <g class="hotspot" data-idx="4" onclick="selectHotspot(4)">
+                  <circle class="hs-ring" cx="378" cy="185" r="20"/>
+                  <circle class="hs-dot" cx="378" cy="185" r="13"/>
+                  <text x="378" y="190" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">5</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="explorer-info-card" id="explorerInfoCard"></div>
+          </div>
+        </div>
+
+        <div class="section-nav-footer">
+          <button class="btn-secondary" onclick="goToSection(1)">← Introduction (30m)</button>
+          <button class="btn-primary" onclick="goToSection(3)">Suivant : Évaluation & Synthèse (15m) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4 : ÉVALUATION FORMATIVE & SYNTHÈSE (15 minutes)
+         ==================================================================== -->
+    <section class="section" id="sec-3">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">4. Évaluation Formative & Synthèse — <span class="ar-inline">التقويم التكويني والتلخيص</span></h2>
+          <span class="duration-pill">⏱ 15 minutes</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="ev-btn-1" onclick="switchEval(1)">1. Identification visuelle</button>
+          <button class="subtab-btn" id="ev-btn-2" onclick="switchEval(2)">2. Association (ربط)</button>
+          <button class="subtab-btn" id="ev-btn-3" onclick="switchEval(3)">3. Quiz QCM (5 questions)</button>
+          <button class="subtab-btn" id="ev-btn-4" onclick="switchEval(4)">4. Tableau de synthèse</button>
+        </div>
+
+        <!-- Activity 1: Visual Identification -->
+        <div class="subpanel active" id="ev-panel-1">
+          <p class="ar" style="font-weight:700; color:var(--blue-primary); margin-bottom:14px;">
+            التحدي البصري: تعرّف على كل عنصر من الرسوم الثلاثة التالية باختيار الإجابة الصحيحة:
+          </p>
+          <div class="visual-grid" id="visualChallenges"></div>
+        </div>
+
+        <!-- Activity 2: Association (Matching) -->
+        <div class="subpanel" id="ev-panel-2">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <p class="ar" style="font-weight:700; color:var(--blue-primary);">
+              انقر على عنصر من العمود الأيسر ثم اختر وظيفته الصحيحة من العمود الأيمن:
+            </p>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <strong id="matchScoreText" style="color:var(--blue-primary);">Score : 0 / 5</strong>
+              <button class="btn-secondary" onclick="initMatching()">↺ Réinitialiser</button>
+            </div>
+          </div>
+          <div class="match-grid">
+            <div class="match-col" id="matchLeftCol"></div>
+            <div class="match-col" id="matchRightCol"></div>
+          </div>
+        </div>
+
+        <!-- Activity 3: Quiz QCM -->
+        <div class="subpanel" id="ev-panel-3">
+          <div class="score-banner">
+            <span id="qcmScoreText">Score actuel : 0 / 5</span>
+            <button class="btn-amber" onclick="initQCM()">↺ Recommencer le quiz</button>
+          </div>
+          <div id="qcmContainer"></div>
+        </div>
+
+        <!-- Activity 4: Summary Table -->
+        <div class="subpanel" id="ev-panel-4">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <p class="ar" style="font-weight:700; color:var(--blue-primary);">
+              انقر على أي خلية ضبابية لإظهار إجابتها بشكل فردي، أو استخدم الزر لإظهار/إخفاء جميع الإجابات:
+            </p>
+            <button class="btn-primary" onclick="toggleAllTableAnswers()">Afficher / Masquer les réponses</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Élément (<span class="ar-inline">العنصر</span>)</th>
+                  <th>Interface / Technique</th>
+                  <th>Rôle principal (<span class="ar-inline">الوظيفة</span>)</th>
+                  <th>Précaution pratique (<span class="ar-inline">التوصية</span>)</th>
+                </tr>
+              </thead>
+              <tbody id="synthesisTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-nav-footer">
+          <button class="btn-secondary" onclick="goToSection(2)">← Présentation & Exploration (75m)</button>
+          <button class="btn-success" onclick="goToSection(0)">↺ Retour à l'accueil</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       DATA: 5 CORE ELEMENTS (With Custom Inline SVGs & Comprehension Checks)
+       ======================================================================== */
+    const ELEMENTS = [
+      {
+        num: 1,
+        titleFr: "Disques durs mécaniques (HDD) et SSD (SATA / NVMe)",
+        titleAr: "الأقراص الصلبة الميكانيكية (HDD 3.5\") وأقراص الحالة الصلبة (SSD SATA 2.5\" و M.2 NVMe)",
+        interfaceTech: "SATA III (HDD / SSD 2.5\") • PCIe M.2 (NVMe)",
+        explanationAr: "يُخزّن القرص الميكانيكي (HDD) البيانات على أقراص دوّارة ممغنطة بسعات كبيرة وسعر منخفض، بينما تعتمد أقراص الحالة الصلبة (SSD و NVMe) على شرائح ذاكرة فلاش إلكترونية سريعة جداً وبدون أجزاء متحركة.",
+        importanceAr: "تُستخدم أقراص SSD/NVMe لنظام التشغيل والبرامج لتسريع الإقلاع، بينما يُستخدم HDD لتخزين الأرشيف والملفات الضخمة.",
+        tipAr: "أمسك القرص من الحواف الجانبية وتجنّب لمس الدارة الإلكترونية السفلية (PCB) باليد.",
+        checkQ: "Quel support est le plus adapté pour installer le système d'exploitation (Windows) ?",
+        checkOpts: ["HDD 3.5\" mécanique", "SSD SATA ou M.2 NVMe"],
+        checkAns: 1,
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#f1f5f9"/>
+            <rect x="20" y="25" width="110" height="145" rx="6" fill="#64748b"/>
+            <circle cx="75" cy="82" r="34" fill="#cbd5e1"/>
+            <circle cx="75" cy="82" r="10" fill="#334155"/>
+            <text x="75" y="155" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">HDD 3.5"</text>
+            <rect x="155" y="45" width="100" height="120" rx="6" fill="#0f4c81"/>
+            <text x="205" y="108" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">SSD 2.5"</text>
+            <rect x="280" y="88" width="120" height="36" rx="4" fill="#198754"/>
+            <text x="340" y="110" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">M.2 NVMe</text>
+          </svg>
+        `
+      },
+      {
+        num: 2,
+        titleFr: "Interfaces de transfert (SATA III, PCIe M.2) et clés B-Key / M-Key",
+        titleAr: "واجهات النقل (SATA III, PCIe M.2) ومفتاحا B-Key و M-Key",
+        interfaceTech: "SATA III (6 Gb/s) • M.2 B-Key / M-Key",
+        explanationAr: "تحدد الواجهة سرعة نقل البيانات وشكل الموصّل. في أقراص M.2، توجد ثلمات (Détrompeurs) تُسمى B-Key أو M-Key لمنع تركيب قرص غير متوافق في المنفذ.",
+        importanceAr: "التحقق من نوع المفتاح (B-Key لـ SATA أو M-Key لـ PCIe NVMe) يضمن التوافق الكامل مع اللوحة الأم ويمنع التلف الميكانيكي.",
+        tipAr: "اقرأ دائماً مواصفات منفذ M.2 في دليل اللوحة الأم قبل شراء أو تركيب القرص.",
+        checkQ: "Quelle clé (encoche) correspond généralement à un SSD M.2 NVMe PCIe ?",
+        checkOpts: ["M-Key", "B-Key uniquement"],
+        checkAns: 0,
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Détrompeurs M.2 (B-Key vs M-Key)</text>
+            <g transform="translate(40, 48)">
+              <rect x="0" y="0" width="340" height="44" rx="5" fill="#1e6fb8"/>
+              <rect x="10" y="34" width="60" height="12" fill="#eab308"/>
+              <rect x="70" y="30" width="16" height="18" fill="#f1f5f9"/>
+              <rect x="86" y="34" width="244" height="12" fill="#eab308"/>
+              <text x="170" y="26" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">B-Key (SATA M.2)</text>
+            </g>
+            <g transform="translate(40, 118)">
+              <rect x="0" y="0" width="340" height="44" rx="5" fill="#198754"/>
+              <rect x="10" y="34" width="230" height="12" fill="#eab308"/>
+              <rect x="240" y="30" width="16" height="18" fill="#f1f5f9"/>
+              <rect x="256" y="34" width="74" height="12" fill="#eab308"/>
+              <text x="170" y="26" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">M-Key (NVMe PCIe)</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        num: 3,
+        titleFr: "Montage d'un SSD M.2 NVMe à 30° et fixation par vis",
+        titleAr: "تركيب قرص M.2 NVMe بزاوية 30 درجة وتثبيته بالبرغي",
+        interfaceTech: "Angle 30° + Entretoise + Vis M2",
+        explanationAr: "يُدخل قرص M.2 NVMe في المنفذ المخصص على اللوحة الأم بزاوية ميلان تبلغ حوالي 30 درجة، ثم يُخفض برفق إلى مستوى أفقي ويُثبت بالبرغي الصغير.",
+        importanceAr: "تضمن زاوية 30° دخول الأسنان الذهبية بشكل كامل ومريح دون ثني أو كسر الموصّل.",
+        tipAr: "لا تشد البرغي الصغير بقوة مفرطة حتى لا يتلف سن اللولب أو ينحني القرص.",
+        checkQ: "À quel angle approximatif doit-on insérer un SSD M.2 NVMe dans son connecteur ?",
+        checkOpts: ["À 90° verticalement", "À environ 30°"],
+        checkAns: 1,
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Insertion à 30° puis vissage</text>
+            <!-- Motherboard base -->
+            <rect x="50" y="145" width="320" height="18" rx="3" fill="#0f4c81"/>
+            <!-- M.2 Socket -->
+            <rect x="65" y="128" width="22" height="20" fill="#334155"/>
+            <!-- Standoff -->
+            <rect x="315" y="130" width="12" height="15" fill="#eab308"/>
+            <!-- Tilted M.2 SSD -->
+            <g transform="translate(82, 134) rotate(-26)">
+              <rect x="0" y="-12" width="235" height="22" rx="4" fill="#198754" stroke="#0f5132" stroke-width="2"/>
+              <text x="115" y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">SSD M.2 NVMe (30°)</text>
+            </g>
+            <!-- Down arrow -->
+            <path d="M295 55 L320 112" stroke="#d97706" stroke-width="4" fill="none" stroke-dasharray="6,4"/>
+            <text x="255" y="120" fill="#d97706" font-size="13" font-weight="bold">~30°</text>
+          </svg>
+        `
+      },
+      {
+        num: 4,
+        titleFr: "Fixation en baie (HDD/SSD) et câblage SATA Data / Power",
+        titleAr: "تثبيت أقراص HDD و SSD في الحجرات (Baies) وتوصيل كابلات SATA Data و SATA Power",
+        interfaceTech: "Baies 3.5\"/2.5\" • SATA Data + Power",
+        explanationAr: "يُثبت القرص داخل الحجرة المخصصة (Baie) بالبراغي المناسبة لمنع الاهتزاز، ثم يُوصّل بكابلين على شكل حرف L: كابل البيانات (SATA Data) نحو اللوحة الأم، وكابل الطاقة (SATA Power) نحو مزود الطاقة.",
+        importanceAr: "التثبيت الجيد يحمي الأقراص الميكانيكية HDD من الصدمات، وتوصيل الكابلين معاً ضروري لتشغيل القرص والتعرف عليه في BIOS.",
+        tipAr: "لاحظ شكل حرف L في موصلات SATA؛ لا تضغط أبداً إذا كان الموصل معكوساً.",
+        checkQ: "Combien de câbles faut-il brancher sur un disque dur HDD ou SSD SATA 2.5\" ?",
+        checkOpts: ["Un seul câble", "Deux câbles (SATA Data + SATA Power)"],
+        checkAns: 1,
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Câblage SATA Data & SATA Power (Forme en L)</text>
+            <rect x="60" y="55" width="300" height="80" rx="8" fill="#0f4c81"/>
+            <text x="210" y="88" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">HDD / SSD SATA</text>
+            <!-- SATA Data -->
+            <rect x="95" y="135" width="75" height="32" rx="4" fill="#dc3545"/>
+            <text x="132" y="155" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">SATA Data</text>
+            <!-- SATA Power -->
+            <rect x="200" y="135" width="125" height="32" rx="4" fill="#182230"/>
+            <text x="262" y="155" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">SATA Power (PSU)</text>
+          </svg>
+        `
+      },
+      {
+        num: 5,
+        titleFr: "Gestion initiale des câbles internes (Cable Management)",
+        titleAr: "التنظيم الأولي للكابلات الداخلية (Cable Management)",
+        interfaceTech: "Flux d'air • Colliers / Passe-câbles",
+        explanationAr: "تنظيم الكابلات يعني تمريرها وربطها خلف اللوحة الأم أو على الجوانب باستخدام الأربطة البلاستيكية (Colliers) لإبقاء المساحة الداخلية للعلبة مرتبة.",
+        importanceAr: "يحسّن تدفق الهواء (Airflow) وتبريد المكونات، ويمنع ملامسة الكابلات لمراوح التبريد، ويسهّل الصيانة المستقبلية.",
+        tipAr: "لا تشد الأربطة البلاستيكية بقوة مفرطة على كابلات SATA أو الطاقة لتجنب تلف الأسلاك.",
+        checkQ: "Quel est l'avantage principal d'un bon Cable Management ?",
+        checkOpts: ["Améliorer le flux d'air et éviter le contact avec les ventilateurs", "Doubler la capacité du disque dur"],
+        checkAns: 0,
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Bonne circulation d'air (Airflow)</text>
+            <rect x="45" y="45" width="330" height="130" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+            <!-- Airflow arrows -->
+            <path d="M70 85 L340 85" stroke="#1e6fb8" stroke-width="5" stroke-dasharray="10,6"/>
+            <path d="M70 115 L340 115" stroke="#198754" stroke-width="5" stroke-dasharray="10,6"/>
+            <!-- Neatly tied cable bundle -->
+            <rect x="55" y="150" width="310" height="12" rx="6" fill="#182230"/>
+            <rect x="130" y="147" width="8" height="18" fill="#d97706"/>
+            <rect x="270" y="147" width="8" height="18" fill="#d97706"/>
+            <text x="210" y="142" text-anchor="middle" fill="#182230" font-size="11" font-weight="bold">Câbles attachés proprement</text>
+          </svg>
+        `
+      }
+    ];
+
+    /* ========================================================================
+       NAVIGATION, KEYBOARD, TIMER & FULLSCREEN
+       ======================================================================== */
+    const stepLabels = [
+      "Étape 1 / 4 : Accueil",
+      "Étape 2 / 4 : Introduction (30m)",
+      "Étape 3 / 4 : Présentation & Exploration (75m)",
+      "Étape 4 / 4 : Évaluation & Synthèse (15m)"
+    ];
+    let currentSection = 0;
+
+    function goToSection(idx) {
+      if (idx < 0 || idx > 3) return;
+      currentSection = idx;
+      document.querySelectorAll(".section").forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.querySelectorAll(".nav-tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+      document.getElementById("stepIndicator").textContent = stepLabels[idx];
+      document.getElementById("progressFill").style.width = ((idx + 1) * 25) + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === "ArrowRight") goToSection(Math.min(currentSection + 1, 3));
+      if (e.key === "ArrowLeft") goToSection(Math.max(currentSection - 1, 0));
+    });
+
+    let timerSeconds = 120 * 60;
+    let timerId = null;
+
+    function formatTimer(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = "▶ Start";
+      } else {
+        btn.textContent = "❚❚ Pause";
+        timerId = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            document.getElementById("timerDisplay").textContent = formatTimer(timerSeconds);
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = "Fin";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      timerSeconds = 120 * 60;
+      document.getElementById("timerDisplay").textContent = formatTimer(timerSeconds);
+      document.getElementById("timerToggleBtn").textContent = "▶ Start";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleAnswer(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    /* ========================================================================
+       SECTION 3: 5 LESSON CARDS & VISUAL EXPLORER
+       ======================================================================== */
+    function switchSec3(part) {
+      document.getElementById("btn-partA").classList.toggle("active", part === "partA");
+      document.getElementById("btn-partB").classList.toggle("active", part === "partB");
+      document.getElementById("panel-partA").classList.toggle("active", part === "partA");
+      document.getElementById("panel-partB").classList.toggle("active", part === "partB");
+    }
+
+    function renderElementButtons(activeIdx = 0) {
+      const list = document.getElementById("elementBtnList");
+      list.innerHTML = ELEMENTS.map((el, i) => `
+        <button class="el-btn ${i === activeIdx ? "active" : ""}" onclick="selectElement(${i})">
+          <span class="el-num">${el.num}</span>
+          <span>${el.titleFr.split("(")[0].trim()}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectElement(idx) {
+      renderElementButtons(idx);
+      const el = ELEMENTS[idx];
+      document.getElementById("elementDetailBox").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span class="duration-pill">Élément ${el.num} / 5</span>
+          <span style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">${el.interfaceTech}</span>
+        </div>
+        <h3 style="color:var(--blue-primary); font-size:1.35rem; margin-bottom:4px;">${el.titleFr}</h3>
+        <div class="ar" style="font-size:1.1rem; font-weight:700; color:var(--blue-accent); margin-bottom:14px;">${el.titleAr}</div>
+
+        <div class="svg-box" style="margin-bottom:14px;">${el.svg}</div>
+
+        <div class="callout-blue" style="margin-bottom:10px;">
+          <strong>Explication simplifiée / <span class="ar-inline">شرح مبسط</span></strong>
+          <p class="ar">${el.explanationAr}</p>
+        </div>
+        <div class="callout-amber" style="margin-bottom:10px;">
+          <strong>Rôle & Importance pratique / <span class="ar-inline">الوظيفة والأهمية العملية</span></strong>
+          <p class="ar">${el.importanceAr}</p>
+        </div>
+
+        <div class="check-box">
+          <strong>Vérification rapide :</strong> ${el.checkQ}
+          <div class="check-options">
+            ${el.checkOpts.map((opt, oi) => `
+              <button class="btn-secondary" onclick="checkCardQuiz(${idx}, ${oi})">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="feedback-msg" id="card-fb-${idx}"></div>
+        </div>
+      `;
+    }
+
+    function checkCardQuiz(elIdx, chosen) {
+      const el = ELEMENTS[elIdx];
+      const fb = document.getElementById(`card-fb-${elIdx}`);
+      if (chosen === el.checkAns) {
+        fb.className = "feedback-msg ok";
+        fb.textContent = "✓ Exact ! Bonne réponse.";
+      } else {
+        fb.className = "feedback-msg err";
+        fb.textContent = "✗ Incorrect. Relisez l'explication ci-dessus et réessayez.";
+      }
+    }
+
+    function selectHotspot(idx) {
+      document.querySelectorAll(".hotspot").forEach((g, i) => g.classList.toggle("active", i === idx));
+      const el = ELEMENTS[idx];
+      document.getElementById("explorerInfoCard").innerHTML = `
+        <span class="brand-badge" style="margin-bottom:10px; display:inline-block;">Point #${el.num}</span>
+        <h3 style="color:var(--blue-primary); font-size:1.25rem; margin-bottom:4px;">${el.titleFr}</h3>
+        <div class="ar" style="font-weight:700; color:var(--blue-accent); margin-bottom:12px;">${el.titleAr}</div>
+        <p class="ar" style="margin-bottom:12px;"><strong>الوظيفة:</strong> ${el.importanceAr}</p>
+        <div style="background:var(--green-soft); border-left:4px solid var(--green); padding:10px 12px; border-radius:6px;">
+          <p class="ar"><strong>نصيحة الورشة:</strong> ${el.tipAr}</p>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       SECTION 4: EVALUATION (4 FUNCTIONAL ACTIVITIES)
+       ======================================================================== */
+    function switchEval(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`ev-btn-${i}`).classList.toggle("active", i === n);
+        document.getElementById(`ev-panel-${i}`).classList.toggle("active", i === n);
+      }
+    }
+
+    /* Activity 1: Visual Identification (3 challenges) */
+    const VISUAL_CHALLENGES = [
+      {
+        title: "Défi 1 : Quel est ce type de support ?",
+        svg: ELEMENTS[0].svg,
+        opts: ["Comparaison HDD / SSD / NVMe", "Barrette de RAM DDR4", "Ventilateur CPU"],
+        ans: 0
+      },
+      {
+        title: "Défi 2 : Quelle technique d'insertion est illustrée ?",
+        svg: ELEMENTS[2].svg,
+        opts: ["Fixation verticale à 90°", "Insertion M.2 NVMe à 30°", "Montage de la carte mère"],
+        ans: 1
+      },
+      {
+        title: "Défi 3 : Quels câbles sont représentés ?",
+        svg: ELEMENTS[3].svg,
+        opts: ["HDMI et USB", "SATA Data et SATA Power", "Câbles Audio Front Panel"],
+        ans: 1
+      }
+    ];
+
+    function initVisualChallenges() {
+      const container = document.getElementById("visualChallenges");
+      container.innerHTML = VISUAL_CHALLENGES.map((c, i) => `
+        <div class="card" style="padding:16px; margin:0;">
+          <div style="font-weight:800; color:var(--blue-primary); margin-bottom:8px;">${c.title}</div>
+          <div class="svg-box" style="margin-bottom:10px;">${c.svg}</div>
+          <select id="vis-sel-${i}" onchange="checkVisual(${i})" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border); font-weight:700;">
+            <option value="">-- Choisir une réponse --</option>
+            ${c.opts.map((o, oi) => `<option value="${oi}">${o}</option>`).join("")}
+          </select>
+          <div class="feedback-msg" id="vis-fb-${i}"></div>
+        </div>
+      `).join("");
+    }
+
+    function checkVisual(i) {
+      const val = document.getElementById(`vis-sel-${i}`).value;
+      const fb = document.getElementById(`vis-fb-${i}`);
+      if (val === "") { fb.className = "feedback-msg"; return; }
+      if (parseInt(val) === VISUAL_CHALLENGES[i].ans) {
+        fb.className = "feedback-msg ok";
+        fb.textContent = "✓ Correct !";
+      } else {
+        fb.className = "feedback-msg err";
+        fb.textContent = "✗ Incorrect, essayez encore.";
+      }
+    }
+
+    /* Activity 2: Matching (Association) */
+    const MATCH_ROLES = [
+      { id: 0, text: "Stocker le système d'exploitation (SSD/NVMe) ou des archives (HDD)" },
+      { id: 1, text: "Assurer la compatibilité physique (B-Key / M-Key) et la vitesse de transfert" },
+      { id: 2, text: "Insérer le disque M.2 sans forcer les contacts dorés avant le vissage" },
+      { id: 3, text: "Maintenir le disque sans vibration et assurer son alimentation + données" },
+      { id: 4, text: "Optimiser le flux d'air (Airflow) et faciliter la maintenance" }
+    ];
+    let selLeft = null;
+    let matchScore = 0;
+
+    function initMatching() {
+      selLeft = null;
+      matchScore = 0;
+      document.getElementById("matchScoreText").textContent = "Score : 0 / 5";
+
+      document.getElementById("matchLeftCol").innerHTML = ELEMENTS.map((el, i) => `
+        <button class="match-item" id="ml-${i}" onclick="pickLeft(${i})">${el.num}. ${el.titleFr}</button>
+      `).join("");
+
+      const shuffled = [...MATCH_ROLES].sort(() => Math.random() - 0.5);
+      document.getElementById("matchRightCol").innerHTML = shuffled.map(r => `
+        <button class="match-item" id="mr-${r.id}" onclick="pickRight(${r.id})">${r.text}</button>
+      `).join("");
+    }
+
+    function pickLeft(id) {
+      const btn = document.getElementById(`ml-${id}`);
+      if (btn.classList.contains("matched")) return;
+      document.querySelectorAll("#matchLeftCol .match-item").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selLeft = id;
+    }
+
+    function pickRight(id) {
+      if (selLeft === null) return;
+      const rBtn = document.getElementById(`mr-${id}`);
+      const lBtn = document.getElementById(`ml-${selLeft}`);
+      if (rBtn.classList.contains("matched")) return;
+
+      if (selLeft === id) {
+        lBtn.classList.remove("selected");
+        lBtn.classList.add("matched");
+        rBtn.classList.add("matched");
+        matchScore++;
+        selLeft = null;
+        document.getElementById("matchScoreText").textContent =
+          matchScore === 5 ? "🎉 Bravo ! Score : 5 / 5" : `Score : ${matchScore} / 5`;
+      } else {
+        rBtn.classList.add("wrong");
+        setTimeout(() => rBtn.classList.remove("wrong"), 500);
+      }
+    }
+
+    /* Activity 3: QCM Quiz (5 questions) */
+    const QCM = [
+      {
+        q: "1. Quelle unité de stockage offre les débits de lecture/écriture les plus élevés ?",
+        opts: ["HDD 3.5\" mécanique", "SSD SATA 2.5\"", "SSD M.2 NVMe (PCIe)"],
+        ans: 2,
+        exp: "Le M.2 NVMe utilise le bus PCIe direct, offrant des vitesses de 3500 à 7000+ Mo/s."
+      },
+      {
+        q: "2. Quelle est l'interface utilisée par un disque SSD 2.5\" classique ?",
+        opts: ["SATA III", "PCIe x16", "USB 2.0"],
+        ans: 0,
+        exp: "Les SSD 2.5\" et HDD de bureau utilisent l'interface SATA III (jusqu'à 6 Gb/s)."
+      },
+      {
+        q: "3. Comment faut-il insérer un SSD M.2 NVMe dans son emplacement sur la carte mère ?",
+        opts: ["En forçant verticalement à 90°", "En l'insérant à environ 30° puis en le vissant horizontalement", "Sans utiliser de vis de fixation"],
+        ans: 1,
+        exp: "L'angle de 30° protège les contacts dorés et assure une insertion complète."
+      },
+      {
+        q: "4. Quels câbles sont indispensables pour faire fonctionner un disque HDD ou SSD SATA ?",
+        opts: ["SATA Data et SATA Power", "Câble HDMI uniquement", "Câble VGA et Audio"],
+        ans: 0,
+        exp: "SATA Data relie le disque à la carte mère, SATA Power l'alimente depuis le bloc PSU."
+      },
+      {
+        q: "5. Quel est l'objectif principal du Cable Management dans la tour ?",
+        opts: ["Augmenter le poids du PC", "Améliorer le flux d'air (Airflow) et éviter le blocage des ventilateurs", "Changer la fréquence du processeur"],
+        ans: 1,
+        exp: "Un câblage propre améliore le refroidissement interne et facilite les futures réparations."
+      }
+    ];
+    let qcmScore = 0;
+
+    function initQCM() {
+      qcmScore = 0;
+      document.getElementById("qcmScoreText").textContent = "Score actuel : 0 / 5";
+      document.getElementById("qcmContainer").innerHTML = QCM.map((item, qi) => `
+        <div class="qcm-item" id="qcm-${qi}">
+          <div style="font-weight:800; color:var(--blue-primary);">${item.q}</div>
+          <div class="qcm-options">
+            ${item.opts.map((opt, oi) => `
+              <button class="qcm-opt" id="qo-${qi}-${oi}" onclick="answerQCM(${qi}, ${oi})">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="feedback-msg" id="qexp-${qi}"></div>
+        </div>
+      `).join("");
+    }
+
+    function answerQCM(qi, oi) {
+      const q = QCM[qi];
+      document.querySelectorAll(`#qcm-${qi} .qcm-opt`).forEach(b => b.disabled = true);
+      const exp = document.getElementById(`qexp-${qi}`);
+      if (oi === q.ans) {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("correct");
+        qcmScore++;
+        exp.className = "feedback-msg ok";
+        exp.textContent = "✓ Correct ! " + q.exp;
+      } else {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("incorrect");
+        document.getElementById(`qo-${qi}-${q.ans}`).classList.add("correct");
+        exp.className = "feedback-msg err";
+        exp.textContent = "✗ Incorrect. " + q.exp;
+      }
+      document.getElementById("qcmScoreText").textContent = `Score actuel : ${qcmScore} / 5`;
+    }
+
+    /* Activity 4: Synthesis Table */
+    let allBlurred = true;
+
+    function initSynthesisTable() {
+      document.getElementById("synthesisTableBody").innerHTML = ELEMENTS.map(el => `
+        <tr>
+          <td style="font-weight:800; color:var(--blue-primary);">${el.num}</td>
+          <td><strong>${el.titleFr}</strong><br /><span class="ar-inline">${el.titleAr}</span></td>
+          <td class="blur-cell hidden-ans" onclick="this.classList.toggle('hidden-ans')">${el.interfaceTech}</td>
+          <td class="blur-cell hidden-ans ar" onclick="this.classList.toggle('hidden-ans')">${el.importanceAr}</td>
+          <td class="blur-cell hidden-ans ar" onclick="this.classList.toggle('hidden-ans')">${el.tipAr}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleAllTableAnswers() {
+      allBlurred = !allBlurred;
+      document.querySelectorAll("#synthesisTableBody td.blur-cell").forEach(td => {
+        td.classList.toggle("hidden-ans", allBlurred);
+      });
+    }
+
+    /* ========================================================================
+       INIT ON LOAD
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      selectElement(0);
+      selectHotspot(0);
+      initVisualChallenges();
+      initMatching();
+      initQCM();
+      initSynthesisTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

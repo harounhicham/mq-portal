@@ -1,0 +1,14 @@
+/* طبقة مشتركة تُحقن في كل درس: تذييل موحّد + سمات البوابة + طباعة A4 */
+.pg-foot{margin-top:2rem;padding:.8rem 1rem;background:#12303f;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.5rem;font:600 .8rem/1.6 Cairo,"Segoe UI",Tahoma,sans-serif;unicode-bidi:plaintext}
+html[data-pg-theme=dark]{filter:invert(1) hue-rotate(180deg);background:#000}
+html[data-pg-theme=dark] img,html[data-pg-theme=dark] video{filter:invert(1) hue-rotate(180deg)}
+html[data-pg-theme=contrast]{filter:contrast(1.35) saturate(1.2)}
+@media(max-width:768px){body>header,.hud-bar{position:static!important}}
+@media print{
+  @page{size:A4;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html{filter:none!important;background:#fff!important}
+  body>header,.hud-bar,.phase-nav,.hud-tools,button{display:none!important}
+  main section{display:block!important;break-inside:avoid-page;margin-bottom:8mm}
+  svg{max-width:100%;height:auto}
+}

@@ -1,0 +1,2778 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 02 - Leçon 12 | التعرف على جوار الشبكة (Network) ومشاركة الموارد</title>
+  <style>
+    /* ==========================================================================
+       1. المتغيرات التصميمية ونظام الألوان عالي التباين للعرض على Data Show
+       ========================================================================== */
+    :root {
+      --primary-dark: #0f4c81;
+      --primary: #1e6bb8;
+      --primary-bright: #2563eb;
+      --primary-light: #dbeafe;
+      --primary-soft: #eff6ff;
+      --accent: #0284c7;
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 76, 129, 0.10);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --topbar-height: 78px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-top: calc(var(--topbar-height) + 14px);
+      padding-bottom: 50px;
+      overflow-x: hidden;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .badge-fr {
+      display: inline-block;
+      direction: ltr;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* ==========================================================================
+       2. شريط التحكم العلوي الثابت (Data Show Control Bar)
+       ========================================================================== */
+    .control-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: var(--topbar-height);
+      background: linear-gradient(90deg, #092c4c 0%, #0f4c81 55%, #1e6bb8 100%);
+      color: #ffffff;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 18px;
+    }
+
+    .control-bar-inner {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.13);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-pill:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .stage-pill.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .stage-pill .time-tag {
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(30, 107, 184, 0.18);
+      color: inherit;
+    }
+
+    .toolbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(9, 44, 76, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .timer-display {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 1px;
+      min-width: 74px;
+      text-align: center;
+    }
+
+    .timer-display.warning { color: #fbbf24; }
+    .timer-display.danger { color: #f87171; }
+
+    .stage-preset-select {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stage-preset-select option {
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tool-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .tool-btn.primary-tool {
+      background: #0284c7;
+      border-color: #7dd3fc;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. الحاوية الرئيسية والمراحل البيداغوجية
+       ========================================================================== */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    .pedagogical-section {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .pedagogical-section.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .section-title-group h2 {
+      font-size: 1.65rem;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .section-title-group .subtitle-fr {
+      font-size: 1.05rem;
+      color: var(--accent);
+      font-weight: 700;
+      direction: ltr;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .duration-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 2px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       4. القسم الأول: واجهة الاستقبال والبطاقة البيداغوجية
+       ========================================================================== */
+    .ministry-banner {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e6bb8 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ministry-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.15), transparent 55%);
+      pointer-events: none;
+    }
+
+    .republic-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .ministry-title {
+      font-size: 1.02rem;
+      color: #dbeafe;
+      margin-bottom: 12px;
+    }
+
+    .cfpa-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      padding: 8px 22px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .lesson-hero-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin: 10px 0 6px;
+      line-height: 1.35;
+    }
+
+    .lesson-hero-fr {
+      font-size: 1.22rem;
+      color: #bfdbfe;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .meta-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-right: 5px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meta-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .objective-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+
+    .objective-box h3 {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .objective-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .objective-text-fr {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      direction: ltr;
+    }
+
+    .start-cta-wrap {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .btn-primary-lg {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e6bb8 100%);
+      color: #ffffff;
+      border: none;
+      padding: 16px 38px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(15, 76, 129, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary-lg:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(15, 76, 129, 0.45);
+    }
+
+    /* ==========================================================================
+       5. القسم الثاني: التمهيد والانطلاق (15 دقيقة)
+       ========================================================================== */
+    .opening-question-banner {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      border-right: 6px solid #38bdf8;
+    }
+
+    .opening-question-banner .tag {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .opening-question-banner h3 {
+      font-size: 1.42rem;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .opening-question-banner p {
+      color: #93c5fd;
+      font-size: 1.02rem;
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .lan-visual-card {
+      background: #ffffff;
+      border: 2px solid var(--primary-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .problem-situation {
+      background: var(--accent-amber-bg);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .problem-situation h3 {
+      color: #92400e;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .exploratory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .exp-q-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      background: #f8fafc;
+    }
+
+    .exp-q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exp-q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-reveal {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.2s;
+    }
+
+    .btn-reveal:hover { background: var(--primary-dark); }
+
+    .exp-answer {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--success-bg);
+      border-right: 4px solid var(--success);
+      border-radius: 8px;
+      color: #14532d;
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .exp-answer.visible {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    /* ==========================================================================
+       6. القسم الثالث: العرض والتطبيق الجزئي والاستكشاف التفاعلي (80 دقيقة)
+       ========================================================================== */
+    .sub-mode-switch {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .sub-mode-btn {
+      flex: 1;
+      min-width: 240px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sub-mode-btn.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.25);
+    }
+
+    .explorer-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .explorer-node {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .explorer-node:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .explorer-node.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(30, 107, 184, 0.18);
+    }
+
+    .node-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .node-title-ar {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .node-title-fr {
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .concept-detail-card {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .concept-grid { grid-template-columns: 1fr; }
+    }
+
+    .concept-info-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .concept-info-block h4 {
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .svg-stage {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mini-check-box {
+      margin-top: 16px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .mini-check-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-opt-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.93rem;
+      text-align: right;
+    }
+
+    .mini-opt-btn:hover { border-color: var(--primary); }
+    .mini-opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .mini-opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* ==========================================================================
+       محاكي بيئة ويندوز التفاعلي (Windows Network Explorer Simulator)
+       ========================================================================== */
+    .win-sim-wrapper {
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .win-sim-wrapper { grid-template-columns: 1fr; }
+    }
+
+    .win-desktop {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%);
+      border-radius: 16px;
+      border: 3px solid #1e293b;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      direction: ltr;
+      text-align: left;
+      position: relative;
+      min-height: 470px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .win-workspace {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .win-desktop-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .win-desk-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+
+    .win-desk-icon:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .win-explorer-window {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #94a3b8;
+    }
+
+    .win-titlebar {
+      background: #f1f5f9;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .win-addressbar {
+      background: #ffffff;
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .win-nav-arrows button {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .win-path-box {
+      flex: 1;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-family: Consolas, monospace;
+      color: #0f4c81;
+      font-weight: 700;
+    }
+
+    .win-toolbar {
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .win-action-btn {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+      transition: 0.15s;
+    }
+
+    .win-action-btn:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: #1e6bb8;
+    }
+
+    .win-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .win-body {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      min-height: 270px;
+    }
+
+    .win-sidebar {
+      background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+    }
+
+    .win-side-item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .win-side-item:hover, .win-side-item.active {
+      background: #dbeafe;
+      color: #0f4c81;
+    }
+
+    .win-content-pane {
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 14px;
+    }
+
+    .win-item {
+      width: 118px;
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+      transition: 0.15s;
+    }
+
+    .win-item:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .win-item.selected {
+      background: #dbeafe;
+      border-color: #1e6bb8;
+    }
+
+    .win-taskbar {
+      background: #0f172a;
+      color: #ffffff;
+      height: 38px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .systray-network-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .systray-network-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .systray-popup {
+      position: absolute;
+      bottom: 44px;
+      right: 12px;
+      width: 270px;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 20;
+    }
+
+    .systray-popup.open { display: block; animation: fadeSlide 0.2s ease; }
+
+    .sim-guide-panel {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .sim-step-item.done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .sim-tech-card {
+      margin-top: 12px;
+      background: #eff6ff;
+      border-right: 4px solid var(--primary);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.93rem;
+    }
+
+    /* ==========================================================================
+       7. القسم الرابع: التقويم التكويني والتلخيص (25 دقيقة)
+       ========================================================================== */
+    .eval-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .eval-tab-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .eval-tab-btn.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .eval-panel { display: none; }
+    .eval-panel.active { display: block; animation: fadeSlide 0.25s ease; }
+
+    .visual-id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .visual-id-card {
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .visual-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    /* نشاط الربط التفاعلي بالنقر */
+    .click-match-board {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .click-match-board { grid-template-columns: 1fr; }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .match-card-btn:hover:not(:disabled) { border-color: var(--primary); background: #f8fafc; }
+    .match-card-btn.selected {
+      border-color: var(--primary-dark);
+      background: #dbeafe;
+      box-shadow: 0 0 0 3px rgba(30, 107, 184, 0.2);
+    }
+    .match-card-btn.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      cursor: default;
+    }
+    .match-card-btn.wrong-flash {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* QCM */
+    .qcm-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qcm-item h4 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .qcm-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .qcm-opt {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: right;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .qcm-opt:hover { border-color: var(--primary); }
+    .qcm-opt.selected-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .qcm-opt.selected-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .qcm-explanation {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border-right: 4px solid var(--primary);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .qcm-explanation.show { display: block; }
+
+    /* الجدول التلخيصي */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      text-align: right;
+    }
+
+    table.summary-table th {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 13px 14px;
+      font-size: 0.96rem;
+    }
+
+    table.summary-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    table.summary-table tr:nth-child(even) { background: #f8fafc; }
+
+    .masked-cell {
+      background: #e2e8f0;
+      color: transparent;
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      display: inline-block;
+      min-width: 150px;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .masked-cell::after {
+      content: "👁 اضغط للكشف";
+      color: #334155;
+      font-size: 0.82rem;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .masked-cell.revealed {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .masked-cell.revealed::after { content: none; }
+
+    .bottom-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px solid #e2e8f0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary-dark);
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover { background: var(--primary-soft); }
+    .nav-btn.next { background: var(--primary); color: #ffffff; }
+    .nav-btn.next:hover { background: var(--primary-dark); }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      display: none;
+    }
+    .feedback-banner.show { display: block; }
+    .feedback-banner.ok { background: var(--success-bg); color: #14532d; border: 1px solid var(--success); }
+    .feedback-banner.warn { background: var(--accent-amber-bg); color: #92400e; border: 1px solid #f59e0b; }
+
+    /* نافذة هيكلة المشروع */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       شريط التحكم العلوي الثابت للأستاذ (Data Show Control Bar)
+       ======================================================================== -->
+  <header class="control-bar" role="banner">
+    <div class="control-bar-inner">
+      <nav class="stage-pills" aria-label="مراحل الدرس">
+        <button class="stage-pill active" data-stage="0" onclick="goToStage(0)">
+          <span>1. الاستقبال</span>
+          <span class="badge-fr">Accueil</span>
+        </button>
+        <button class="stage-pill" data-stage="1" onclick="goToStage(1)">
+          <span>2. التمهيد</span>
+          <span class="time-tag">15 د</span>
+        </button>
+        <button class="stage-pill" data-stage="2" onclick="goToStage(2)">
+          <span>3. العرض والاستكشاف</span>
+          <span class="time-tag">80 د</span>
+        </button>
+        <button class="stage-pill" data-stage="3" onclick="goToStage(3)">
+          <span>4. التقويم والتلخيص</span>
+          <span class="time-tag">25 د</span>
+        </button>
+      </nav>
+
+      <div class="toolbar-tools">
+        <div class="timer-box" title="مؤقت الحصة (120 دقيقة: 15د + 80د + 25د)">
+          <span>⏱</span>
+          <span id="timerDisplay" class="timer-display">120:00</span>
+          <select id="timerPreset" class="stage-preset-select" onchange="applyTimerPreset(this.value)" aria-label="ضبط مدة المرحلة">
+            <option value="120">الحصة (120د)</option>
+            <option value="15">التمهيد (15د)</option>
+            <option value="80">العرض (80د)</option>
+            <option value="25">التقويم (25د)</option>
+          </select>
+          <button id="timerToggleBtn" class="tool-btn primary-tool" onclick="toggleTimer()">ابدأ</button>
+          <button class="tool-btn" onclick="resetTimer()">إعادة</button>
+        </div>
+        <button class="tool-btn" onclick="toggleFullscreen()" title="ملء الشاشة للعرض عبر Data Show (F)">
+          ⛶ ملء الشاشة
+        </button>
+        <button class="tool-btn" onclick="openProjectModal()" title="هيكلة المشروع المحلي">
+          📁 المشروع
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-label="تقدم الدرس">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================================================================
+         القسم الأول: واجهة الاستقبال والبطاقة البيداغوجية
+         ====================================================================== -->
+    <section id="stage-0" class="pedagogical-section active">
+      <div class="ministry-banner">
+        <div class="republic-title">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div class="ministry-title">وزارة التكوين والتعليم المهنيين — <span class="ltr">Ministère de la Formation et de l'Enseignement Professionnels</span></div>
+        <div class="cfpa-badge">
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+        <div>
+          <span class="badge-fr" style="background:#fff; color:#0f4c81; font-size:1rem;">MQ 02 – Utilisation du Système d'Exploitation | Leçon N° 12</span>
+        </div>
+        <h1 class="lesson-hero-title">التعرف على جوار الشبكة (Network) ومشاركة الموارد</h1>
+        <div class="lesson-hero-fr">Découverte du Voisinage Réseau (Network) et Partage de Ressources</div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label"><span>التخصص</span><span class="ltr">Spécialité</span></div>
+          <div class="meta-value">عامل في الميكرو معلوماتية <br><small class="ltr" style="color:var(--primary)">Opérateur en Micro-Informatique</small></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>المقياس ورقم الدرس</span><span class="ltr">Module & Leçon</span></div>
+          <div class="meta-value">MQ 02 : استخدام نظام التشغيل — الدرس رقم 12</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>الأستاذ المكون</span><span class="ltr">Formateur</span></div>
+          <div class="meta-value">الأستاذ: هشام هارون <span class="ltr" style="color:var(--text-muted); font-size:0.95rem;">(Hichem Haroun)</span></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>المدة الإجمالية وتوزيعها</span><span class="ltr">Durée totale</span></div>
+          <div class="meta-value">120 دقيقة (ساعتان) <br><small style="color:var(--accent)">15د تمهيد + 80د عرض وتطبيق + 25د تقويم</small></div>
+        </div>
+        <div class="meta-item" style="grid-column: 1 / -1;">
+          <div class="meta-label"><span>الغرض الوسيطي</span><span class="ltr">Objectif Pédagogique Intermédiaire</span></div>
+          <div class="meta-value">OPI 2.3 : التعرف على بيئة ويندوز <span class="ltr" style="color:var(--primary)">(Découvrir l'environnement Windows)</span></div>
+        </div>
+      </div>
+
+      <div class="objective-box">
+        <h3>🎯 الهدف الإجرائي العملي <span class="badge-fr">Objectif Opérationnel</span></h3>
+        <p class="objective-text">
+          « أن يتحقق المتربص من حالة اتصاله بالشبكة المحلية، ويتصفح الحواسيب المتصلة، ويصل إلى مجلد مشترك وينسخ منه ملفاً. »
+        </p>
+        <p class="objective-text-fr">
+          Vérifier l'état de connexion au réseau local, parcourir les ordinateurs connectés, accéder à un dossier partagé et y copier un fichier.
+        </p>
+      </div>
+
+      <div class="start-cta-wrap">
+        <button class="btn-primary-lg" onclick="goToStage(1)">
+          <span>ابدأ الدرس — Commencer la Leçon</span>
+          <span>⬅</span>
+        </button>
+        <p style="margin-top:10px; color:var(--text-muted); font-size:0.9rem;">
+          اختصارات العرض للأستاذ: <strong>◀ / ▶</strong> للتنقل بين المراحل • <strong>F</strong> لملء الشاشة • <strong>Space</strong> للمؤقت.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الثاني: التمهيد والانطلاق (15 دقيقة)
+         ====================================================================== -->
+    <section id="stage-1" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الأولى: التمهيد والانطلاق</h2>
+            <span class="subtitle-fr">Phase 1 : Mise en situation et lancement (15 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 15 دقيقة</div>
+        </div>
+
+        <div class="opening-question-banner">
+          <span class="tag">السؤال الافتتاحي للنقاش الجماعي | Question d'accroche</span>
+          <h3>« كيف يتبادل المتربصون الملفات داخل المخبر دون استعمال وسيط تخزين خارجي؟ »</h3>
+          <p>Comment les stagiaires échangent-ils des fichiers au sein du laboratoire sans support de stockage externe ?</p>
+        </div>
+
+        <!-- رسم توضيحي SVG للشبكة المحلية داخل مخبر الإعلام الآلي -->
+        <div class="lan-visual-card">
+          <h4 style="color:var(--primary-dark); margin-bottom:10px;">
+            🌐 مخطط الشبكة المحلية داخل مخبر الإعلام الآلي <span class="badge-fr">Réseau Local (LAN) - Laboratoire CFPA</span>
+          </h4>
+          <svg viewBox="0 0 760 250" width="100%" style="max-width:860px; margin:0 auto;" aria-label="مخطط الشبكة المحلية ومشاركة المجلدات في المخبر">
+            <rect x="4" y="4" width="752" height="242" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- خطوط الربط -->
+            <line x1="380" y1="68" x2="380" y2="118" stroke="#1e6bb8" stroke-width="4"/>
+            <line x1="140" y1="138" x2="620" y2="138" stroke="#1e6bb8" stroke-width="4"/>
+            <line x1="140" y1="138" x2="140" y2="168" stroke="#1e6bb8" stroke-width="3"/>
+            <line x1="300" y1="138" x2="300" y2="168" stroke="#1e6bb8" stroke-width="3"/>
+            <line x1="460" y1="138" x2="460" y2="168" stroke="#1e6bb8" stroke-width="3"/>
+            <line x1="620" y1="138" x2="620" y2="168" stroke="#0284c7" stroke-width="3" stroke-dasharray="6,4"/>
+
+            <!-- حاسوب الأستاذ -->
+            <rect x="275" y="14" width="210" height="56" rx="10" fill="#0f4c81"/>
+            <text x="380" y="37" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">🖥️ PC-FORMATEUR (الأستاذ)</text>
+            <text x="380" y="57" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold">📁 Dossier Partagé : Cours_MQ02</text>
+
+            <!-- الموزع الشبكي Switch -->
+            <rect x="305" y="114" width="150" height="36" rx="8" fill="#0284c7"/>
+            <text x="380" y="137" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Switch / Point d'Accès</text>
+
+            <!-- حواسيب المتربصين -->
+            <rect x="75" y="168" width="130" height="58" rx="8" fill="#ffffff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="140" y="191" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">💻 POSTE-01</text>
+            <text x="140" y="211" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">كابل Ethernet</text>
+
+            <rect x="235" y="168" width="130" height="58" rx="8" fill="#ffffff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="300" y="191" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">💻 POSTE-02</text>
+            <text x="300" y="211" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">كابل Ethernet</text>
+
+            <rect x="395" y="168" width="130" height="58" rx="8" fill="#ffffff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="460" y="191" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">💻 POSTE-03</text>
+            <text x="460" y="211" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">كابل Ethernet</text>
+
+            <rect x="555" y="168" width="130" height="58" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="620" y="191" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="bold">💻 POSTE-04</text>
+            <text x="620" y="211" text-anchor="middle" fill="#0284c7" font-size="11" font-weight="bold">اتصال Wi-Fi</text>
+          </svg>
+        </div>
+
+        <div class="problem-situation">
+          <h3>💼 وضعية مشكلة مهنية <span class="badge-fr">Situation-problème</span></h3>
+          <p style="font-size:1.06rem; font-weight:600;">
+            في مخبر الإعلام الآلي، يُمنع استعمال مفاتيح التخزين <strong>USB (Clés USB)</strong> لتفادي انتقال الفيروسات بين الأجهزة.
+            يريد الأستاذ توزيع مجلد تطبيقي بحجم <strong>500 Mo</strong> يحتوي على ملفات التمرين رقم 12 على <strong>15 حاسوباً للمتربصين في نفس الوقت</strong>.
+            كيف يمكن لجميع المتربصين الوصول إلى هذا المجلد ونسخ الملفات إلى حواسيبهم بسرعة وأمان عبر نظام التشغيل Windows؟
+          </p>
+        </div>
+
+        <h3 style="margin-bottom:12px; color:var(--primary-dark);">🔍 أسئلة استكشافية موجهة للمتربصين (اضغط لكشف الإجابة تدريجياً):</h3>
+        <div class="exploratory-list">
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">1. ما هو الشرط الأول الضروري لكي يتمكن حاسوب المتربص من رؤية حاسوب الأستاذ؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-1', this)">كشف الإجابة / Révéler</button>
+            </div>
+            <div id="ans-1" class="exp-answer">
+              يجب أن يكون الحاسوبان متصلين بنفس <strong>الشبكة المحلية (Réseau local - LAN)</strong> سواء سلكياً (Câble Ethernet) أو لاسلكياً (Wi-Fi)، وأن نتحقق من حالة الاتصال في <strong>منطقة الإشعارات (Zone de notification)</strong>.
+            </div>
+          </div>
+
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">2. أين نجد قائمة الحواسيب المتصلة معنا في نفس المخبر داخل مستكشف ملفات ويندوز؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-2', this)">كشف الإجابة / Révéler</button>
+            </div>
+            <div id="ans-2" class="exp-answer">
+              نجدها في أيقونة أو نافذة <strong>جوار الشبكة (<span class="ltr">Réseau / Network</span>)</strong> داخل مستكشف الملفات (<span class="ltr">Explorateur de fichiers</span>)، بشرط أن تنتمي الحواسيب إلى نفس <strong>مجموعة العمل (<span class="ltr">Workgroup</span>)</strong>.
+            </div>
+          </div>
+
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">3. بعد فتح حاسوب الأستاذ عبر الشبكة، كيف نحصل على نسخة من الملف للعمل عليها محلياً؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-3', this)">كشف الإجابة / Révéler</button>
+            </div>
+            <div id="ans-3" class="exp-answer">
+              ندخل إلى <strong>المجلد المشترك (<span class="ltr">Dossier partagé</span>)</strong>، نحدد الملف المطلوب وننفذ عملية <strong>النسخ (<span class="ltr">Copier / Ctrl+C</span>)</strong> ثم <strong>اللصق (<span class="ltr">Coller / Ctrl+V</span>)</strong> داخل مجلد محلي مثل <span class="ltr">Documents</span>.
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(0)">➡ السابق: الاستقبال</button>
+          <button class="nav-btn next" onclick="goToStage(2)">التالي: العرض والاستكشاف (80د) ⬅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الثالث: العرض والتطبيق الجزئي والاستكشاف التفاعلي (80 دقيقة)
+         ====================================================================== -->
+    <section id="stage-2" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الثانية: العرض والتطبيق الجزئي والاستكشاف التفاعلي</h2>
+            <span class="subtitle-fr">Phase 2 : Exposé interactif, exploration et application partielle (80 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 80 دقيقة</div>
+        </div>
+
+        <!-- أزرار التبديل بين بطاقات العناصر الخمسة ومحاكي ويندوز التفاعلي -->
+        <div class="sub-mode-switch">
+          <button id="modeCardsBtn" class="sub-mode-btn active" onclick="switchStage2Mode('cards')">
+            📚 1. بطاقات عناصر الدرس الخمسة (5 Éléments)
+          </button>
+          <button id="modeSimBtn" class="sub-mode-btn" onclick="switchStage2Mode('simulator')">
+            🖥️ 2. الاستكشاف التفاعلي: محاكي شبكة ويندوز (Simulateur Réseau)
+          </button>
+        </div>
+
+        <!-- الوضع الفرعي أ: بطاقات العناصر الخمسة -->
+        <div id="stage2CardsView">
+          <p style="margin-bottom:14px; font-weight:700; color:var(--text-secondary);">
+            🧭 انقر على أي عنصر من العناصر الخمسة (5) للدرس لعرض بطاقته التقنية، الرسم التوضيحي SVG، وسؤال التحقق الفوري:
+          </p>
+
+          <div class="explorer-nav" id="conceptExplorerNav">
+            <button class="explorer-node active" onclick="selectConcept(0)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="node-num">1</span>
+                <span class="badge-fr">Systray</span>
+              </div>
+              <div class="node-title-ar">التحقق من حالة الاتصال بالشبكة</div>
+              <div class="node-title-fr">État de connexion (Filaire / Wi-Fi)</div>
+            </button>
+
+            <button class="explorer-node" onclick="selectConcept(1)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="node-num">2</span>
+                <span class="badge-fr">Workgroup</span>
+              </div>
+              <div class="node-title-ar">استكشاف نافذة Réseau والحواسيب المتصلة</div>
+              <div class="node-title-fr">Fenêtre Réseau &amp; Groupe de travail</div>
+            </button>
+
+            <button class="explorer-node" onclick="selectConcept(2)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="node-num">3</span>
+                <span class="badge-fr">Partage</span>
+              </div>
+              <div class="node-title-ar">الوصول إلى المجلدات المشتركة ونسخ الموارد</div>
+              <div class="node-title-fr">Dossiers partagés &amp; Copie de fichiers</div>
+            </button>
+
+            <button class="explorer-node" onclick="selectConcept(3)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="node-num">4</span>
+                <span class="badge-fr">Réseau LAN</span>
+              </div>
+              <div class="node-title-ar">مفهوم الشبكة المحلية وأيقونة جوار الشبكة</div>
+              <div class="node-title-fr">Réseau local (LAN) &amp; Icône Réseau</div>
+            </button>
+
+            <button class="explorer-node" onclick="selectConcept(4)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="node-num">5</span>
+                <span class="badge-fr">Bilan OPI 2.3</span>
+              </div>
+              <div class="node-title-ar">تقييم ختامي للغرض الوسيطي الثاني</div>
+              <div class="node-title-fr">Évaluation de l'environnement Windows</div>
+            </button>
+          </div>
+
+          <div id="conceptDetailContainer" class="concept-detail-card"></div>
+        </div>
+
+        <!-- الوضع الفرعي ب: محاكي بيئة ويندوز التفاعلي -->
+        <div id="stage2SimulatorView" style="display:none;">
+          <div class="win-sim-wrapper">
+            <!-- نافذة سطح مكتب ومستكشف ملفات ويندوز التفاعلي -->
+            <div class="win-desktop" id="winDesktopSim">
+              <div class="win-workspace">
+                <!-- أيقونات سطح المكتب -->
+                <div class="win-desktop-icons">
+                  <div class="win-desk-icon" onclick="simNavigate('cepc')" title="Ce PC">
+                    <svg width="36" height="36" viewBox="0 0 36 36"><rect x="4" y="5" width="28" height="20" rx="3" fill="#38bdf8" stroke="#fff" stroke-width="2"/><rect x="13" y="26" width="10" height="4" fill="#e2e8f0"/><rect x="9" y="30" width="18" height="2" fill="#fff"/></svg>
+                    <span>Ce PC</span>
+                  </div>
+                  <div class="win-desk-icon" onclick="simNavigate('reseau')" title="Réseau (Network)">
+                    <svg width="36" height="36" viewBox="0 0 36 36"><rect x="11" y="4" width="14" height="10" rx="2" fill="#60a5fa" stroke="#fff" stroke-width="1.5"/><line x1="18" y1="14" x2="18" y2="21" stroke="#fff" stroke-width="2"/><line x1="6" y1="21" x2="30" y2="21" stroke="#fff" stroke-width="2"/><rect x="4" y="23" width="11" height="8" rx="1.5" fill="#34d399" stroke="#fff"/><rect x="21" y="23" width="11" height="8" rx="1.5" fill="#34d399" stroke="#fff"/></svg>
+                    <span>Réseau</span>
+                  </div>
+                  <div class="win-desk-icon" onclick="simNavigate('documents')" title="Documents locaux">
+                    <svg width="36" height="36" viewBox="0 0 36 36"><path d="M4 9h10l3 3h15v17H4z" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/></svg>
+                    <span>Documents</span>
+                  </div>
+                </div>
+
+                <!-- نافذة مستكشف الملفات Explorateur de fichiers -->
+                <div class="win-explorer-window">
+                  <div class="win-titlebar">
+                    <span>📁 Explorateur de fichiers — Windows</span>
+                    <span class="badge-fr" style="font-size:0.75rem;">WORKGROUP</span>
+                  </div>
+                  <div class="win-addressbar">
+                    <div class="win-nav-arrows">
+                      <button onclick="simGoBack()" title="Précédent">◀</button>
+                      <button onclick="simRefresh()" title="Actualiser (F5)">↻</button>
+                    </div>
+                    <div class="win-path-box" id="simAddressPath">Ce PC &gt; Réseau</div>
+                  </div>
+                  <div class="win-toolbar">
+                    <button id="simCopyBtn" class="win-action-btn" onclick="simCopyFile()" disabled>📋 Copier (Ctrl+C)</button>
+                    <button id="simPasteBtn" class="win-action-btn" onclick="simPasteFile()" disabled>📥 Coller (Ctrl+V)</button>
+                    <button class="win-action-btn" onclick="simNavigate('documents')">📂 Aller à Documents</button>
+                  </div>
+                  <div class="win-body">
+                    <div class="win-sidebar">
+                      <div class="win-side-item" id="side-cepc" onclick="simNavigate('cepc')">💻 Ce PC</div>
+                      <div class="win-side-item" id="side-documents" onclick="simNavigate('documents')">📄 Documents</div>
+                      <div class="win-side-item active" id="side-reseau" onclick="simNavigate('reseau')">🌐 Réseau</div>
+                    </div>
+                    <div class="win-content-pane" id="simContentPane"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- نافذة حالة الشبكة المنبثقة من Systray -->
+              <div class="systray-popup" id="systrayPopup">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong>🌐 État du réseau (Systray)</strong>
+                  <button onclick="toggleSystrayPopup()" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:bold;">✖</button>
+                </div>
+                <div style="background:#0f172a; padding:10px; border-radius:8px; margin-bottom:8px; border-left:4px solid #22c55e;">
+                  <div style="font-weight:800; color:#4ade80;">✔ Réseau local (Ethernet)</div>
+                  <div style="font-size:0.78rem; color:#cbd5e1;">Connecté • Accès Internet &amp; Intranet</div>
+                </div>
+                <div style="font-size:0.78rem; color:#94a3b8;">
+                  Groupe de travail : <strong style="color:#fff;">WORKGROUP</strong><br>
+                  Adresse IPv4 : <strong style="color:#38bdf8;">192.168.1.15</strong>
+                </div>
+              </div>
+
+              <!-- شريط مهام ويندوز السفلي -->
+              <div class="win-taskbar">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="background:#2563eb; padding:3px 10px; border-radius:4px; font-weight:800;">⊞ Démarrer</span>
+                  <span style="color:#cbd5e1;">Explorateur de fichiers</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button class="systray-network-btn" onclick="toggleSystrayPopup()" title="Cliquer pour vérifier l'état de connexion">
+                    <span>🖥️🔗</span>
+                    <span>Réseau: Connecté</span>
+                  </button>
+                  <span>10:30</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- لوحة التوجيه التطبيقي والبطاقة التقنية الفورية -->
+            <div class="sim-guide-panel">
+              <h4 style="color:var(--primary-dark); margin-bottom:10px;">🎯 مهام التطبيق الجزئي (الهدف الإجرائي):</h4>
+              <div id="task-step-1" class="sim-step-item">⬜ 1. تحقق من حالة الاتصال من منطقة الإشعارات (Systray)</div>
+              <div id="task-step-2" class="sim-step-item">⬜ 2. تصفح الحواسيب المتصلة في نافذة Réseau</div>
+              <div id="task-step-3" class="sim-step-item">⬜ 3. افتح حاسوب الأستاذ (PC-FORMATEUR) والمجلد المشترك</div>
+              <div id="task-step-4" class="sim-step-item">⬜ 4. انسخ ملف (TP12_Reseau.pdf) وألصقه في Documents</div>
+
+              <div class="sim-tech-card" id="simTechExplanation">
+                <strong>📘 البطاقة التقنية للعنصر النشط:</strong>
+                <p style="margin-top:6px;">انقر على أي أيقونة في محاكي ويندوز (منطقة الإشعارات، Réseau، حاسوب الأستاذ، أو المجلد المشترك) لعرض شرحها التقني هنا.</p>
+              </div>
+
+              <div style="margin-top:12px; text-align:left;">
+                <button class="nav-btn" style="padding:6px 14px; font-size:0.88rem;" onclick="resetSimulator()">🔄 إعادة ضبط المحاكي</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(1)">➡ السابق: التمهيد (15د)</button>
+          <button class="nav-btn next" onclick="goToStage(3)">التالي: التقويم التكويني والتلخيص (25د) ⬅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الرابع: التقويم التكويني والتلخيص (25 دقيقة)
+         ====================================================================== -->
+    <section id="stage-3" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الثالثة: التقويم التكويني والتلخيص</h2>
+            <span class="subtitle-fr">Phase 3 : Évaluation formative et synthèse générale (25 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 25 دقيقة</div>
+        </div>
+
+        <div class="eval-tabs">
+          <button class="eval-tab-btn active" onclick="switchEvalTab(0)">النشاط 1: التعرف البصري</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(1)">النشاط 2: الربط بين العناصر الخمسة</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(2)">النشاط 3: اختبار QCM (5 أسئلة)</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(3)">النشاط 4: الجدول التلخيصي الجماعي</button>
+        </div>
+
+        <!-- النشاط الأول: التعرف البصري على أيقونات وحالات الشبكة -->
+        <div id="eval-panel-0" class="eval-panel active">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">👁 النشاط الأول: التعرف البصري على أيقونات وحالات الشبكة في Windows</h3>
+          <p style="margin-bottom:16px; color:var(--text-secondary);">حدد الدلالة التقنية الصحيحة لكل أيقونة تظهر في بيئة ويندوز ثم اضغط على «تحقق من الإجابات»:</p>
+
+          <div class="visual-id-grid">
+            <div class="visual-id-card">
+              <svg viewBox="0 0 220 110" width="100%">
+                <rect width="220" height="110" rx="10" fill="#0f172a"/>
+                <rect x="65" y="22" width="54" height="38" rx="4" fill="#38bdf8" stroke="#fff" stroke-width="2"/>
+                <rect x="85" y="60" width="14" height="8" fill="#cbd5e1"/>
+                <line x1="138" y1="20" x2="138" y2="70" stroke="#4ade80" stroke-width="4"/>
+                <rect x="130" y="25" width="16" height="12" fill="#4ade80"/>
+                <text x="110" y="95" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="bold">Systray - Ethernet</text>
+              </svg>
+              <label style="font-weight:800;">الأيقونة (1):</label>
+              <select class="visual-select" data-correct="eth">
+                <option value="">-- اختر الدلالة الصحيحة --</option>
+                <option value="eth">اتصال سلكي نشط (Réseau filaire Ethernet connecté)</option>
+                <option value="wifi">اتصال لاسلكي نشط (Wi-Fi connecté)</option>
+                <option value="disc">غير متصل بالشبكة (Non connecté / Déconnecté)</option>
+                <option value="shared">مجلد مشترك عبر الشبكة (Dossier partagé)</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 220 110" width="100%">
+                <rect width="220" height="110" rx="10" fill="#0f172a"/>
+                <path d="M75 45 Q110 18 145 45" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M88 57 Q110 38 132 57" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="110" cy="69" r="5" fill="#38bdf8"/>
+                <text x="110" y="95" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">Systray - Sans fil</text>
+              </svg>
+              <label style="font-weight:800;">الأيقونة (2):</label>
+              <select class="visual-select" data-correct="wifi">
+                <option value="">-- اختر الدلالة الصحيحة --</option>
+                <option value="eth">اتصال سلكي نشط (Réseau filaire Ethernet connecté)</option>
+                <option value="wifi">اتصال لاسلكي نشط (Wi-Fi connecté)</option>
+                <option value="disc">غير متصل بالشبكة (Non connecté / Déconnecté)</option>
+                <option value="workgroup">حاسوب متصل في مجموعة العمل (Poste réseau)</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 220 110" width="100%">
+                <rect width="220" height="110" rx="10" fill="#0f172a"/>
+                <circle cx="110" cy="46" r="24" fill="none" stroke="#f87171" stroke-width="4"/>
+                <line x1="94" y1="30" x2="126" y2="62" stroke="#f87171" stroke-width="4"/>
+                <text x="110" y="95" text-anchor="middle" fill="#f87171" font-size="12" font-weight="bold">Aucune connexion</text>
+              </svg>
+              <label style="font-weight:800;">الأيقونة (3):</label>
+              <select class="visual-select" data-correct="disc">
+                <option value="">-- اختر الدلالة الصحيحة --</option>
+                <option value="eth">اتصال سلكي نشط (Réseau filaire Ethernet connecté)</option>
+                <option value="wifi">اتصال لاسلكي نشط (Wi-Fi connecté)</option>
+                <option value="disc">غير متصل بالشبكة (Non connecté / Déconnecté)</option>
+                <option value="shared">مجلد مشترك عبر الشبكة (Dossier partagé)</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 220 110" width="100%">
+                <rect width="220" height="110" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+                <path d="M68 25h28l8 8h48v38H68z" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+                <line x1="55" y1="78" x2="165" y2="78" stroke="#1e6bb8" stroke-width="4"/>
+                <rect x="102" y="72" width="16" height="12" rx="2" fill="#0f4c81"/>
+                <text x="110" y="100" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">\\PC-FORMATEUR\Cours</text>
+              </svg>
+              <label style="font-weight:800;">الأيقونة (4):</label>
+              <select class="visual-select" data-correct="shared">
+                <option value="">-- اختر الدلالة الصحيحة --</option>
+                <option value="disc">غير متصل بالشبكة (Non connecté / Déconnecté)</option>
+                <option value="shared">مجلد مشترك عبر الشبكة (Dossier partagé)</option>
+                <option value="workgroup">حاسوب متصل في مجموعة العمل (Poste réseau)</option>
+                <option value="wifi">اتصال لاسلكي نشط (Wi-Fi connecté)</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 220 110" width="100%">
+                <rect width="220" height="110" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+                <rect x="75" y="18" width="70" height="46" rx="6" fill="#1e6bb8"/>
+                <rect x="98" y="64" width="24" height="8" fill="#64748b"/>
+                <rect x="85" y="72" width="50" height="5" fill="#334155"/>
+                <text x="110" y="98" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">POSTE-01 (Workgroup)</text>
+              </svg>
+              <label style="font-weight:800;">الأيقونة (5):</label>
+              <select class="visual-select" data-correct="workgroup">
+                <option value="">-- اختر الدلالة الصحيحة --</option>
+                <option value="shared">مجلد مشترك عبر الشبكة (Dossier partagé)</option>
+                <option value="workgroup">حاسوب متصل في مجموعة العمل (Poste réseau)</option>
+                <option value="eth">اتصال سلكي نشط (Réseau filaire Ethernet connecté)</option>
+                <option value="disc">غير متصل بالشبكة (Non connecté / Déconnecté)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button class="btn-reveal" onclick="checkVisualActivity()">✔ تحقق من التعرف البصري</button>
+            <div id="visualFeedback" class="feedback-banner"></div>
+          </div>
+        </div>
+
+        <!-- النشاط الثاني: نشاط تفاعلي للربط بين العناصر الخمسة ووظيفتها -->
+        <div id="eval-panel-1" class="eval-panel">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">🔗 النشاط الثاني: نشاط الربط التفاعلي بين العناصر الخمسة (5) ووظيفتها</h3>
+          <p style="margin-bottom:14px; color:var(--text-secondary);">انقر على عنصر من العمود الأيمن ثم انقر على الوظيفة المناسبة له في العمود الأيسر لإتمام الربط:</p>
+
+          <div class="click-match-board">
+            <div class="match-col" id="matchLeftCol"></div>
+            <div class="match-col" id="matchRightCol"></div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button class="nav-btn" style="padding:8px 16px;" onclick="initClickMatching()">🔄 إعادة نشاط الربط</button>
+            <span id="matchProgressBadge" style="font-weight:800; color:var(--primary-dark);">المطابقات الصحيحة: 0 / 5</span>
+          </div>
+          <div id="matchingFeedback" class="feedback-banner"></div>
+        </div>
+
+        <!-- النشاط الثالث: اختبار QCM من 5 أسئلة -->
+        <div id="eval-panel-2" class="eval-panel">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">📝 النشاط الثالث: اختبار اختيار من متعدد (QCM - 5 أسئلة)</h3>
+          <p style="margin-bottom:16px; color:var(--text-secondary);">اختر الإجابة الصحيحة لكل سؤال للحصول على التصحيح الفوري، التفسير المبسط، واحتساب النقاط:</p>
+
+          <div id="qcmContainer"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#eff6ff; padding:16px; border-radius:12px; border:2px solid var(--primary);">
+            <div style="font-size:1.18rem; font-weight:900; color:var(--primary-dark);">
+              النتيجة المحققة: <span id="qcmScoreDisplay">0 / 5</span> — التقدير: <span id="qcmMasteryText">في انتظار الإجابة</span>
+            </div>
+            <button class="nav-btn" style="padding:8px 16px;" onclick="renderQcm()">🔄 إعادة الاختبار</button>
+          </div>
+        </div>
+
+        <!-- النشاط الرابع: الجدول التلخيصي التفاعلي للعناصر الخمسة -->
+        <div id="eval-panel-3" class="eval-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+            <div>
+              <h3 style="color:var(--primary-dark);">📊 النشاط الرابع: الجدول التلخيصي للعناصر الخمسة (5) للمراجعة الجماعية</h3>
+              <p style="color:var(--text-secondary);">اضغط على زر «إظهار / إخفاء الإجابات» للمراجعة الجماعية على Data Show أو انقر على كل خانة فردياً:</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="masterToggleTableBtn" class="btn-reveal" onclick="toggleMasterTableAnswers()">👁 إظهار / إخفاء الإجابات للمراجعة الجماعية</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th style="width:65px;">الرقم</th>
+                  <th>عنصر الدرس (بالعربية)</th>
+                  <th>المصطلح التقني (Français)</th>
+                  <th>الوظيفة والخطوة العملية في المخبر</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01</strong></td>
+                  <td>التحقق من حالة الاتصال بالشبكة (سلكي / لاسلكي)</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">Zone de notification (Systray) / Ethernet &amp; Wi-Fi</span></td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">التأكد من أن الحاسوب متصل بالشبكة المحلية قبل تصفح الأجهزة</span></td>
+                </tr>
+                <tr>
+                  <td><strong>02</strong></td>
+                  <td>استكشاف نافذة Réseau والحواسيب المتصلة</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">Fenêtre Réseau (Network) &amp; Groupe de travail (Workgroup)</span></td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">فتح مستكشف الملفات ⬅ Réseau لرؤية حواسيب المخبر في نفس Workgroup</span></td>
+                </tr>
+                <tr>
+                  <td><strong>03</strong></td>
+                  <td>الوصول إلى المجلدات المشتركة ونسخ الموارد</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">Dossiers partagés (\\PC-FORMATEUR\...) &amp; Copier/Coller</span></td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">الدخول إلى المجلد المشترك ونسخ الملفات (Ctrl+C) إلى قرص الحاسوب المحلي (Ctrl+V)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>04</strong></td>
+                  <td>مفهوم الشبكة المحلية وأيقونة جوار الشبكة</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">Réseau Local (LAN) &amp; Voisinage Réseau</span></td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">ربط حواسيب المخبر لتبادل الملفات والطابعات دون الحاجة إلى مفاتيح USB</span></td>
+                </tr>
+                <tr>
+                  <td><strong>05</strong></td>
+                  <td>تقييم ختامي للغرض الوسيطي الثاني (OPI 2.3)</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">Maîtrise de l'environnement Windows &amp; Réseau</span></td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">تطبيق عملي شامل: فحص الاتصال ⬅ تصفح الشبكة ⬅ فتح مجلد مشترك ⬅ نسخ ملف</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(2)">➡ السابق: العرض والاستكشاف (80د)</button>
+          <button class="nav-btn next" onclick="goToStage(0)">🏠 العودة إلى واجهة الاستقبال</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة عرض هيكلة المشروع المحلي -->
+  <div id="projectModal" class="modal-backdrop" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px;">
+        <h3 style="color:var(--primary-dark);">📁 هيكلة التطبيق التعليمي المحلي (Offline Ready - Windows)</h3>
+        <button class="nav-btn" style="padding:6px 14px;" onclick="closeProjectModal()">إغلاق ✖</button>
+      </div>
+      <p style="margin-bottom:12px; font-weight:600;">
+        تطبيق ويب تعليمي تفاعلي مبني حصرياً بتقنيات <strong>HTML5 + CSS3 + Vanilla JavaScript</strong> بدون أي مكتبات خارجية أو اتصال بالإنترنت، مخصص للعرض عبر Data Show في مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين.
+      </p>
+      <div style="background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; font-family:monospace; direction:ltr; margin-bottom:14px;">
+        mq-02-lecon-12/<br>
+        ├── index.html &nbsp;&nbsp;(الواجهة البيداغوجية، الرسوم SVG، ومحاكي الشبكة المدمج)<br>
+        ├── css/style.css (تنسيقات عالية التباين مدمجة للعرض على Data Show)<br>
+        ├── js/app.js &nbsp;&nbsp;&nbsp;(منطق المؤقت 120د، المحاكي التفاعلي، والتقويم التكويني)<br>
+        └── README.md &nbsp;&nbsp;&nbsp;(بطاقة تقنية: MQ 02 - Leçon 12 | OPI 2.3 | 15د + 80د + 25د)
+      </div>
+      <p style="font-size:0.92rem; color:var(--text-secondary);">
+        <strong>اختصارات لوحة المفاتيح للأستاذ:</strong><br>
+        • <strong>◀ / ▶</strong>: التنقل بين مراحل الدرس الأربعة.<br>
+        • <strong>F</strong>: تفعيل أو إلغاء وضع ملء الشاشة (Fullscreen).<br>
+        • <strong>Space</strong>: تشغيل أو إيقاف مؤقت الحصة التنازلي.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. التنقل بين المراحل ولوحة المفاتيح
+       ========================================================================== */
+    let currentStage = 0;
+    const totalStages = 4;
+
+    function goToStage(index) {
+      if (index < 0 || index >= totalStages) return;
+      currentStage = index;
+
+      document.querySelectorAll('.pedagogical-section').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx === currentStage);
+      });
+
+      document.querySelectorAll('.stage-pill').forEach((pill, idx) => {
+        pill.classList.toggle('active', idx === currentStage);
+      });
+
+      const progressPercent = ((currentStage + 1) / totalStages) * 100;
+      document.getElementById('progressFill').style.width = progressPercent + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === 'ArrowLeft') {
+        if (currentStage < totalStages - 1) goToStage(currentStage + 1);
+      } else if (e.key === 'ArrowRight') {
+        if (currentStage > 0) goToStage(currentStage - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    /* ==========================================================================
+       2. مؤقت الحصة التنازلي (120 دقيقة: 15د + 80د + 25د) ووضع ملء الشاشة
+       ========================================================================== */
+    let currentPresetMinutes = 120;
+    let totalSeconds = 120 * 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function updateTimerUI() {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const display = document.getElementById('timerDisplay');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      display.classList.remove('warning', 'danger');
+      if (totalSeconds <= 300) {
+        display.classList.add('danger');
+      } else if (totalSeconds <= 900) {
+        display.classList.add('warning');
+      }
+    }
+
+    function applyTimerPreset(minutesStr) {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      currentPresetMinutes = parseInt(minutesStr, 10) || 120;
+      totalSeconds = currentPresetMinutes * 60;
+      document.getElementById('timerToggleBtn').textContent = 'ابدأ';
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.textContent = 'استئناف';
+      } else {
+        isTimerRunning = true;
+        btn.textContent = 'إيقاف';
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            btn.textContent = 'انتهى';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      applyTimerPreset(currentPresetMinutes);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function openProjectModal() { document.getElementById('projectModal').classList.add('open'); }
+    function closeProjectModal() { document.getElementById('projectModal').classList.remove('open'); }
+
+    /* ==========================================================================
+       3. القسم الثاني: كشف الإجابات التدريجي
+       ========================================================================== */
+    function toggleExpAnswer(id, btn) {
+      const el = document.getElementById(id);
+      const shown = el.classList.toggle('visible');
+      btn.textContent = shown ? 'إخفاء الإجابة' : 'كشف الإجابة / Révéler';
+    }
+
+    /* ==========================================================================
+       4. القسم الثالث: بطاقات العناصر الخمسة (5) للدرس
+       ========================================================================== */
+    const conceptsData = [
+      {
+        num: 1,
+        titleAr: "التحقق من حالة الاتصال بالشبكة (سلكي / لاسلكي) من منطقة الإشعارات",
+        titleFr: "Vérification de l'état de connexion réseau (Filaire / Wi-Fi) via la Zone de notification (Systray)",
+        explanation: "قبل محاولة تصفح الحواسيب أو فتح المجلدات المشتركة، يجب التحقق من أن الحاسوب متصل فعلياً بالشبكة المحلية. نجد في أقصى يمين شريط المهام (منطقة الإشعارات - Zone de notification / Systray) أيقونة الشبكة: إما أيقونة شاشة وكابل للاتصال السلكي (Ethernet) أو أيقونة موجات للاتصال اللاسلكي (Wi-Fi).",
+        importance: "هي الخطوة التشخيصية الأولى لعامل الميكرو معلوماتية؛ فإذا ظهرت علامة عدم الاتصال (غير متصل)، فلن تظهر أي حواسيب في نافذة Réseau ويجب فحص الكابل الشبكي (RJ45) أو بطاقة Wi-Fi.",
+        svg: `
+          <svg viewBox="0 0 420 245" width="100%">
+            <rect width="420" height="245" rx="12" fill="#ffffff"/>
+            <rect x="20" y="18" width="380" height="145" rx="10" fill="#1e293b"/>
+            <text x="210" y="46" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="bold">منطقة الإشعارات (Zone de notification / Systray)</text>
+            <rect x="42" y="64" width="155" height="80" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+            <text x="119" y="92" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">🖥️🔗 Ethernet</text>
+            <text x="119" y="116" text-anchor="middle" fill="#e2e8f0" font-size="11">اتصال سلكي (كابل RJ45)</text>
+            <text x="119" y="134" text-anchor="middle" fill="#4ade80" font-size="11">Réseau connecté</text>
+
+            <rect x="222" y="64" width="155" height="80" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="299" y="92" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">📶 Wi-Fi</text>
+            <text x="299" y="116" text-anchor="middle" fill="#e2e8f0" font-size="11">اتصال لاسلكي (Sans fil)</text>
+            <text x="299" y="134" text-anchor="middle" fill="#38bdf8" font-size="11">Signal fort • Connecté</text>
+
+            <rect x="20" y="180" width="380" height="46" rx="8" fill="#0f4c81"/>
+            <text x="210" y="208" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">Barre des tâches Windows ➡ Angle inférieur droit (Systray)</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: أين تقع أيقونة التحقق من حالة الاتصال بالشبكة في نظام Windows؟",
+        options: [
+          { text: "في منطقة الإشعارات (Zone de notification / Systray) على شريط المهام", correct: true },
+          { text: "داخل سلة المحذوفات (Corbeille)", correct: false },
+          { text: "في برنامج الرسام (Paint)", correct: false }
+        ]
+      },
+      {
+        num: 2,
+        titleAr: "استكشاف نافذة Réseau ورؤية الحواسيب المتصلة في نفس مجموعة العمل (Workgroup)",
+        titleFr: "Exploration de la fenêtre Réseau et visualisation des ordinateurs du même groupe de travail (Workgroup)",
+        explanation: "عند فتح مستكشف الملفات (Explorateur de fichiers) والنقر على أيقونة الشبكة (Réseau / Network) في الجزء الأيسر، يقوم ويندوز باكتشاف وعرض جميع الحواسيب والأجهزة المتصلة في نفس الشبكة المحلية والمنتمية إلى نفس مجموعة العمل (Groupe de travail - Workgroup) مثل: PC-FORMATEUR و POSTE-01.",
+        importance: "يسمح للمتربص بالتعرف على أسماء الأجهزة الموجودة في المخبر والوصول إلى حاسوب الأستاذ أو زملائه بسهولة دون الحاجة إلى كتابة عناوين رقمية معقدة.",
+        svg: `
+          <svg viewBox="0 0 420 245" width="100%">
+            <rect width="420" height="245" rx="12" fill="#ffffff"/>
+            <rect x="16" y="14" width="388" height="216" rx="10" fill="#f8fafc" stroke="#1e6bb8" stroke-width="2"/>
+            <rect x="16" y="14" width="388" height="32" rx="8" fill="#0f4c81"/>
+            <text x="32" y="35" fill="#ffffff" font-size="12" font-weight="bold">📁 Explorateur de fichiers &gt; Réseau (WORKGROUP)</text>
+
+            <rect x="36" y="64" width="110" height="84" rx="8" fill="#eff6ff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="91" y="96" text-anchor="middle" font-size="22">🖥️</text>
+            <text x="91" y="120" text-anchor="middle" fill="#0f4c81" font-size="11" font-weight="bold">PC-FORMATEUR</text>
+            <text x="91" y="137" text-anchor="middle" fill="#15803d" font-size="10">Serveur Cours</text>
+
+            <rect x="158" y="64" width="110" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+            <text x="213" y="96" text-anchor="middle" font-size="22">💻</text>
+            <text x="213" y="120" text-anchor="middle" fill="#334155" font-size="11" font-weight="bold">POSTE-01</text>
+            <text x="213" y="137" text-anchor="middle" fill="#64748b" font-size="10">WORKGROUP</text>
+
+            <rect x="280" y="64" width="110" height="84" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+            <text x="335" y="96" text-anchor="middle" font-size="22">💻</text>
+            <text x="335" y="120" text-anchor="middle" fill="#334155" font-size="11" font-weight="bold">POSTE-02</text>
+            <text x="335" y="137" text-anchor="middle" fill="#64748b" font-size="10">WORKGROUP</text>
+
+            <rect x="36" y="166" width="354" height="46" rx="8" fill="#dbeafe"/>
+            <text x="213" y="194" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">شرط الظهور: نفس الشبكة + نفس مجموعة العمل (WORKGROUP)</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: ما اسم مجموعة العمل الافتراضية التي تجمع حواسيب المخبر في ويندوز؟",
+        options: [
+          { text: "WORKGROUP (مجموعة العمل)", correct: true },
+          { text: "INTERNET-PUBLIC", correct: false },
+          { text: "CORBEILLE-PC", correct: false }
+        ]
+      },
+      {
+        num: 3,
+        titleAr: "الوصول إلى المجلدات المشتركة (Dossiers partagés) ونسخ الموارد التعليمية منها",
+        titleFr: "Accès aux dossiers partagés (Dossiers partagés) et copie des ressources pédagogiques",
+        explanation: "عند النقر المزدوج (Double-clic) على أيقونة حاسوب الأستاذ (مثلاً PC-FORMATEUR)، تظهر المجلدات التي سمح بمشاركتها عبر الشبكة (مثل: Cours_MQ02). لكي يحفظ المتربص الدرس أو التمرين، يقوم بفتح المجلد المشترك، تحديد الملف، ثم نسخه (Copier / Ctrl+C) ولصقه (Coller / Ctrl+V) في مجلده المحلي (Documents).",
+        importance: "يُجنّب التعديل المباشر على الملفات الأصلية للأستاذ في الشبكة ويضمن امتلاك كل متربص نسخة خاصة به على حاسوبه للعمل التطبيقي.",
+        svg: `
+          <svg viewBox="0 0 420 245" width="100%">
+            <rect width="420" height="245" rx="12" fill="#ffffff"/>
+            <rect x="20" y="20" width="165" height="125" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="102" y="48" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">📂 المجلد المشترك (Réseau)</text>
+            <text x="102" y="70" text-anchor="middle" fill="#0f4c81" font-size="11" font-weight="bold">\\PC-FORMATEUR\Cours</text>
+            <rect x="38" y="84" width="128" height="42" rx="6" fill="#ffffff" stroke="#d97706"/>
+            <text x="102" y="110" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">📄 TP12_Reseau.pdf</text>
+
+            <path d="M192 82 L232 82" stroke="#15803d" stroke-width="4" marker-end="url(#arrow)"/>
+            <text x="212" y="70" text-anchor="middle" fill="#15803d" font-size="11" font-weight="bold">Copier</text>
+
+            <rect x="238" y="20" width="162" height="125" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="319" y="48" text-anchor="middle" fill="#14532d" font-size="12" font-weight="bold">💻 الحاسوب المحلي (Local)</text>
+            <text x="319" y="70" text-anchor="middle" fill="#166534" font-size="11" font-weight="bold">Ce PC &gt; Documents</text>
+            <rect x="255" y="84" width="128" height="42" rx="6" fill="#ffffff" stroke="#15803d"/>
+            <text x="319" y="110" text-anchor="middle" fill="#14532d" font-size="11" font-weight="bold">✔ TP12_Reseau.pdf</text>
+
+            <rect x="20" y="166" width="380" height="56" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="210" y="190" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">القاعدة العملية: ننسخ الملف (Copier ➡ Coller) إلى حاسوبنا المحلي</text>
+            <text x="210" y="210" text-anchor="middle" fill="#334155" font-size="11">ولا نعمل مباشرة داخل المجلد المشترك للأستاذ</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: لماذا ننسخ الملف من المجلد المشترك إلى مجلد Documents المحلي قبل العمل عليه؟",
+        options: [
+          { text: "للحصول على نسخة محلية خاصة بنا وعدم إتلاف أو تغيير ملف الأستاذ الأصلي", correct: true },
+          { text: "لأن المجلدات المشتركة لا تفتح إلا مرة واحدة في السنة", correct: false },
+          { text: "لحذف الملف من حاسوب الأستاذ تلقائياً", correct: false }
+        ]
+      },
+      {
+        num: 4,
+        titleAr: "مفهوم الشبكة المحلية (Réseau local - LAN) وأهمية أيقونة جوار الشبكة (Réseau / Network)",
+        titleFr: "Concept de Réseau Local (LAN) et rôle de l'icône Voisinage Réseau (Réseau / Network)",
+        explanation: "الشبكة المحلية (LAN - Local Area Network) هي مجموعة من الحواسيب والأجهزة المترابطة فيما بينها في مساحة جغرافية محدودة (مثل مخبر الإعلام الآلي أو مؤسسة تكوينية) لتبادل البيانات ومشاركة الموارد (ملفات، طابعات). وتُعد أيقونة جوار الشبكة (Réseau) البوابة الرسومية التي تسهل تصفح هذه الشبكة.",
+        importance: "توفر الشبكة المحلية الوقت والجهد داخل المؤسسات، وتلغي الحاجة لنقل الملفات يدوياً عبر وسائط خارجية معرضة للفيروسات.",
+        svg: `
+          <svg viewBox="0 0 420 245" width="100%">
+            <rect width="420" height="245" rx="12" fill="#ffffff"/>
+            <circle cx="210" cy="122" r="95" fill="#eff6ff" stroke="#1e6bb8" stroke-width="2" stroke-dasharray="6,4"/>
+            <rect x="145" y="98" width="130" height="48" rx="10" fill="#0f4c81"/>
+            <text x="210" y="120" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">Réseau Local</text>
+            <text x="210" y="138" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">(LAN)</text>
+
+            <rect x="155" y="16" width="110" height="36" rx="8" fill="#0284c7"/>
+            <text x="210" y="39" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">📁 مشاركة الملفات</text>
+
+            <rect x="26" y="104" width="105" height="36" rx="8" fill="#15803d"/>
+            <text x="78" y="127" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🖨️ مشاركة الطابعة</text>
+
+            <rect x="289" y="104" width="105" height="36" rx="8" fill="#d97706"/>
+            <text x="341" y="127" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🛡️ أمان وسرعة</text>
+
+            <rect x="145" y="192" width="130" height="36" rx="8" fill="#334155"/>
+            <text x="210" y="215" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🌐 أيقونة Réseau</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: ماذا يمثل المصطلح التقني LAN في شبكات الإعلام الآلي؟",
+        options: [
+          { text: "شبكة محلية (Local Area Network) داخل مبنى أو مخبر واحد", correct: true },
+          { text: "شبكة الإنترنت العالمية عبر الأقمار الصناعية", correct: false },
+          { text: "وحدة تخزين خارجية USB", correct: false }
+        ]
+      },
+      {
+        num: 5,
+        titleAr: "تقييم ختامي للغرض الوسيطي الثاني (OPI 2.3 : التعرف على بيئة ويندوز)",
+        titleFr: "Évaluation sommative de l'OPI 2.3 (Maîtrise de l'environnement Windows & Réseau)",
+        explanation: "يجمع هذا العنصر مهارات الغرض الوسيطي OPI 2.3 المتعلقة بالتعامل مع بيئة نظام التشغيل Windows: إدارة النوافذ، استخدام مستكشف الملفات (Explorateur de fichiers)، التحقق من الاتصال الشبكي، تصفح جوار الشبكة (Réseau)، والوصول إلى المجلدات المشتركة لنسخ الموارد التعليمية بنجاح.",
+        importance: "يؤهل المتربص لاجتياز التطبيقات العملية الميدانية في المؤسسات الإدارية والاقتصادية بكفاءة واستقلالية تامة.",
+        svg: `
+          <svg viewBox="0 0 420 245" width="100%">
+            <rect width="420" height="245" rx="12" fill="#ffffff"/>
+            <text x="210" y="28" text-anchor="middle" fill="#0f4c81" font-size="14" font-weight="bold">مسار تحقيق الهدف الإجرائي العملي (OPI 2.3)</text>
+
+            <rect x="30" y="46" width="360" height="38" rx="8" fill="#eff6ff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="210" y="70" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">1️⃣ فحص الاتصال بالشبكة المحلية من Systray</text>
+
+            <rect x="30" y="94" width="360" height="38" rx="8" fill="#eff6ff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="210" y="118" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">2️⃣ فتح نافذة Réseau وتصفح أجهزة WORKGROUP</text>
+
+            <rect x="30" y="142" width="360" height="38" rx="8" fill="#eff6ff" stroke="#1e6bb8" stroke-width="2"/>
+            <text x="210" y="166" text-anchor="middle" fill="#0f4c81" font-size="12" font-weight="bold">3️⃣ الدخول إلى المجلد المشترك (\\PC-FORMATEUR\...)</text>
+
+            <rect x="30" y="190" width="360" height="40" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="210" y="215" text-anchor="middle" fill="#14532d" font-size="12" font-weight="bold">4️⃣ نسخ الملف المطلوب ولصقه في المجلد المحلي بنجاح ✔</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: ما هو الترتيب الصحيح للوصول إلى ملف مشترك على حاسوب الأستاذ؟",
+        options: [
+          { text: "فحص الاتصال ⬅ فتح Réseau ⬅ فتح PC-FORMATEUR ⬅ فتح المجلد المشترك ⬅ نسخ الملف", correct: true },
+          { text: "نسخ الملف ⬅ إطفاء الحاسوب ⬅ فتح Réseau", correct: false },
+          { text: "فتح سلة المحذوفات ⬅ لصق الملف ⬅ فحص الاتصال", correct: false }
+        ]
+      }
+    ];
+
+    function selectConcept(index) {
+      document.querySelectorAll('.explorer-node').forEach((node, idx) => {
+        node.classList.toggle('active', idx === index);
+      });
+
+      const item = conceptsData[index];
+      const container = document.getElementById('conceptDetailContainer');
+
+      const optionsHtml = item.options.map((opt, oIdx) => `
+        <button class="mini-opt-btn" onclick="checkMiniConcept(${index}, ${oIdx}, this)">${opt.text}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <span class="badge-fr" style="margin-bottom:6px;">Élément ${item.num} / 5</span>
+          <h3 style="font-size:1.38rem; color:var(--primary-dark);">${item.titleAr}</h3>
+          <div class="ltr" style="color:var(--accent); font-weight:700; font-size:0.98rem;">${item.titleFr}</div>
+        </div>
+
+        <div class="concept-grid">
+          <div>
+            <div class="concept-info-block">
+              <h4>📘 الشرح البيداغوجي المبسط:</h4>
+              <p style="font-size:1.05rem;">${item.explanation}</p>
+            </div>
+            <div class="concept-info-block" style="border-right:4px solid var(--success);">
+              <h4>🛠 الوظيفة الأساسية وأهميتها في العمل التطبيقي:</h4>
+              <p style="font-size:1.02rem;">${item.importance}</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="svg-stage">${item.svg}</div>
+            <div class="mini-check-box">
+              <strong style="color:var(--primary-dark);">⚡ ${item.question}</strong>
+              <div class="mini-check-options">${optionsHtml}</div>
+              <div id="miniFeedback-${index}" style="margin-top:8px; font-weight:800; font-size:0.95rem;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function checkMiniConcept(cIdx, oIdx, btnEl) {
+      const item = conceptsData[cIdx];
+      const isCorrect = item.options[oIdx].correct;
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.mini-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+
+      const fb = document.getElementById(`miniFeedback-${cIdx}`);
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        fb.style.color = 'var(--success)';
+        fb.textContent = '✔ أحسنت! إجابة دقيقة ومطابقة.';
+      } else {
+        btnEl.classList.add('wrong');
+        fb.style.color = 'var(--danger)';
+        fb.textContent = '✖ إجابة غير صحيحة، أعد المحاولة.';
+      }
+    }
+
+    function switchStage2Mode(mode) {
+      const isCards = mode === 'cards';
+      document.getElementById('stage2CardsView').style.display = isCards ? 'block' : 'none';
+      document.getElementById('stage2SimulatorView').style.display = isCards ? 'none' : 'block';
+      document.getElementById('modeCardsBtn').classList.toggle('active', isCards);
+      document.getElementById('modeSimBtn').classList.toggle('active', !isCards);
+      if (!isCards) renderSimLocation();
+    }
+
+    /* ==========================================================================
+       5. محاكي شبكة ويندوز التفاعلي (Windows Network Explorer Simulator)
+       ========================================================================== */
+    const simState = {
+      location: 'reseau', // 'cepc' | 'reseau' | 'pc-formateur' | 'cours-mq02' | 'documents'
+      history: ['reseau'],
+      selectedItem: null,
+      clipboardFile: null,
+      pastedFiles: ['Notes_Cours.txt'],
+      stepsCompleted: { s1: false, s2: false, s3: false, s4: false }
+    };
+
+    const simTechDescriptions = {
+      systray: "<strong>منطقة الإشعارات (Zone de notification / Systray):</strong> تُظهر حالة الاتصال السلكي (Ethernet) أو اللاسلكي (Wi-Fi) وتؤكد أن الحاسوب متصل بالشبكة المحلية (192.168.1.15).",
+      reseau: "<strong>جوار الشبكة (Réseau / Network):</strong> نافذة في مستكشف ملفات ويندوز تعرض جميع الحواسيب المتصلة في نفس الشبكة المحلية ومجموعة العمل (WORKGROUP).",
+      pcFormateur: "<strong>حاسوب الأستاذ (PC-FORMATEUR):</strong> حاسوب متصل بالشبكة المحلية يشارك مجلدات تعليمية لفائدة المتربصين في المخبر.",
+      coursFolder: "<strong>المجلد المشترك (Dossier partagé : Cours_MQ02):</strong> مجلد تم تفعيل خاصية المشاركة (Partage) له عبر الشبكة بصلاحية القراءة والنسخ للمتربصين.",
+      fileCopy: "<strong>نسخ الملف (Copier Ctrl+C):</strong> تم وضع الملف TP12_Reseau.pdf في الحافظة (Presse-papiers). انتقل الآن إلى مجلد Documents واضغط Coller (Ctrl+V).",
+      filePaste: "<strong>تم اللصق بنجاح (Coller Ctrl+V) ✔:</strong> تم نسخ الملف من المجلد المشترك عبر الشبكة إلى القرص الصلب المحلي للحاسوب (Documents) بنجاح تام!"
+    };
+
+    function updateSimChecklist() {
+      const s = simState.stepsCompleted;
+      document.getElementById('task-step-1').className = 'sim-step-item' + (s.s1 ? ' done' : '');
+      document.getElementById('task-step-1').textContent = (s.s1 ? '✅' : '⬜') + ' 1. تحقق من حالة الاتصال من منطقة الإشعارات (Systray)';
+
+      document.getElementById('task-step-2').className = 'sim-step-item' + (s.s2 ? ' done' : '');
+      document.getElementById('task-step-2').textContent = (s.s2 ? '✅' : '⬜') + ' 2. تصفح الحواسيب المتصلة في نافذة Réseau';
+
+      document.getElementById('task-step-3').className = 'sim-step-item' + (s.s3 ? ' done' : '');
+      document.getElementById('task-step-3').textContent = (s.s3 ? '✅' : '⬜') + ' 3. افتح حاسوب الأستاذ (PC-FORMATEUR) والمجلد المشترك';
+
+      document.getElementById('task-step-4').className = 'sim-step-item' + (s.s4 ? ' done' : '');
+      document.getElementById('task-step-4').textContent = (s.s4 ? '✅' : '⬜') + ' 4. انسخ ملف (TP12_Reseau.pdf) وألصقه في Documents';
+    }
+
+    function setSimTechCard(key) {
+      document.getElementById('simTechExplanation').innerHTML = `<strong>📘 البطاقة التقنية للعنصر النشط:</strong><p style="margin-top:6px;">${simTechDescriptions[key]}</p>`;
+    }
+
+    function toggleSystrayPopup() {
+      const pop = document.getElementById('systrayPopup');
+      pop.classList.toggle('open');
+      simState.stepsCompleted.s1 = true;
+      updateSimChecklist();
+      setSimTechCard('systray');
+    }
+
+    function simNavigate(loc) {
+      simState.location = loc;
+      simState.history.push(loc);
+      simState.selectedItem = null;
+
+      if (loc === 'reseau') {
+        simState.stepsCompleted.s2 = true;
+        setSimTechCard('reseau');
+      } else if (loc === 'pc-formateur') {
+        setSimTechCard('pcFormateur');
+      } else if (loc === 'cours-mq02') {
+        simState.stepsCompleted.s3 = true;
+        setSimTechCard('coursFolder');
+      }
+
+      updateSimChecklist();
+      renderSimLocation();
+    }
+
+    function simGoBack() {
+      if (simState.history.length > 1) {
+        simState.history.pop();
+        simState.location = simState.history[simState.history.length - 1];
+        simState.selectedItem = null;
+        renderSimLocation();
+      }
+    }
+
+    function simRefresh() {
+      renderSimLocation();
+    }
+
+    function selectSimItem(id, el) {
+      simState.selectedItem = id;
+      document.querySelectorAll('.win-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('simCopyBtn').disabled = !(simState.location === 'cours-mq02' && id === 'TP12_Reseau.pdf');
+    }
+
+    function simCopyFile() {
+      if (simState.selectedItem === 'TP12_Reseau.pdf') {
+        simState.clipboardFile = 'TP12_Reseau.pdf';
+        document.getElementById('simPasteBtn').disabled = false;
+        setSimTechCard('fileCopy');
+      }
+    }
+
+    function simPasteFile() {
+      if (simState.clipboardFile && simState.location === 'documents') {
+        if (!simState.pastedFiles.includes(simState.clipboardFile)) {
+          simState.pastedFiles.push(simState.clipboardFile);
+        }
+        simState.stepsCompleted.s4 = true;
+        updateSimChecklist();
+        setSimTechCard('filePaste');
+        renderSimLocation();
+      }
+    }
+
+    function renderSimLocation() {
+      const pane = document.getElementById('simContentPane');
+      const pathBox = document.getElementById('simAddressPath');
+      document.querySelectorAll('.win-side-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById('simCopyBtn').disabled = true;
+      document.getElementById('simPasteBtn').disabled = !(simState.clipboardFile && simState.location === 'documents');
+
+      if (simState.location === 'cepc') {
+        pathBox.textContent = 'Ce PC';
+        document.getElementById('side-cepc').classList.add('active');
+        pane.innerHTML = `
+          <div class="win-item" ondblclick="simNavigate('documents')" onclick="selectSimItem('docs', this)">
+            <span style="font-size:2rem;">📂</span><span>Documents</span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('c', this)">
+            <span style="font-size:2rem;">💽</span><span>Disque local (C:)</span>
+          </div>
+          <div class="win-item" ondblclick="simNavigate('reseau')" onclick="selectSimItem('net', this)">
+            <span style="font-size:2rem;">🌐</span><span>Réseau (Network)</span>
+          </div>
+        `;
+      } else if (simState.location === 'reseau') {
+        pathBox.textContent = 'Ce PC > Réseau (WORKGROUP)';
+        document.getElementById('side-reseau').classList.add('active');
+        pane.innerHTML = `
+          <div class="win-item" ondblclick="simNavigate('pc-formateur')" onclick="selectSimItem('pc-formateur', this)" title="Double-clic pour ouvrir">
+            <span style="font-size:2rem;">🖥️</span><span>PC-FORMATEUR<br><small style="color:#15803d;">(Double-clic)</small></span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('poste1', this)">
+            <span style="font-size:2rem;">💻</span><span>POSTE-01</span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('poste2', this)">
+            <span style="font-size:2rem;">💻</span><span>POSTE-02</span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('poste3', this)">
+            <span style="font-size:2rem;">💻</span><span>POSTE-03</span>
+          </div>
+        `;
+      } else if (simState.location === 'pc-formateur') {
+        pathBox.textContent = '\\\\PC-FORMATEUR';
+        document.getElementById('side-reseau').classList.add('active');
+        pane.innerHTML = `
+          <div class="win-item" ondblclick="simNavigate('cours-mq02')" onclick="selectSimItem('cours-mq02', this)" title="Double-clic pour ouvrir">
+            <span style="font-size:2rem;">📁🔗</span><span>Cours_MQ02<br><small style="color:#0284c7;">(Dossier partagé)</small></span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('tp-win', this)">
+            <span style="font-size:2rem;">📁🔗</span><span>TP_Windows</span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('outils', this)">
+            <span style="font-size:2rem;">📁🔗</span><span>Outils_Info</span>
+          </div>
+        `;
+      } else if (simState.location === 'cours-mq02') {
+        pathBox.textContent = '\\\\PC-FORMATEUR\\Cours_MQ02';
+        document.getElementById('side-reseau').classList.add('active');
+        pane.innerHTML = `
+          <div class="win-item" onclick="selectSimItem('TP12_Reseau.pdf', this)">
+            <span style="font-size:2rem;">📕</span><span>TP12_Reseau.pdf<br><small style="color:#1e6bb8;">(Cliquer puis Copier)</small></span>
+          </div>
+          <div class="win-item" onclick="selectSimItem('Schema_LAN.png', this)">
+            <span style="font-size:2rem;">🖼️</span><span>Schema_LAN.png</span>
+          </div>
+        `;
+      } else if (simState.location === 'documents') {
+        pathBox.textContent = 'Ce PC > Documents (Local)';
+        document.getElementById('side-documents').classList.add('active');
+        pane.innerHTML = simState.pastedFiles.map(f => `
+          <div class="win-item" style="${f === 'TP12_Reseau.pdf' ? 'background:#dcfce7; border-color:#15803d;' : ''}">
+            <span style="font-size:2rem;">${f.endsWith('.pdf') ? '📕' : '📄'}</span>
+            <span>${f}${f === 'TP12_Reseau.pdf' ? '<br><small style="color:#15803d;">✔ Copié !</small>' : ''}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function resetSimulator() {
+      simState.location = 'reseau';
+      simState.history = ['reseau'];
+      simState.selectedItem = null;
+      simState.clipboardFile = null;
+      simState.pastedFiles = ['Notes_Cours.txt'];
+      simState.stepsCompleted = { s1: false, s2: false, s3: false, s4: false };
+      document.getElementById('systrayPopup').classList.remove('open');
+      updateSimChecklist();
+      renderSimLocation();
+      document.getElementById('simTechExplanation').innerHTML = `<strong>📘 البطاقة التقنية للعنصر النشط:</strong><p style="margin-top:6px;">تمت إعادة ضبط المحاكي. ابدأ بالتحقق من حالة الاتصال في شريط المهام السفلي.</p>`;
+    }
+
+    /* ==========================================================================
+       6. القسم الرابع: التقويم التكويني والتلخيص (25 دقيقة)
+       ========================================================================== */
+    function switchEvalTab(tabIdx) {
+      document.querySelectorAll('.eval-tab-btn').forEach((btn, idx) => btn.classList.toggle('active', idx === tabIdx));
+      document.querySelectorAll('.eval-panel').forEach((panel, idx) => panel.classList.toggle('active', idx === tabIdx));
+    }
+
+    // النشاط 1: التعرف البصري
+    function checkVisualActivity() {
+      const selects = document.querySelectorAll('.visual-select');
+      let correctCount = 0;
+      selects.forEach(sel => {
+        if (sel.value === sel.dataset.correct) {
+          correctCount++;
+          sel.style.borderColor = 'var(--success)';
+          sel.style.background = 'var(--success-bg)';
+        } else {
+          sel.style.borderColor = 'var(--danger)';
+          sel.style.background = 'var(--danger-bg)';
+        }
+      });
+
+      const fb = document.getElementById('visualFeedback');
+      fb.className = 'feedback-banner show ' + (correctCount === selects.length ? 'ok' : 'warn');
+      fb.textContent = `النتيجة: تعرفت بشكل صحيح على ${correctCount} من أصل ${selects.length} أيقونات شبكية.`;
+    }
+
+    // النشاط 2: الربط التفاعلي بالنقر بين العناصر الخمسة ووظائفها
+    const matchingPairsData = [
+      { id: "p1", left: "1. منطقة الإشعارات (Systray)", right: "التحقق من حالة الاتصال بالشبكة (سلكي Ethernet أو لاسلكي Wi-Fi)" },
+      { id: "p2", left: "2. نافذة Réseau و Workgroup", right: "استكشاف وعرض الحواسيب المتصلة في نفس مجموعة العمل داخل المخبر" },
+      { id: "p3", left: "3. المجلدات المشتركة (Dossiers partagés)", right: "الوصول إلى موارد الأستاذ ونسخ الملفات التعليمية (Copier / Coller)" },
+      { id: "p4", left: "4. الشبكة المحلية (Réseau local - LAN)", right: "ربط حواسيب المخبر لتبادل البيانات ومشاركة الموارد دون وسائط USB" },
+      { id: "p5", left: "5. الغرض الوسيطي OPI 2.3", right: "التحكم في بيئة ويندوز وتنفيذ سلسلة الاتصال والتصفح والنسخ بنجاح" }
+    ];
+
+    let selectedLeftId = null;
+    let matchedCount = 0;
+
+    function initClickMatching() {
+      selectedLeftId = null;
+      matchedCount = 0;
+      document.getElementById('matchProgressBadge').textContent = 'المطابقات الصحيحة: 0 / 5';
+      const fb = document.getElementById('matchingFeedback');
+      fb.className = 'feedback-banner';
+
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+
+      const shuffledRight = [...matchingPairsData].sort(() => Math.random() - 0.5);
+
+      leftCol.innerHTML = matchingPairsData.map(item => `
+        <button class="match-card-btn" id="m-left-${item.id}" onclick="selectMatchLeft('${item.id}')">
+          <span>${item.left}</span>
+          <span>◀</span>
+        </button>
+      `).join('');
+
+      rightCol.innerHTML = shuffledRight.map(item => `
+        <button class="match-card-btn" id="m-right-${item.id}" onclick="selectMatchRight('${item.id}')">
+          <span>${item.right}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMatchLeft(id) {
+      const btn = document.getElementById(`m-left-${id}`);
+      if (btn.classList.contains('matched')) return;
+
+      document.querySelectorAll('#matchLeftCol .match-card-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedLeftId = id;
+    }
+
+    function selectMatchRight(rightId) {
+      if (!selectedLeftId) return;
+      const rightBtn = document.getElementById(`m-right-${rightId}`);
+      const leftBtn = document.getElementById(`m-left-${selectedLeftId}`);
+      if (rightBtn.classList.contains('matched')) return;
+
+      if (selectedLeftId === rightId) {
+        leftBtn.classList.remove('selected');
+        leftBtn.classList.add('matched');
+        rightBtn.classList.add('matched');
+        matchedCount++;
+        selectedLeftId = null;
+        document.getElementById('matchProgressBadge').textContent = `المطابقات الصحيحة: ${matchedCount} / 5`;
+
+        if (matchedCount === matchingPairsData.length) {
+          const fb = document.getElementById('matchingFeedback');
+          fb.className = 'feedback-banner show ok';
+          fb.textContent = '🎉 ممتاز! تم ربط جميع العناصر الخمسة (5) بوظائفها الصحيحة بنجاح.';
+        }
+      } else {
+        rightBtn.classList.add('wrong-flash');
+        setTimeout(() => rightBtn.classList.remove('wrong-flash'), 450);
+      }
+    }
+
+    // النشاط 3: اختبار QCM (5 أسئلة)
+    const qcmQuestions = [
+      {
+        q: "1. أين نتحقق من حالة اتصال الحاسوب بالشبكة المحلية (سلكي أو لاسلكي) في نظام Windows؟",
+        options: [
+          "في منطقة الإشعارات (Zone de notification / Systray) على شريط المهام",
+          "في برنامج المفكرة (Bloc-notes)",
+          "داخل مجلد الخطوط (Polices)",
+          "في سلة المحذوفات (Corbeille)"
+        ],
+        correct: 0,
+        explanation: "منطقة الإشعارات (Systray) أسفل يمين شريط المهام تعرض أيقونة الشبكة وتبين ما إذا كان الاتصال السلكي (Ethernet) أو اللاسلكي (Wi-Fi) نشطاً."
+      },
+      {
+        q: "2. لكي تظهر حواسيب المخبر معاً في نافذة جوار الشبكة (Réseau)، يجب أن تنتمي إلى نفس:",
+        options: [
+          "مجموعة العمل (Workgroup) ونفس الشبكة المحلية (LAN)",
+          "خلفية سطح المكتب (Fond d'écran)",
+          "نوع الفأرة ولوحة المفاتيح",
+          "تاريخ تثبيت النظام"
+        ],
+        correct: 0,
+        explanation: "يعتمد اكتشاف الأجهزة في ويندوز داخل الشبكة المحلية (LAN) على انتماء الحواسيب إلى نفس مجموعة العمل (WORKGROUP)."
+      },
+      {
+        q: "3. ماذا يمثل المسار الشبكي التالي في مستكشف ملفات ويندوز: \\\\PC-FORMATEUR\\Cours_MQ02 ؟",
+        options: [
+          "مجلد مشترك (Dossier partagé) باسم Cours_MQ02 موجود على حاسوب الأستاذ PC-FORMATEUR",
+          "موقع إلكتروني على شبكة الإنترنت",
+          "قرص مضغوط CD-ROM محلي",
+          "برنامج مضاد للفيروسات"
+        ],
+        correct: 0,
+        explanation: "تُستخدم العلامة المزدوجة (\\\\) متبوعة باسم الحاسوب ثم اسم المجلد للدلالة على مسار مورد مشترك عبر الشبكة المحلية (Chemin réseau UNC)."
+      },
+      {
+        q: "4. ما هي الطريقة الصحيحة والآمنة لاستعمال ملف تعليمي موجود في مجلد مشترك للأستاذ؟",
+        options: [
+          "نسخ الملف (Copier) ولصقه (Coller) في مجلد محلي مثل Documents ثم فتحه",
+          "حذف الملف من مجلد الأستاذ بعد قراءته",
+          "تغيير اسم مجلد الأستاذ في الشبكة",
+          "فصل كابل الشبكة قبل نسخ الملف"
+        ],
+        correct: 0,
+        explanation: "نسخ الملف محلياً (Copier ➡ Coller) يحمي الملف الأصلي للأستاذ من التعديل أو التلف ويسمح للمتربص بالعمل عليه بحرية."
+      },
+      {
+        q: "5. ما هي الفائدة الرئيسية للشبكة المحلية (LAN) ومشاركة الموارد داخل مخبر التكوين المهني؟",
+        options: [
+          "تبادل الملفات ومشاركة الطابعات بسرعة وأمان دون استعمال مفاتيح USB",
+          "زيادة استهلاك الكهرباء في الحواسيب",
+          "إلغاء الحاجة إلى نظام التشغيل Windows",
+          "تشغيل الحواسيب بدون ذاكرة حية RAM"
+        ],
+        correct: 0,
+        explanation: "الشبكة المحلية (LAN) تتيح تشارك الملفات والأجهزة الطرفية بسرعة عالية وتقلل خطر انتشار الفيروسات عبر وسائط التخزين المحمولة."
+      }
+    ];
+
+    let qcmAnswersState = [];
+
+    function renderQcm() {
+      qcmAnswersState = new Array(qcmQuestions.length).fill(null);
+      const container = document.getElementById('qcmContainer');
+
+      container.innerHTML = qcmQuestions.map((item, qIdx) => `
+        <div class="qcm-item" id="qcm-card-${qIdx}">
+          <h4>${item.q}</h4>
+          <div class="qcm-options">
+            ${item.options.map((opt, oIdx) => `
+              <button class="qcm-opt" onclick="answerQcm(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="qcm-explanation" id="qcm-exp-${qIdx}">
+            💡 <strong>التفسير البيداغوجي:</strong> ${item.explanation}
+          </div>
+        </div>
+      `).join('');
+
+      updateQcmScore();
+    }
+
+    function answerQcm(qIdx, oIdx, btnEl) {
+      const card = document.getElementById(`qcm-card-${qIdx}`);
+      const buttons = card.querySelectorAll('.qcm-opt');
+      const isCorrect = oIdx === qcmQuestions[qIdx].correct;
+
+      buttons.forEach((b, idx) => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+        if (idx === qcmQuestions[qIdx].correct) b.classList.add('selected-correct');
+      });
+
+      if (!isCorrect) btnEl.classList.add('selected-wrong');
+
+      qcmAnswersState[qIdx] = isCorrect;
+      document.getElementById(`qcm-exp-${qIdx}`).classList.add('show');
+      updateQcmScore();
+    }
+
+    function updateQcmScore() {
+      const score = qcmAnswersState.filter(v => v === true).length;
+      document.getElementById('qcmScoreDisplay').textContent = `${score} / ${qcmQuestions.length}`;
+      const mastery = score === 5 ? 'تحكم ممتاز (OPI 2.3 محقق) 🏆' :
+                      score >= 3 ? 'تحكم مقبول — يُنصح بمراجعة المحاكي 👍' :
+                      'في طور التقييم';
+      document.getElementById('qcmMasteryText').textContent = mastery;
+    }
+
+    // النشاط 4: زر الإظهار / الإخفاء الجماعي للجدول التلخيصي
+    let isTableRevealed = false;
+    function toggleMasterTableAnswers() {
+      isTableRevealed = !isTableRevealed;
+      document.querySelectorAll('.masked-cell').forEach(cell => {
+        cell.classList.toggle('revealed', isTableRevealed);
+      });
+    }
+
+    /* ==========================================================================
+       7. التهيئة الأولية عند تحميل الصفحة
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerUI();
+      selectConcept(0);
+      updateSimChecklist();
+      renderSimLocation();
+      initClickMatching();
+      renderQcm();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

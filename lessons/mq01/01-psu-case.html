@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 01 – Leçon 02 : Composants PC, Boîtier & Alimentation (PSU)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & VARIABLES (100% OFFLINE CSS3 - DATA SHOW OPTIMIZED)
+       ========================================================================== */
+    :root {
+      --primary-dark: #0f294a;
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --primary-soft: #dbeafe;
+      --secondary: #0284c7;
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Arabic Typography Helper */
+    .ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-weight: 600;
+    }
+
+    .bilingual-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       TOP PEDAGOGICAL CONTROL BAR (DATA SHOW HUD)
+       ========================================================================== */
+    .hud-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .hud-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge-module {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+
+    .hud-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    /* Phase Stepper Navigation */
+    .phase-nav {
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(15, 23, 42, 0.3);
+      padding: 0.3rem;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .phase-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .phase-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .phase-time-pill {
+      font-size: 0.74rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 99px;
+      background: rgba(37, 99, 235, 0.15);
+      color: inherit;
+    }
+
+    /* Timer & Tools */
+    .hud-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #38bdf8;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.15);
+      margin-top: 0.55rem;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT CONTAINER & SECTIONS
+       ========================================================================== */
+    .main-wrapper {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .lesson-section {
+      display: none;
+      animation: fadeSlideIn 0.32s ease;
+    }
+
+    .lesson-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title-fr {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .section-title-ar {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      direction: rtl;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.98rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 2px solid var(--primary-light);
+      color: var(--primary-light);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+    }
+
+    /* ==========================================================================
+       SECTION 0: WELCOME / COVER SHEET (FICHE PÉDAGOGIQUE)
+       ========================================================================== */
+    .official-header {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .republic-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.4px;
+    }
+
+    .ministry-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .cfpa-badge {
+      display: inline-block;
+      margin-top: 0.85rem;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.55rem 1.4rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .lesson-hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--secondary) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lesson-number-pill {
+      display: inline-block;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 900;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      font-size: 0.92rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-title-fr {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-title-ar {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #bae6fd;
+      direction: rtl;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary-light);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .objective-box {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ==========================================================================
+       SECTION 1: MISE EN TRAIN & AMORÇAGE (25 MIN)
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .problem-alert {
+      background: var(--warning-bg);
+      border-left: 6px solid var(--warning);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .qa-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      margin-bottom: 1rem;
+      background: #f8fafc;
+    }
+
+    .qa-answer {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.95rem;
+      background: var(--success-bg);
+      border-left: 4px solid var(--success);
+      border-radius: 6px;
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .qa-answer.revealed {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       SECTION 2: PRÉSENTATION & APPLICATION PARTIELLE (80 MIN)
+       ========================================================================== */
+    .concept-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .concept-tab {
+      flex: 1;
+      min-width: 185px;
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .concept-tab:hover {
+      border-color: var(--primary-light);
+      background: #f8fafc;
+    }
+
+    .concept-tab.active {
+      border-color: var(--primary-light);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .concept-num {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 24px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-right: 0.4rem;
+    }
+
+    .concept-panel {
+      display: none;
+    }
+
+    .concept-panel.active {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .svg-stage {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-quiz-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      margin-top: 1.25rem;
+    }
+
+    .mini-options {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .mini-opt-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mini-opt-btn:hover {
+      border-color: var(--primary-light);
+    }
+
+    .mini-opt-btn.correct {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .mini-opt-btn.wrong {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* Interactive Explorer Hotspots */
+    .hotspot-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot-node:hover circle.pulse-ring {
+      stroke-width: 4;
+      r: 22;
+    }
+
+    .explorer-inspector {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       SECTION 3: ÉVALUATION FORMATIVE & SYNTHÈSE (15 MIN)
+       ========================================================================== */
+    .eval-tabs {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .eval-tab-btn {
+      padding: 0.65rem 1.15rem;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .eval-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .eval-panel {
+      display: none;
+    }
+
+    .eval-panel.active {
+      display: block;
+    }
+
+    /* Matching Game */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .match-item {
+      padding: 0.95rem 1.1rem;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 0.7rem;
+      transition: all 0.2s;
+    }
+
+    .match-item.selected {
+      border-color: var(--primary-light);
+      background: var(--primary-soft);
+      transform: scale(1.01);
+    }
+
+    .match-item.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #064e3b;
+      cursor: default;
+    }
+
+    .match-item.error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    /* QCM Quiz */
+    .qcm-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.15rem;
+      background: #ffffff;
+    }
+
+    .qcm-choice {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      margin-top: 0.55rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qcm-choice:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary-light);
+    }
+
+    .qcm-choice.chosen-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #064e3b;
+    }
+
+    .qcm-choice.chosen-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .qcm-feedback {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    /* Summary Table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: #ffffff;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.95rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .summary-table th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .summary-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .masked-cell {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.25s ease;
+      cursor: pointer;
+    }
+
+    .masked-cell.unmasked {
+      filter: none;
+      user-select: auto;
+    }
+
+    /* Footer Navigation */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--border-color);
+    }
+
+    /* Modal for Project Export / Offline Structure */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      max-width: 720px;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    pre.code-tree {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .match-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-title-fr {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP PEDAGOGICAL DASHBOARD BAR (DATA SHOW HUD)
+       ======================================================================== -->
+  <header class="hud-bar">
+    <div class="hud-container">
+      <div class="hud-brand">
+        <span class="badge-module">MQ 01 • L02</span>
+        <div>
+          <div class="hud-title">Boîtier & Bloc d'Alimentation (PSU)</div>
+          <div style="font-size: 0.75rem; color: #bae6fd;">CFPA Saoudi Mohamed Ben Larbi – Negrine</div>
+        </div>
+      </div>
+
+      <!-- Phase Stepper Tabs -->
+      <nav class="phase-nav" aria-label="Phases de la leçon">
+        <button class="phase-btn active" data-step="0" onclick="goToStep(0)">
+          <span>🏠 Accueil</span>
+        </button>
+        <button class="phase-btn" data-step="1" onclick="goToStep(1)">
+          <span>1. Amorçage</span>
+          <span class="phase-time-pill">25 min</span>
+        </button>
+        <button class="phase-btn" data-step="2" onclick="goToStep(2)">
+          <span>2. Présentation & Exploration</span>
+          <span class="phase-time-pill">80 min</span>
+        </button>
+        <button class="phase-btn" data-step="3" onclick="goToStep(3)">
+          <span>3. Évaluation & Synthèse</span>
+          <span class="phase-time-pill">15 min</span>
+        </button>
+      </nav>
+
+      <!-- Timer & Classroom Tools -->
+      <div class="hud-tools">
+        <div class="timer-box" title="Chronomètre de la séance (120 minutes)">
+          <span>⏱️</span>
+          <span class="timer-display" id="timerDisplay">120:00</span>
+          <button class="tool-btn" id="timerToggleBtn" onclick="toggleTimer()" title="Démarrer / Pause">▶</button>
+          <button class="tool-btn" onclick="resetTimer()" title="Réinitialiser 120 min">↺</button>
+        </div>
+        <button class="tool-btn" onclick="toggleFullscreen()" title="Plein écran (Data Show)">⛶ Plein Écran</button>
+        <button class="tool-btn" onclick="openExportModal()" title="Architecture du projet local">📁 Projet</button>
+      </div>
+    </div>
+
+    <!-- Lesson Progress Bar -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN PEDAGOGICAL CONTENT
+       ======================================================================== -->
+  <main class="main-wrapper">
+
+    <!-- ======================================================================
+         SECTION 0: INTERFACE D'ACCUEIL (FICHE DE PRÉSENTATION)
+         ====================================================================== -->
+    <section id="step-0" class="lesson-section active">
+      <div class="official-header">
+        <div class="republic-title">RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE</div>
+        <div class="republic-title ar" style="margin-top: 2px;">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div class="ministry-title">Ministère de la Formation et de l'Enseignement Professionnels — وزارة التكوين والتعليم المهنيين</div>
+        <div class="cfpa-badge">
+          CFPA Saoudi Mohamed Ben Larbi – Negrine – Wilaya de Bir El Ater<br />
+          <span class="ar" style="font-size: 0.95rem; font-weight: 500;">مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر</span>
+        </div>
+      </div>
+
+      <div class="lesson-hero">
+        <div class="bilingual-row">
+          <span class="lesson-number-pill">LEÇON N° 02 • الدرس رقم 02</span>
+          <span class="lesson-number-pill" style="background: #ffffff; color: #1e3a8a;">Durée totale : 120 min (2h) • المدة : 120 دقيقة</span>
+        </div>
+        <h1 class="hero-title-fr">Identification des composants d'un PC de bureau et structure du boîtier et du bloc d'alimentation (PSU)</h1>
+        <h2 class="hero-title-ar">التعرف على مكونات الحاسوب المكتبي وبنية علبة التغذية والعلبة (Boîtier)</h2>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label"><span>Spécialité</span><span class="ar">التخصص</span></div>
+          <div class="meta-value">Opérateur en Micro-Informatique</div>
+          <div class="ar" style="color: var(--primary-light); margin-top: 3px;">عامل في الميكرو معلوماتية</div>
+        </div>
+
+        <div class="meta-item">
+          <div class="meta-label"><span>Module</span><span class="ar">المقياس</span></div>
+          <div class="meta-value">MQ 01 – Installation et configuration du matériel informatique</div>
+          <div class="ar" style="color: var(--primary-light); margin-top: 3px;">تثبيت وتهيئة عتاد الإعلام الآلي</div>
+        </div>
+
+        <div class="meta-item">
+          <div class="meta-label"><span>Formateur</span><span class="ar">الأستاذ</span></div>
+          <div class="meta-value">Hicham Haroun</div>
+          <div class="ar" style="color: var(--primary-light); margin-top: 3px;">هشام هارون</div>
+        </div>
+
+        <div class="meta-item">
+          <div class="meta-label"><span>Objectif Intermédiaire (OPI 1.1)</span><span class="ar">الغرض الوسيطي</span></div>
+          <div class="meta-value">Assembler les composants matériels de l'unité centrale d'un ordinateur de bureau</div>
+          <div class="ar" style="color: var(--primary-light); margin-top: 3px;">تجميع المكونات المادية للوحدة المركزية لحاسوب مكتبي</div>
+        </div>
+      </div>
+
+      <div class="objective-box">
+        <div class="bilingual-row" style="margin-bottom: 0.5rem;">
+          <strong style="color: var(--primary); font-size: 1.05rem;">🎯 Objectif Opérationnel Pratique :</strong>
+          <strong class="ar" style="color: var(--primary); font-size: 1.05rem;">🎯 الهدف الإجرائي العملي :</strong>
+        </div>
+        <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.45rem;">
+          Le stagiaire doit être capable d'identifier le format du boîtier, monter les entretoises, et distinguer/fixer le bloc d'alimentation et ses connecteurs avec précision selon les règles de sécurité.
+        </p>
+        <p class="ar" style="font-size: 1.05rem; color: var(--primary-dark);">
+          أن يتمكن المتربص من تحديد مقاس العلبة، تركيب البراغي الفاصلة، وتمييز وتثبيت علبة التغذية وموصلاتها بدقة وفق قواعد السلامة.
+        </p>
+      </div>
+
+      <!-- Pedagogical Timeline Preview -->
+      <div class="card" style="background: #f8fafc;">
+        <div class="bilingual-row" style="margin-bottom: 0.75rem;">
+          <strong style="color: var(--primary-dark);">📋 Déroulement chronologique de la séance (120 minutes) :</strong>
+          <strong class="ar" style="color: var(--primary-dark);">المخطط الزمني للحصة البيداغوجية :</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem;">
+          <div style="background: #ffffff; padding: 0.9rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+            <span class="section-tag">Phase 1 • 25 min</span>
+            <div style="font-weight: 700;">Mise en train & Amorçage</div>
+            <div class="ar" style="font-size: 0.9rem; color: var(--text-muted);">التمهيد والانطلاق</div>
+          </div>
+          <div style="background: #ffffff; padding: 0.9rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+            <span class="section-tag">Phase 2 • 80 min</span>
+            <div style="font-weight: 700;">Présentation & Exploration (5 éléments)</div>
+            <div class="ar" style="font-size: 0.9rem; color: var(--text-muted);">العرض والتطبيق الجزئي</div>
+          </div>
+          <div style="background: #ffffff; padding: 0.9rem; border-radius: 10px; border: 1px solid #cbd5e1;">
+            <span class="section-tag">Phase 3 • 15 min</span>
+            <div style="font-weight: 700;">Évaluation Formative & Synthèse</div>
+            <div class="ar" style="font-size: 0.9rem; color: var(--text-muted);">التقويم التكويني والتلخيص</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2.4rem;" onclick="goToStep(1)">
+          <span>ابدأ الدرس • Commencer la leçon</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 1: MISE EN TRAIN ET AMORÇAGE (25 MINUTES)
+         ====================================================================== -->
+    <section id="step-1" class="lesson-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">PHASE 01 • DURÉE : 25 MINUTES</span>
+            <h2 class="section-title-fr">Mise en train et Amorçage</h2>
+          </div>
+          <div class="section-title-ar">التمهيد والانطلاق (25 دقيقة)</div>
+        </div>
+
+        <!-- Opening Question -->
+        <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid #3b82f6; border-radius: 14px; padding: 1.4rem; margin-bottom: 1.5rem;">
+          <div class="bilingual-row" style="margin-bottom: 0.5rem;">
+            <span style="font-weight: 800; color: var(--primary);">❓ Question d'ouverture (السؤال الافتتاحي) :</span>
+            <span class="badge-module" style="background: var(--primary); color: #fff;">Brainstorming Collectif</span>
+          </div>
+          <p style="font-size: 1.18rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.5rem;">
+            « Quel est le rôle principal du bloc d'alimentation (PSU) et comment garantir sa compatibilité et sa fixation dans le boîtier ? »
+          </p>
+          <p class="ar" style="font-size: 1.15rem; color: #1e40af;">
+            « ما هو الدور الأساسي لعلبة التغذية (PSU) وكيف نضمن توافقها وتثبيتها داخل هيكل الحاسوب؟ »
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Situation-Problème + Discovery Questions -->
+          <div>
+            <div class="problem-alert">
+              <div class="bilingual-row" style="margin-bottom: 0.45rem;">
+                <strong style="color: #92400e; font-size: 1.05rem;">⚠️ Situation-Problème (وضعية مشكلة) :</strong>
+              </div>
+              <p style="font-size: 0.96rem; color: #78350f; margin-bottom: 0.5rem;">
+                Un stagiaire souhaite assembler un PC de bureau performant. Il achète un boîtier compact <strong>Mini-ITX</strong>, une carte mère grand format <strong>ATX</strong> et visse directement la carte mère sur la tôle métallique du boîtier sans utiliser les petits supports en laiton (<em>entretoises</em>). Au démarrage, rien ne s'allume et une odeur de brûlé apparaît !
+              </p>
+              <p class="ar" style="font-size: 0.96rem; color: #78350f;">
+                أراد متربص تجميع حاسوب مكتبي، فاشترى علبة صغيرة (Mini-ITX) ولوحة أم كبيرة (ATX)، وقام بتثبيت اللوحة الأم مباشرة على الصفيحة المعدنية للعلبة دون تركيب البراغي الفاصلة (Entretoises). عند التشغيل، لم يعمل الحاسوب وظهرت رائحة احتراق!
+              </p>
+            </div>
+
+            <h3 style="margin-bottom: 0.85rem; color: var(--primary-dark);">🔍 Questions exploratoires (أسئلة استكشافية) :</h3>
+
+            <!-- Q1 -->
+            <div class="qa-card">
+              <div class="bilingual-row">
+                <strong>1. Pourquoi la carte mère ATX ne rentre-t-elle pas dans le boîtier Mini-ITX ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">لماذا لا تتوافق اللوحة الأم مع العلبة؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.65rem; padding: 0.45rem 0.9rem; font-size: 0.86rem;" onclick="toggleReveal('ans-1', this)">
+                👁️ Révéler la réponse / كشف الإجابة
+              </button>
+              <div id="ans-1" class="qa-answer">
+                <div>✅ <strong>Réponse :</strong> Chaque boîtier respecte un facteur de forme standardisé (ATX, Micro-ATX, Mini-ITX). Un boîtier Mini-ITX est trop petit pour accueillir physiquement une carte mère ATX.</div>
+                <div class="ar" style="margin-top: 4px;">كل علبة تخضع لمقاس معياري محدد؛ العلبة الصغيرة (Mini-ITX) لا تتسع فيزيائياً للوحة أم كبيرة (ATX).</div>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="qa-card">
+              <div class="bilingual-row">
+                <strong>2. Quelle est la cause du court-circuit au démarrage ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">ما سبب حدوث تماس كهربائي عند التشغيل؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.65rem; padding: 0.45rem 0.9rem; font-size: 0.86rem;" onclick="toggleReveal('ans-2', this)">
+                👁️ Révéler la réponse / كشف الإجابة
+              </button>
+              <div id="ans-2" class="qa-answer">
+                <div>✅ <strong>Réponse :</strong> L'absence des <strong>entretoises (البراغي الفاصلة)</strong> a mis les soudures arrière de la carte mère en contact direct avec le métal conducteur du boîtier, provoquant un court-circuit.</div>
+                <div class="ar" style="margin-top: 4px;">عدم تركيب البراغي الفاصلة أدى إلى تلامس اللحام الخلفي للوحة الأم مع هيكل العلبة المعدني، مما سبب تماساً كهربائياً.</div>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="qa-card">
+              <div class="bilingual-row">
+                <strong>3. Quel composant fournit l'énergie électrique adaptée à chaque pièce du PC ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">ما هو العنصر الذي يزود كل قطعة بالطاقة المناسبة؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.65rem; padding: 0.45rem 0.9rem; font-size: 0.86rem;" onclick="toggleReveal('ans-3', this)">
+                👁️ Révéler la réponse / كشف الإجابة
+              </button>
+              <div id="ans-3" class="qa-answer">
+                <div>✅ <strong>Réponse :</strong> Le <strong>bloc d'alimentation (PSU)</strong> convertit le courant alternatif du secteur (220V AC) en tensions continues stables (+12V, +5V, +3.3V DC).</div>
+                <div class="ar" style="margin-top: 4px;">علبة التغذية (PSU) تحول التيار المتناوب المنزلي (220V AC) إلى توترات مستمرة مستقرة (+12V, +5V, +3.3V).</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Custom SVG Diagram of Desktop PC Architecture -->
+          <div class="svg-stage">
+            <div style="font-weight: 800; color: var(--primary-dark); margin-bottom: 0.5rem; text-align: center;">
+              Schéma d'ensemble : Unité Centrale, Boîtier & PSU<br />
+              <span class="ar" style="font-size: 0.92rem; color: var(--primary-light);">البنية العامة للحاسوب المكتبي والعلبة وعلبة التغذية</span>
+            </div>
+
+            <svg viewBox="0 0 520 390" width="100%" style="max-width: 500px; height: auto;" role="img" aria-label="Schéma PC de bureau">
+              <!-- Background Grid -->
+              <defs>
+                <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="520" height="390" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+              <rect width="520" height="390" rx="12" fill="url(#gridPattern)"/>
+
+              <!-- Wall Outlet 220V AC -->
+              <rect x="20" y="275" width="75" height="75" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="57" y="302" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">SECTEUR</text>
+              <text x="57" y="320" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">220V AC</text>
+              <text x="57" y="338" text-anchor="middle" font-size="10" fill="#78350f">تيار متناوب</text>
+
+              <!-- Power Cord -->
+              <path d="M 95 312 L 155 312" stroke="#dc2626" stroke-width="4" stroke-dasharray="6,3"/>
+              <polygon points="155,306 167,312 155,318" fill="#dc2626"/>
+
+              <!-- PC Case (Boîtier) -->
+              <rect x="168" y="35" width="220" height="325" rx="14" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="3"/>
+              <text x="278" y="25" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">BOÎTIER PC (العلبة)</text>
+
+              <!-- Motherboard Tray inside Case -->
+              <rect x="188" y="55" width="180" height="190" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+              <text x="278" y="78" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">CARTE MÈRE (اللوحة الأم)</text>
+              <text x="278" y="94" text-anchor="middle" font-size="10" fill="#1d4ed8">ATX / Micro-ATX / Mini-ITX</text>
+
+              <!-- CPU Socket -->
+              <rect x="210" y="108" width="56" height="52" rx="6" fill="#1e3a8a"/>
+              <text x="238" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">CPU</text>
+              <text x="238" y="146" text-anchor="middle" font-size="9" fill="#bae6fd">المعالج</text>
+
+              <!-- RAM Slots -->
+              <rect x="285" y="108" width="14" height="55" rx="2" fill="#0284c7"/>
+              <rect x="305" y="108" width="14" height="55" rx="2" fill="#0284c7"/>
+              <text x="302" y="176" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">RAM</text>
+
+              <!-- Standoffs (Entretoises) indicators -->
+              <circle cx="196" cy="63" r="5" fill="#d97706"/>
+              <circle cx="360" cy="63" r="5" fill="#d97706"/>
+              <circle cx="196" cy="237" r="5" fill="#d97706"/>
+              <circle cx="360" cy="237" r="5" fill="#d97706"/>
+              <text x="278" y="233" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">● Entretoises (البراغي الفاصلة)</text>
+
+              <!-- PSU (Bloc d'alimentation) at bottom -->
+              <rect x="188" y="262" width="180" height="82" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="278" y="286" text-anchor="middle" font-size="12" font-weight="800" fill="#38bdf8">ALIMENTATION (PSU)</text>
+              <text x="278" y="303" text-anchor="middle" font-size="10" fill="#e2e8f0">علبة التغذية • AC ➔ DC</text>
+              <text x="278" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">+12V  |  +5V  |  +3.3V</text>
+
+              <!-- DC Power Lines from PSU to Motherboard -->
+              <path d="M 225 262 L 225 245" stroke="#059669" stroke-width="3"/>
+              <path d="M 330 262 L 330 245" stroke="#059669" stroke-width="3"/>
+
+              <!-- Peripherals (Right Side) -->
+              <rect x="415" y="65" width="90" height="55" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+              <text x="460" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Écran</text>
+              <text x="460" y="106" text-anchor="middle" font-size="10" fill="#475569">الشاشة</text>
+
+              <rect x="415" y="140" width="90" height="55" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+              <text x="460" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Clavier/Souris</text>
+              <text x="460" y="181" text-anchor="middle" font-size="10" fill="#475569">لوحة المفاتيح</text>
+
+              <line x1="388" y1="92" x2="415" y2="92" stroke="#475569" stroke-width="2"/>
+              <line x1="388" y1="167" x2="415" y2="167" stroke="#475569" stroke-width="2"/>
+              <text x="460" y="218" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">PÉRIPHÉRIQUES</text>
+              <text x="460" y="232" text-anchor="middle" font-size="10" fill="#475569">(الملحقات)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="goToStep(0)">⬅ Accueil (الرئيسية)</button>
+        <button class="btn btn-primary" onclick="goToStep(2)">Phase 2 : Présentation & Exploration (80 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: PRÉSENTATION ET APPLICATION PARTIELLE (80 MINUTES)
+         ====================================================================== -->
+    <section id="step-2" class="lesson-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">PHASE 02 • DURÉE : 80 MINUTES</span>
+            <h2 class="section-title-fr">Présentation des 5 Éléments & Exploration Interactive</h2>
+          </div>
+          <div class="section-title-ar">العرض والتطبيق الجزئي والاستكشاف التفاعلي (80 دقيقة)</div>
+        </div>
+
+        <!-- 5 Core Elements Navigation Tabs -->
+        <div class="concept-tabs" role="tablist">
+          <button class="concept-tab active" onclick="selectConcept(0, this)">
+            <div><span class="concept-num">1</span><strong>Von Neumann & PC</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">مخطط فون نيومان</div>
+          </button>
+          <button class="concept-tab" onclick="selectConcept(1, this)">
+            <div><span class="concept-num">2</span><strong>Formats Boîtiers</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">المقاسات المعيارية</div>
+          </button>
+          <button class="concept-tab" onclick="selectConcept(2, this)">
+            <div><span class="concept-num">3</span><strong>Fixation & Entretoises</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">التثبيت والبراغي الفاصلة</div>
+          </button>
+          <button class="concept-tab" onclick="selectConcept(3, this)">
+            <div><span class="concept-num">4</span><strong>Conversion AC/DC</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">تحويل التيار والتوترات</div>
+          </button>
+          <button class="concept-tab" onclick="selectConcept(4, this)">
+            <div><span class="concept-num">5</span><strong>Connecteurs PSU</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">موصلات التغذية</div>
+          </button>
+        </div>
+
+        <!-- Dynamic Container for the 5 Concept Cards -->
+        <div id="conceptCardsContainer"></div>
+      </div>
+
+      <!-- INTERACTIVE VISUAL EXPLORER (الاستكشاف التفاعلي) -->
+      <div class="card" style="border: 2px solid var(--primary-light);">
+        <div class="section-header">
+          <div>
+            <span class="section-tag" style="background: #dbeafe; color: #1e3a8a;">ATELIER VISUEL INTERACTIF</span>
+            <h3 class="section-title-fr" style="font-size: 1.35rem;">Exploration Interactive : Intérieur du Boîtier & Bloc d'Alimentation (PSU)</h3>
+          </div>
+          <div class="section-title-ar" style="font-size: 1.2rem;">الاستكشاف التفاعلي لبنية العلبة وعلبة التغذية</div>
+        </div>
+
+        <p style="margin-bottom: 1rem; color: var(--text-muted); font-weight: 600;">
+          👆 Cliquez sur les points numérotés (1 à 6) sur le schéma technique pour inspecter chaque zone du boîtier et du bloc d'alimentation :
+          <span class="ar" style="display: block; color: var(--primary);">انقر على النقاط المرقمة (من 1 إلى 6) في الرسم التخطيطي لاستعراض البطاقة التقنية لكل جزء:</span>
+        </p>
+
+        <div class="grid-2">
+          <!-- Interactive Cutaway SVG -->
+          <div class="svg-stage" style="background: #ffffff;">
+            <svg viewBox="0 0 540 400" width="100%" style="max-width: 520px; height: auto;">
+              <!-- Outer Case Chassis -->
+              <rect x="25" y="20" width="490" height="360" rx="14" fill="#f1f5f9" stroke="#0f172a" stroke-width="4"/>
+              <!-- Top Ventilation -->
+              <rect x="90" y="20" width="220" height="14" fill="#94a3b8"/>
+              <text x="200" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">Grille d'aération supérieure (تهوية علوية)</text>
+
+              <!-- Rear Exhaust Fan -->
+              <rect x="32" y="55" width="38" height="95" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+              <path d="M 65 80 L 20 80 M 65 102 L 20 102 M 65 124 L 20 124" stroke="#dc2626" stroke-width="2.5"/>
+              <polygon points="20,76 12,80 20,84" fill="#dc2626"/>
+              <polygon points="20,98 12,102 20,106" fill="#dc2626"/>
+
+              <!-- Front Intake Fans -->
+              <rect x="470" y="70" width="38" height="210" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+              <path d="M 522 110 L 465 110 M 522 175 L 465 175 M 522 240 L 465 240" stroke="#0284c7" stroke-width="2.5"/>
+              <polygon points="465,106 456,110 465,114" fill="#0284c7"/>
+              <polygon points="465,171 456,175 465,179" fill="#0284c7"/>
+              <polygon points="465,236 456,240 465,244" fill="#0284c7"/>
+
+              <!-- Motherboard Tray (ATX / Micro-ATX / Mini-ITX zones) -->
+              <rect x="85" y="48" width="245" height="225" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+              <!-- Micro-ATX dashed zone -->
+              <rect x="85" y="48" width="210" height="175" rx="6" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5,4"/>
+              <!-- Mini-ITX dashed zone -->
+              <rect x="85" y="48" width="145" height="135" rx="6" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4,3"/>
+              <text x="157" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">Mini-ITX</text>
+              <text x="255" y="212" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">Micro-ATX</text>
+              <text x="285" y="262" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">ATX</text>
+
+              <!-- Standoffs (Entretoises) -->
+              <circle cx="96" cy="58" r="5" fill="#d97706"/>
+              <circle cx="220" cy="58" r="5" fill="#d97706"/>
+              <circle cx="318" cy="58" r="5" fill="#d97706"/>
+              <circle cx="96" cy="260" r="5" fill="#d97706"/>
+              <circle cx="318" cy="260" r="5" fill="#d97706"/>
+
+              <!-- Drive Bays (SSD / HDD SATA) -->
+              <rect x="365" y="65" width="85" height="125" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <text x="407" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Baies SATA</text>
+              <rect x="377" y="105" width="60" height="26" rx="4" fill="#334155"/>
+              <text x="407" y="122" text-anchor="middle" font-size="10" fill="#ffffff">SSD 2.5"</text>
+              <rect x="377" y="142" width="60" height="32" rx="4" fill="#475569"/>
+              <text x="407" y="162" text-anchor="middle" font-size="10" fill="#ffffff">HDD 3.5"</text>
+
+              <!-- PSU Shroud & Unit at Bottom Left -->
+              <rect x="38" y="288" width="195" height="80" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="135" y="316" text-anchor="middle" font-size="12" font-weight="800" fill="#38bdf8">BLOC PSU (ATX)</text>
+              <text x="135" y="335" text-anchor="middle" font-size="10" fill="#cbd5e1">Ventilateur vers le bas</text>
+              <text x="135" y="352" text-anchor="middle" font-size="10" fill="#34d399">220V AC ➔ +12V/+5V/+3.3V</text>
+
+              <!-- Cables bundle -->
+              <path d="M 233 315 C 290 315, 310 250, 310 185" fill="none" stroke="#eab308" stroke-width="5"/>
+              <path d="M 233 335 C 330 335, 385 260, 395 190" fill="none" stroke="#10b981" stroke-width="4"/>
+
+              <!-- HOTSPOT 1: PSU Bay -->
+              <g class="hotspot-node" onclick="inspectHotspot(0)">
+                <circle class="pulse-ring" cx="135" cy="328" r="18" fill="rgba(37,99,235,0.28)" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="135" cy="328" r="13" fill="#2563eb"/>
+                <text x="135" y="333" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">1</text>
+              </g>
+
+              <!-- HOTSPOT 2: Standoffs -->
+              <g class="hotspot-node" onclick="inspectHotspot(1)">
+                <circle class="pulse-ring" cx="318" cy="260" r="18" fill="rgba(217,119,6,0.28)" stroke="#d97706" stroke-width="2"/>
+                <circle cx="318" cy="260" r="13" fill="#d97706"/>
+                <text x="318" y="265" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">2</text>
+              </g>
+
+              <!-- HOTSPOT 3: Motherboard Formats -->
+              <g class="hotspot-node" onclick="inspectHotspot(2)">
+                <circle class="pulse-ring" cx="165" cy="120" r="18" fill="rgba(30,58,138,0.28)" stroke="#1e3a8a" stroke-width="2"/>
+                <circle cx="165" cy="120" r="13" fill="#1e3a8a"/>
+                <text x="165" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">3</text>
+              </g>
+
+              <!-- HOTSPOT 4: Airflow -->
+              <g class="hotspot-node" onclick="inspectHotspot(3)">
+                <circle class="pulse-ring" cx="488" cy="175" r="18" fill="rgba(2,132,199,0.28)" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="488" cy="175" r="13" fill="#0284c7"/>
+                <text x="488" y="180" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">4</text>
+              </g>
+
+              <!-- HOTSPOT 5: ATX 24-pin & CPU Cables -->
+              <g class="hotspot-node" onclick="inspectHotspot(4)">
+                <circle class="pulse-ring" cx="295" cy="285" r="18" fill="rgba(234,179,8,0.35)" stroke="#ca8a04" stroke-width="2"/>
+                <circle cx="295" cy="285" r="13" fill="#ca8a04"/>
+                <text x="295" y="290" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">5</text>
+              </g>
+
+              <!-- HOTSPOT 6: SATA Drive Bays -->
+              <g class="hotspot-node" onclick="inspectHotspot(5)">
+                <circle class="pulse-ring" cx="407" cy="135" r="18" fill="rgba(5,150,105,0.28)" stroke="#059669" stroke-width="2"/>
+                <circle cx="407" cy="135" r="13" fill="#059669"/>
+                <text x="407" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">6</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Technical Inspection Panel -->
+          <div class="explorer-inspector" id="explorerInspector">
+            <span class="badge-module" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+              Zone #1 • Fiche Technique
+            </span>
+            <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">Emplacement du Bloc d'Alimentation (Baie PSU)</h4>
+            <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">موضع تركيب علبة التغذية (PSU)</div>
+            <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">
+              Situé généralement en bas du boîtier moderne pour abaisser le centre de gravité et aspirer l'air frais par le dessous (via un filtre anti-poussière). Fixé à l'arrière par <strong>4 vis au pas américain (6-32)</strong>.
+            </p>
+            <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">
+              تُثبّت علبة التغذية في أسفل العلبة الحديثة لخفض مركز الثقل وسحب الهواء البارد من الأسفل، وتُربط من الخلف بواسطة 4 براغي قياسية.
+            </p>
+            <div style="background: rgba(56, 189, 248, 0.14); border-left: 4px solid #38bdf8; padding: 0.75rem; border-radius: 6px; font-size: 0.92rem;">
+              <strong>🛡️ Règle de sécurité :</strong> Toujours débrancher le câble secteur 220V et mettre l'interrupteur arrière sur <strong>« 0 » (OFF)</strong> avant toute manipulation.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="goToStep(1)">⬅ Phase 1 : Amorçage (25 min)</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Phase 3 : Évaluation & Synthèse (15 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: ÉVALUATION FORMATIVE ET SYNTHÈSE (15 MINUTES)
+         ====================================================================== -->
+    <section id="step-3" class="lesson-section">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <span class="section-tag">PHASE 03 • DURÉE : 15 MINUTES</span>
+            <h2 class="section-title-fr">Évaluation Formative et Synthèse Collective</h2>
+          </div>
+          <div class="section-title-ar">التقويم التكويني والتلخيص وتثبيت المكتسبات (15 دقيقة)</div>
+        </div>
+
+        <!-- 4 Evaluation Activities Tabs -->
+        <div class="eval-tabs">
+          <button class="eval-tab-btn active" onclick="selectEvalTab(0, this)">1️⃣ Identification Visuelle (التعرف البصري)</button>
+          <button class="eval-tab-btn" onclick="selectEvalTab(1, this)">2️⃣ Association / Relier (الربط)</button>
+          <button class="eval-tab-btn" onclick="selectEvalTab(2, this)">3️⃣ Test QCM – 5 Questions (اختبار)</button>
+          <button class="eval-tab-btn" onclick="selectEvalTab(3, this)">4️⃣ Tableau Récapitulatif (الجدول التلخيصي)</button>
+        </div>
+
+        <!-- ACTIVITY 1: VISUAL IDENTIFICATION -->
+        <div id="eval-0" class="eval-panel active">
+          <div style="background: #eff6ff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #bfdbfe;">
+            <div class="bilingual-row">
+              <strong>🎯 Consigne : Cliquez sur l'élément demandé dans le schéma ci-dessous.</strong>
+              <strong class="ar">التعليمة: انقر على العنصر المطلوب في الرسم التخطيطي أدناه.</strong>
+            </div>
+            <div style="margin-top: 0.65rem; font-size: 1.15rem; color: var(--primary-dark); font-weight: 800;" id="visualPrompt">
+              Question 1/4 : Cliquez sur les ENTRETOISES (البراغي الفاصلة)
+            </div>
+            <div id="visualFeedback" style="margin-top: 0.45rem; font-weight: 700;"></div>
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 560 310" width="100%" style="max-width: 560px; height: auto;">
+              <rect x="10" y="10" width="540" height="290" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+
+              <!-- Target A: Entretoises (Standoffs) -->
+              <g style="cursor: pointer;" onclick="checkVisualTarget('entretoises')">
+                <rect x="30" y="30" width="150" height="110" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <polygon points="80,65 92,58 104,65 104,80 92,87 80,80" fill="#d97706"/>
+                <rect x="89" y="48" width="6" height="12" fill="#b45309"/>
+                <rect x="89" y="87" width="6" height="14" fill="#b45309"/>
+                <polygon points="125,65 137,58 149,65 149,80 137,87 125,80" fill="#d97706"/>
+                <rect x="134" y="48" width="6" height="12" fill="#b45309"/>
+                <rect x="134" y="87" width="6" height="14" fill="#b45309"/>
+                <text x="105" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">Zone A</text>
+              </g>
+
+              <!-- Target B: ATX 24-pin Connector -->
+              <g style="cursor: pointer;" onclick="checkVisualTarget('atx24')">
+                <rect x="205" y="30" width="150" height="110" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                <rect x="225" y="55" width="110" height="36" rx="4" fill="#1e293b"/>
+                <!-- 2x12 pins grid -->
+                <g fill="#fbbf24">
+                  <rect x="232" y="61" width="5" height="8"/><rect x="241" y="61" width="5" height="8"/><rect x="250" y="61" width="5" height="8"/>
+                  <rect x="259" y="61" width="5" height="8"/><rect x="268" y="61" width="5" height="8"/><rect x="277" y="61" width="5" height="8"/>
+                  <rect x="286" y="61" width="5" height="8"/><rect x="295" y="61" width="5" height="8"/><rect x="304" y="61" width="5" height="8"/>
+                  <rect x="313" y="61" width="5" height="8"/><rect x="322" y="61" width="5" height="8"/>
+                  <rect x="232" y="75" width="5" height="8"/><rect x="241" y="75" width="5" height="8"/><rect x="250" y="75" width="5" height="8"/>
+                  <rect x="259" y="75" width="5" height="8"/><rect x="268" y="75" width="5" height="8"/><rect x="277" y="75" width="5" height="8"/>
+                  <rect x="286" y="75" width="5" height="8"/><rect x="295" y="75" width="5" height="8"/><rect x="304" y="75" width="5" height="8"/>
+                  <rect x="313" y="75" width="5" height="8"/><rect x="322" y="75" width="5" height="8"/>
+                </g>
+                <text x="280" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">Zone B</text>
+              </g>
+
+              <!-- Target C: PSU Unit -->
+              <g style="cursor: pointer;" onclick="checkVisualTarget('psu')">
+                <rect x="380" y="30" width="150" height="110" rx="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+                <rect x="405" y="48" width="100" height="58" rx="6" fill="#0f172a"/>
+                <circle cx="455" cy="77" r="21" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="455" cy="77" r="6" fill="#38bdf8"/>
+                <text x="455" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Zone C</text>
+              </g>
+
+              <!-- Target D: SATA Power L-shaped Connector -->
+              <g style="cursor: pointer;" onclick="checkVisualTarget('sata')">
+                <rect x="115" y="165" width="150" height="110" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <path d="M 150 205 L 225 205 L 225 222 L 162 222 L 162 232 L 150 232 Z" fill="#0f172a"/>
+                <line x1="165" y1="213" x2="220" y2="213" stroke="#fbbf24" stroke-width="3"/>
+                <text x="190" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">Zone D</text>
+              </g>
+
+              <!-- Target E: Boîtier Formats -->
+              <g style="cursor: pointer;" onclick="checkVisualTarget('formats')">
+                <rect x="295" y="165" width="150" height="110" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+                <rect x="320" y="182" width="44" height="56" fill="#c4b5fd" stroke="#5b21b6" stroke-width="1.5"/>
+                <rect x="372" y="194" width="32" height="44" fill="#ddd6fe" stroke="#5b21b6" stroke-width="1.5"/>
+                <rect x="410" y="208" width="22" height="30" fill="#ede9fe" stroke="#5b21b6" stroke-width="1.5"/>
+                <text x="370" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">Zone E</text>
+              </g>
+            </svg>
+            <button class="btn btn-secondary" style="margin-top: 0.85rem; padding: 0.45rem 1rem; font-size: 0.86rem;" onclick="resetVisualQuiz()">
+              ↺ Recommencer l'identification visuelle
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: MATCHING (ASSOCIATION) -->
+        <div id="eval-1" class="eval-panel">
+          <div style="background: #eff6ff; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #bfdbfe;">
+            <div class="bilingual-row">
+              <strong>🔗 Consigne : Cliquez sur un élément à gauche, puis sur sa fonction correspondante à droite.</strong>
+              <strong class="ar">التعليمة: انقر على العنصر في اليسار ثم على وظيفته المناسبة في اليمين.</strong>
+            </div>
+            <div id="matchFeedback" style="margin-top: 0.4rem; font-weight: 700; color: var(--primary);"></div>
+          </div>
+
+          <div class="match-grid">
+            <div id="matchLeftCol"></div>
+            <div id="matchRightCol"></div>
+          </div>
+          <button class="btn btn-secondary" style="margin-top: 0.85rem;" onclick="initMatchingGame()">↺ Réinitialiser l'exercice</button>
+        </div>
+
+        <!-- ACTIVITY 3: 5-QUESTION QCM -->
+        <div id="eval-2" class="eval-panel">
+          <div class="bilingual-row" style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 1rem;">
+            <div>
+              <strong>📝 Évaluation Formative (5 Questions QCM)</strong>
+              <span style="color: var(--text-muted); font-size: 0.9rem; display: block;">Correction immédiate avec explication pédagogique.</span>
+            </div>
+            <div style="font-size: 1.25rem; font-weight: 900; color: var(--primary);" id="qcmScoreDisplay">
+              Score : 0 / 5
+            </div>
+          </div>
+
+          <div id="qcmContainer"></div>
+          <button class="btn btn-secondary" onclick="initQCM()">↺ Réinitialiser le QCM</button>
+        </div>
+
+        <!-- ACTIVITY 4: SUMMARY TABLE (SYNTHÈSE) -->
+        <div id="eval-3" class="eval-panel">
+          <div class="bilingual-row" style="margin-bottom: 1rem;">
+            <div>
+              <strong>📊 Tableau de Synthèse des 5 Éléments Clés de la Leçon</strong>
+              <span class="ar" style="display: block; color: var(--primary-light);">الجدول التلخيصي للعناصر الخمسة الأساسية للدرس</span>
+            </div>
+            <button class="btn btn-primary" id="toggleAllTableBtn" onclick="toggleAllSummaryRows()">
+              👁️ Masquer / Afficher toutes les réponses (إظهار / إخفاء الكل)
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th style="width: 6%;">#</th>
+                  <th style="width: 26%;">Élément Technique / العنصر</th>
+                  <th style="width: 38%;">Rôle & Caractéristiques / الوظيفة والخصائص</th>
+                  <th style="width: 30%;">Point Clé Atelier / قاعدة عملية</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="btn btn-secondary" onclick="goToStep(2)">⬅ Phase 2 : Présentation & Exploration (80 min)</button>
+        <button class="btn btn-success" onclick="goToStep(0)">🏁 Terminer & Retour à l'Accueil</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL: OFFLINE PROJECT STRUCTURE & SOURCE FILES
+       ======================================================================== -->
+  <div class="modal-backdrop" id="exportModal" onclick="if(event.target===this) closeExportModal()">
+    <div class="modal-box">
+      <div class="bilingual-row" style="margin-bottom: 0.75rem;">
+        <h3 style="color: var(--primary-dark);">📁 Architecture du Projet Local (100% Hors-Ligne)</h3>
+        <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem;" onclick="closeExportModal()">✕</button>
+      </div>
+      <p style="font-size: 0.94rem; color: var(--text-muted);">
+        Cette application fonctionne sans aucune connexion Internet ni dépendance CDN sur tous les navigateurs Windows (Chrome, Edge, Firefox) via Data Show.
+      </p>
+      <pre class="code-tree">mq-01-lecon-02/
+├── index.html      (Interface principale, schémas SVG interactifs & structure bilingue)
+├── css/
+│   └── style.css   (Feuille de style haute lisibilité Data Show & Responsive)
+├── js/
+│   └── app.js      (Chronomètre 120 min, navigation clavier, quiz & explorateur)
+└── README.md       (Fiche pédagogique CFPA Saoudi Mohamed Ben Larbi - Negrine)</pre>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+        <button class="btn btn-primary" onclick="downloadStandaloneHTML()">⬇️ Télécharger l'application (.html autonome)</button>
+        <button class="btn btn-secondary" onclick="closeExportModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT LOGIC (100% OFFLINE)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. PEDAGOGICAL DATA (5 CORE ELEMENTS, HOTSPOTS, EVALUATIONS)
+       ======================================================================== */
+    const CONCEPTS_DATA = [
+      {
+        id: 1,
+        titleFr: "Architecture de Von Neumann & Unité Centrale vs Périphériques",
+        titleAr: "مخطط فون نيومان والتمييز بين الوحدة المركزية والملحقات",
+        explanationFr: "L'architecture de Von Neumann structure tout ordinateur moderne autour de 4 blocs fondamentaux : l'Unité Centrale de Traitement (CPU : unité arithmétique et logique + unité de contrôle), la Mémoire Centrale (RAM/ROM), les Interfaces d'Entrée/Sortie (E/S) et les Bus de communication. L'Unité Centrale (le boîtier et ses composants internes) traite les données, tandis que les périphériques permettent l'interaction avec l'utilisateur.",
+        explanationAr: "يُنظّم مخطط فون نيومان الحاسوب الحديث في أربعة أجزاء رئيسية: وحدة المعالجة المركزية (CPU)، الذاكرة المركزية (RAM/ROM)، وحدات الإدخال والإخراج (E/S)، والنواقل (Bus). تمثل الوحدة المركزية الصندوق ومكوناته الداخلية، بينما تتيح الملحقات (الشاشة، لوحة المفاتيح...) التفاعل مع المستعمل.",
+        importanceFr: "En atelier, distinguer l'unité centrale des périphériques permet d'isoler rapidement une panne matérielle (ex. : écran défectueux vs absence d'affichage venant de la carte graphique ou de la RAM).",
+        importanceAr: "في الورشة، يساعد التمييز بين الوحدة المركزية والملحقات على تحديد مصدر الأعطال بسرعة.",
+        quizQ: "Dans l'architecture de Von Neumann, quel composant exécute les instructions et les calculs ?",
+        quizOpts: ["Le bloc d'alimentation (PSU)", "Le processeur (CPU)", "Le boîtier métallique"],
+        quizCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="10" y="10" width="440" height="260" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Unité Centrale Box -->
+            <rect x="115" y="28" width="230" height="224" rx="10" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <text x="230" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">UNITÉ CENTRALE (الوحدة المركزية)</text>
+            <!-- CPU -->
+            <rect x="145" y="62" width="170" height="78" rx="8" fill="#1e3a8a"/>
+            <text x="230" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">CPU (المعالج)</text>
+            <rect x="158" y="95" width="68" height="32" rx="4" fill="#2563eb"/>
+            <text x="192" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">UAL (الحساب)</text>
+            <rect x="234" y="95" width="68" height="32" rx="4" fill="#0284c7"/>
+            <text x="268" y="115" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">UC (التحكم)</text>
+            <!-- Bus Arrows -->
+            <path d="M 230 140 L 230 175" stroke="#d97706" stroke-width="4"/>
+            <polygon points="224,173 230,183 236,173" fill="#d97706"/>
+            <polygon points="224,145 230,135 236,145" fill="#d97706"/>
+            <text x="275" y="164" font-size="10" font-weight="800" fill="#b45309">BUS (النواقل)</text>
+            <!-- Memory -->
+            <rect x="145" y="185" width="170" height="50" rx="8" fill="#059669"/>
+            <text x="230" y="207" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">MÉMOIRE (RAM / ROM)</text>
+            <text x="230" y="223" text-anchor="middle" font-size="10" fill="#d1fae5">الذاكرة المركزية</text>
+            <!-- Input Peripheral -->
+            <rect x="18" y="105" width="80" height="65" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+            <text x="58" y="132" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">ENTRÉES</text>
+            <text x="58" y="148" text-anchor="middle" font-size="9" fill="#475569">Clavier/Souris</text>
+            <line x1="98" y1="137" x2="145" y2="137" stroke="#475569" stroke-width="2.5"/>
+            <!-- Output Peripheral -->
+            <rect x="362" y="105" width="80" height="65" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+            <text x="402" y="132" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">SORTIES</text>
+            <text x="402" y="148" text-anchor="middle" font-size="9" fill="#475569">Écran/Imprim.</text>
+            <line x1="315" y1="137" x2="362" y2="137" stroke="#475569" stroke-width="2.5"/>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        titleFr: "Formats standards des boîtiers : ATX, Micro-ATX, Mini-ITX",
+        titleAr: "المقاسات المعيارية للعلبة : ATX, Micro-ATX, Mini-ITX",
+        explanationFr: "Le facteur de forme (Form Factor) définit les dimensions physiques du boîtier et la compatibilité avec la carte mère : • ATX (305 × 244 mm) : format standard offrant jusqu'à 7 slots d'extension et une excellente ventilation. • Micro-ATX (244 × 244 mm) : format intermédiaire compact et économique (4 slots). • Mini-ITX (170 × 170 mm) : format ultra-compact (1 seul slot PCIe) destiné aux configurations minimalistes.",
+        explanationAr: "يُحدد المقاس المعياري (Form Factor) أبعاد العلبة وتوافقها مع اللوحة الأم: • ATX (305×244 مم): المقاس القياسي الكبير ويوفر تهوية ممتازة وتوسعة كبيرة. • Micro-ATX (244×244 مم): مقاس متوسط واقتصادي. • Mini-ITX (170×170 مم): مقاس صغير جداً للحواسيب المدمجة.",
+        importanceFr: "Règle d'or de compatibilité : Un grand boîtier (ex. ATX) peut accueillir des cartes mères plus petites (ATX, Micro-ATX, Mini-ITX), mais l'inverse est impossible.",
+        importanceAr: "قاعدة التوافق الذهبية: العلبة الكبيرة (ATX) تقبل اللوحات الأصغر منها، لكن العلبة الصغيرة لا تقبل اللوحة الكبيرة.",
+        quizQ: "Un boîtier au format Micro-ATX peut-il accueillir une carte mère au format ATX ?",
+        quizOpts: ["Oui, sans problème", "Non, la carte mère ATX est trop grande", "Oui, en retirant l'alimentation"],
+        quizCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="10" y="10" width="440" height="260" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- ATX Outer -->
+            <rect x="45" y="28" width="195" height="225" rx="8" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="195" y="238" text-anchor="end" font-size="12" font-weight="800" fill="#1e3a8a">ATX (305 × 244 mm)</text>
+            <!-- Micro-ATX Middle -->
+            <rect x="45" y="28" width="160" height="165" rx="7" fill="#bfdbfe" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="195" y="180" text-anchor="end" font-size="11" font-weight="800" fill="#1d4ed8">Micro-ATX (244×244)</text>
+            <!-- Mini-ITX Inner -->
+            <rect x="45" y="28" width="112" height="112" rx="6" fill="#93c5fd" stroke="#059669" stroke-width="2.5"/>
+            <text x="101" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#064e3b">Mini-ITX</text>
+            <text x="101" y="98" text-anchor="middle" font-size="10" fill="#065f46">170 × 170 mm</text>
+            <!-- Compatibility Legend -->
+            <rect x="260" y="45" width="175" height="190" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="347" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Compatibilité Boîtier</text>
+            <text x="272" y="102" font-size="11" font-weight="700" fill="#1e3a8a">Boîtier ATX :</text>
+            <text x="272" y="118" font-size="10" fill="#059669">✔ ATX + mATX + ITX</text>
+            <text x="272" y="148" font-size="11" font-weight="700" fill="#1d4ed8">Boîtier Micro-ATX :</text>
+            <text x="272" y="164" font-size="10" fill="#059669">✔ mATX + ITX (✖ ATX)</text>
+            <text x="272" y="194" font-size="11" font-weight="700" fill="#065f46">Boîtier Mini-ITX :</text>
+            <text x="272" y="210" font-size="10" fill="#059669">✔ Mini-ITX uniquement</text>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        titleFr: "Emplacements de fixation, ventilation et entretoises",
+        titleAr: "مواضع التثبيت، التهوية، والبراغي الفاصلة (Entretoises)",
+        explanationFr: "• Les entretoises (supports en laiton ou acier) se vissent sur le plateau du boîtier avant la pose de la carte mère. Elles surélèvent la carte mère de ~6 mm pour éviter tout contact électrique (court-circuit) avec le châssis métallique.\n• La ventilation crée un flux d'air dirigé : aspiration d'air frais à l'avant/bas et extraction de l'air chaud à l'arrière/haut.",
+        explanationAr: "• البراغي الفاصلة (Entretoises): قطع نحاسية تُثبّت على صفيحة العلبة قبل وضع اللوحة الأم لرفعها وعزلها كهربائياً عن الهيكل المعدني ومنع التماس الكهربائي.\n• التهوية: تنظيم تيار الهواء (إدخال الهواء البارد من الأمام وإخراج الهواء الساخن من الخلف والأعلى).",
+        importanceFr: "Ne jamais placer une entretoise à un endroit où la carte mère n'a pas de trou de fixation : cela créerait un court-circuit fatal sous la carte !",
+        importanceAr: "يُمنع وضع برغي فاصل في مكان لا يقابله ثقب تثبيت في اللوحة الأم لتجنب حدوث تماس كهربائي.",
+        quizQ: "Quel est le rôle principal des entretoises (البراغي الفاصلة) ?",
+        quizOpts: ["Refroidir le disque dur", "Isoler et surélever la carte mère pour éviter les courts-circuits", "Fixer le câble secteur 220V"],
+        quizCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="10" y="10" width="440" height="260" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Side Cross-section of Standoff Assembly -->
+            <text x="230" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Coupe latérale : Montage correct d'une Entretoise</text>
+            <!-- Metal Chassis Plate -->
+            <rect x="45" y="195" width="370" height="22" rx="4" fill="#64748b"/>
+            <text x="230" y="210" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Châssis métallique du boîtier (هيكل العلبة المعدني)</text>
+            <!-- Standoff (Entretoise) -->
+            <polygon points="216,145 230,138 244,145 244,180 230,187 216,180" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+            <rect x="225" y="185" width="10" height="18" fill="#b45309"/>
+            <text x="335" y="168" font-size="11" font-weight="800" fill="#b45309">⬅ Entretoise (البرغي الفاصل)</text>
+            <!-- Motherboard PCB -->
+            <rect x="75" y="122" width="310" height="16" rx="3" fill="#059669"/>
+            <text x="140" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Carte Mère (PCB)</text>
+            <!-- Top Screw -->
+            <rect x="220" y="104" width="20" height="8" rx="2" fill="#1e293b"/>
+            <rect x="226" y="112" width="8" height="28" fill="#334155"/>
+            <text x="335" y="110" font-size="11" font-weight="700" fill="#1e293b">⬅ Vis de fixation (برغي التثبيت)</text>
+            <!-- Air Gap Callout -->
+            <text x="120" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">Espace d'isolation (~6 mm)</text>
+            <text x="120" y="182" text-anchor="middle" font-size="10" fill="#dc2626">عزل كهربائي يمنع التماس</text>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        titleFr: "Conversion du courant (AC/DC) et tensions électriques (+12V, +5V, +3.3V)",
+        titleAr: "تحويل التيار (AC/DC) والتوترات الكهربائية (+12V, +5V, +3.3V)",
+        explanationFr: "Le réseau électrique domestique fournit un courant alternatif (AC) de 220V–230V / 50Hz inutilisable directement par les composants électroniques. Le bloc d'alimentation (PSU) redresse, filtre et régule ce courant en trois tensions continues (DC) principales :\n• +12V : alimente les composants gourmands (CPU, Carte Graphique GPU, moteurs des ventilateurs et disques durs).\n• +5V : alimente les ports USB, les circuits logiques et l'électronique des disques.\n• +3.3V : alimente la mémoire vive (RAM), le chipset et les SSD M.2.",
+        explanationAr: "تستقبل علبة التغذية التيار المتناوب (220V AC) وتحوله إلى تيار مستمر (DC) بثلاثة توترات رئيسية:\n• +12V: للمعالج (CPU)، بطاقة الشاشة (GPU)، والمراوح.\n• +5V: لمنافذ USB والدوائر الإلكترونية للأقراص.\n• +3.3V: للذاكرة العشوائية (RAM) والرقاقات.",
+        importanceFr: "Toujours vérifier l'étiquette signalétique du PSU (puissance en Watts et intensité sur le rail +12V) avant d'installer une carte graphique dédiée.",
+        importanceAr: "يجب قراءة ملصق الاستطاعة (بالواط W) والتيار على خط +12V للتأكد من قدرة علبة التغذية على تشغيل مكونات الحاسوب.",
+        quizQ: "Quelle tension continue (DC) alimente principalement le processeur (CPU) et la carte graphique (GPU) ?",
+        quizOpts: ["+3.3V", "+5V", "+12V"],
+        quizCorrect: 2,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="10" y="10" width="440" height="260" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Input AC -->
+            <rect x="25" y="95" width="95" height="90" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="72" y="125" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">Entrée AC</text>
+            <text x="72" y="145" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">220V ~</text>
+            <path d="M 45 165 Q 58 150, 72 165 T 99 165" fill="none" stroke="#d97706" stroke-width="2.5"/>
+            <!-- Arrow -->
+            <line x1="120" y1="140" x2="155" y2="140" stroke="#0f172a" stroke-width="3"/>
+            <polygon points="153,134 163,140 153,146" fill="#0f172a"/>
+            <!-- PSU Converter Box -->
+            <rect x="165" y="70" width="120" height="140" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="225" y="115" text-anchor="middle" font-size="13" font-weight="800" fill="#38bdf8">BLOC PSU</text>
+            <text x="225" y="138" text-anchor="middle" font-size="11" fill="#ffffff">Redressement</text>
+            <text x="225" y="156" text-anchor="middle" font-size="11" fill="#ffffff">& Régulation</text>
+            <text x="225" y="182" text-anchor="middle" font-size="10" fill="#34d399">AC ➔ DC</text>
+            <!-- 3 DC Outputs -->
+            <!-- +12V -->
+            <line x1="285" y1="95" x2="318" y2="65" stroke="#eab308" stroke-width="3"/>
+            <rect x="320" y="38" width="120" height="52" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+            <text x="380" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#854d0e">+12V DC</text>
+            <text x="380" y="77" text-anchor="middle" font-size="10" fill="#713f12">CPU, GPU, Moteurs</text>
+            <!-- +5V -->
+            <line x1="285" y1="140" x2="318" y2="140" stroke="#dc2626" stroke-width="3"/>
+            <rect x="320" y="114" width="120" height="52" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+            <text x="380" y="136" text-anchor="middle" font-size="13" font-weight="800" fill="#991b1b">+5V DC</text>
+            <text x="380" y="153" text-anchor="middle" font-size="10" fill="#7f1d1d">USB, Logique, HDD</text>
+            <!-- +3.3V -->
+            <line x1="285" y1="185" x2="318" y2="215" stroke="#ea580c" stroke-width="3"/>
+            <rect x="320" y="190" width="120" height="52" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+            <text x="380" y="212" text-anchor="middle" font-size="13" font-weight="800" fill="#9a3412">+3.3V DC</text>
+            <text x="380" y="229" text-anchor="middle" font-size="10" fill="#7c2d12">RAM, Chipset, M.2</text>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        titleFr: "Connecteurs d'alimentation : ATX 24-pin, CPU 4/8-pin, SATA, PCIe",
+        titleAr: "موصلات التغذية : ATX 24-pin, CPU 4/8-pin, SATA, PCIe",
+        explanationFr: "Chaque connecteur possède un détrompeur mécanique (encoche) empêchant toute insertion à l'envers :\n• ATX 24-pin (20+4) : le plus large, alimente la carte mère.\n• CPU 4/8-pin (EPS 12V, souvent 4+4) : se branche en haut à gauche près du processeur.\n• SATA (en forme de L) : alimente les disques durs HDD et SSD 2.5\".\n• PCIe 6/8-pin (6+2) : alimente les cartes graphiques dédiées (GPU).",
+        explanationAr: "يحتوي كل موصل على قفل ميكانيكي (Détrompeur) يمنع تركيبه بشكل خاطئ:\n• ATX 24-pin: الموصل العريض لتغذية اللوحة الأم.\n• CPU 4/8-pin: يركب قرب المعالج لتغذيته بالطاقة.\n• SATA: على شكل حرف L لتغذية الأقراص الصلبة وSSD.\n• PCIe 6/8-pin: لتغذية بطاقات الشاشة الاحترافية.",
+        importanceFr: "Attention critique : Ne jamais confondre le câble CPU (4+4 pins) et le câble PCIe (6+2 pins) ! Leurs détrompeurs et polarités +12V sont inversés.",
+        importanceAr: "تحذير هام: يُمنع الخلط بين كابل المعالج (CPU 4+4) وكابل بطاقة الشاشة (PCIe 6+2) لاختلاف الأقطاب.",
+        quizQ: "Quel connecteur d'alimentation possède une forme caractéristique en « L » pour les disques SSD et HDD ?",
+        quizOpts: ["ATX 24-pin", "Connecteur SATA", "CPU 8-pin"],
+        quizCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="10" y="10" width="440" height="260" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- 1. ATX 24-pin -->
+            <rect x="25" y="28" width="195" height="102" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="122" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">1. ATX 24-pin (20+4)</text>
+            <rect x="42" y="60" width="160" height="34" rx="4" fill="#1e293b"/>
+            <text x="122" y="81" text-anchor="middle" font-size="10" font-weight="700" fill="#fbbf24">2 × 12 broches (Carte Mère)</text>
+            <text x="122" y="116" text-anchor="middle" font-size="9.5" fill="#475569">تغذية اللوحة الأم</text>
+
+            <!-- 2. CPU 4/8-pin -->
+            <rect x="240" y="28" width="195" height="102" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+            <text x="337" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">2. CPU 4/8-pin (4+4)</text>
+            <rect x="292" y="60" width="90" height="34" rx="4" fill="#1e293b"/>
+            <text x="337" y="81" text-anchor="middle" font-size="10" font-weight="700" fill="#38bdf8">2 × 4 broches</text>
+            <text x="337" y="116" text-anchor="middle" font-size="9.5" fill="#78350f">تغذية المعالج (EPS 12V)</text>
+
+            <!-- 3. SATA -->
+            <rect x="25" y="148" width="195" height="102" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+            <text x="122" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">3. Alimentation SATA</text>
+            <path d="M 65 182 L 175 182 L 175 198 L 78 198 L 78 208 L 65 208 Z" fill="#1e293b"/>
+            <text x="122" y="234" text-anchor="middle" font-size="9.5" fill="#064e3b">شكل حرف L • للأقراص SSD/HDD</text>
+
+            <!-- 4. PCIe 6/8-pin -->
+            <rect x="240" y="148" width="195" height="102" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
+            <text x="337" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#5b21b6">4. PCIe 6/8-pin (6+2)</text>
+            <rect x="292" y="180" width="90" height="34" rx="4" fill="#1e293b"/>
+            <text x="337" y="201" text-anchor="middle" font-size="10" font-weight="700" fill="#c4b5fd">GPU (Carte Graphique)</text>
+            <text x="337" y="234" text-anchor="middle" font-size="9.5" fill="#5b21b6">تغذية بطاقة الشاشة</text>
+          </svg>
+        `
+      }
+    ];
+
+    const HOTSPOTS_DATA = [
+      {
+        badge: "Zone #1 • Alimentation",
+        titleFr: "Emplacement du Bloc d'Alimentation (Baie PSU)",
+        titleAr: "موضع تركيب علبة التغذية (PSU)",
+        descFr: "Situé généralement en bas du boîtier moderne pour abaisser le centre de gravité et aspirer l'air frais par le dessous (via un filtre anti-poussière). Fixé à l'arrière par 4 vis au pas américain (6-32).",
+        descAr: "تُثبّت علبة التغذية في أسفل العلبة الحديثة لخفض مركز الثقل وسحب الهواء البارد من الأسفل، وتُربط من الخلف بواسطة 4 براغي قياسية.",
+        safety: "Toujours débrancher le câble secteur 220V et mettre l'interrupteur arrière sur « 0 » (OFF) avant toute manipulation."
+      },
+      {
+        badge: "Zone #2 • Isolation & Fixation",
+        titleFr: "Les Entretoises (Standoffs / البراغي الفاصلة)",
+        titleAr: "البراغي الفاصلة المعزولة (Entretoises)",
+        descFr: "Supports filetés en laiton vissés sur le plateau du boîtier selon les trous du format de la carte mère. Ils maintiennent un espace de sécurité (~6 mm) empêchant tout court-circuit.",
+        descAr: "قطع نحاسية تُثبّت على صفيحة العلبة وفق ثقوب مقاس اللوحة الأم لرفعها وعزلها عن الهيكل المعدني ومنع التماس الكهربائي.",
+        safety: "Vérifier que chaque entretoise correspond exactement à un trou de fixation de la carte mère."
+      },
+      {
+        badge: "Zone #3 • Facteurs de Forme",
+        titleFr: "Plateau Carte Mère (ATX / Micro-ATX / Mini-ITX)",
+        titleAr: "صفيحة اللوحة الأم والمقاسات المعيارية",
+        descFr: "Le plateau comporte des repères gravés (A = ATX, M = Micro-ATX, I = Mini-ITX) indiquant où visser les entretoises selon le modèle de carte mère choisi.",
+        descAr: "تحتوي صفيحة العلبة على رموز محفورة (A, M, I) توضح أماكن تركيب البراغي الفاصلة حسب مقاس اللوحة الأم.",
+        safety: "Ne jamais oublier d'installer la plaque arrière I/O Shield avant de poser la carte mère."
+      },
+      {
+        badge: "Zone #4 • Flux Thermique",
+        titleFr: "Ventilation et Flux d'Air (Airflow)",
+        titleAr: "التهوية وتنظيم تيار الهواء داخل العلبة",
+        descFr: "Les ventilateurs avant aspirent l'air frais extérieur (pression positive), tandis que les ventilateurs arrière et supérieurs extraient l'air chaud généré par le CPU et le GPU.",
+        descAr: "تقوم المراوح الأمامية بإدخال الهواء البارد، بينما تعمل المراوح الخلفية والعلوية على طرد الهواء الساخن خارج العلبة.",
+        safety: "Respecter le sens des flèches gravées sur le cadre du ventilateur (sens de rotation et flux d'air)."
+      },
+      {
+        badge: "Zone #5 • Câblage Principal",
+        titleFr: "Faisceaux ATX 24-pin & CPU 4/8-pin",
+        titleAr: "حزمة كابلات ATX 24-pin و CPU 4/8-pin",
+        descFr: "Passent par les passe-câbles caoutchoutés à l'arrière du plateau (Cable Management) pour ne pas obstruer la circulation de l'air interne.",
+        descAr: "تمرر الكابلات عبر الفتحات الخلفية للعلبة لتنظيم الأسلاك وعدم إعاقة تدفق الهواء.",
+        safety: "Enfoncer chaque connecteur jusqu'au « clic » du loquet de verrouillage."
+      },
+      {
+        badge: "Zone #6 • Stockage",
+        titleFr: "Baies de Stockage & Connecteurs SATA",
+        titleAr: "حجرات التخزين وموصلات الطاقة SATA",
+        descFr: "Permettent de fixer les disques durs mécaniques 3.5\" et les SSD 2.5\", alimentés par les connecteurs plats en forme de « L » (tensions +12V, +5V et +3.3V).",
+        descAr: "تُستخدم لتثبيت الأقراص الصلبة (HDD) و (SSD) وتُغذى بموصلات SATA ذات الشكل L.",
+        safety: "Manipuler les connecteurs SATA délicatement sans torsion latérale pour ne pas casser la languette plastique."
+      }
+    ];
+
+    /* ========================================================================
+       2. NAVIGATION, TIMER (120 MIN), FULLSCREEN & KEYBOARD SHORTCUTS
+       ======================================================================== */
+    let currentStep = 0;
+    const totalSteps = 4;
+
+    function goToStep(stepIndex) {
+      if (stepIndex < 0 || stepIndex >= totalSteps) return;
+      currentStep = stepIndex;
+
+      document.querySelectorAll(".lesson-section").forEach((sec, idx) => {
+        sec.classList.toggle("active", idx === stepIndex);
+      });
+
+      document.querySelectorAll(".phase-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === stepIndex);
+      });
+
+      const pct = ((stepIndex + 1) / totalSteps) * 100;
+      document.getElementById("progressFill").style.width = pct + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Keyboard navigation (ArrowLeft / ArrowRight when not typing in inputs)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") {
+        goToStep(currentStep + 1);
+      } else if (e.key === "ArrowLeft") {
+        goToStep(currentStep - 1);
+      }
+    });
+
+    // 120-Minute Countdown Timer
+    let remainingSeconds = 120 * 60;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      document.getElementById("timerDisplay").textContent =
+        String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "▶";
+      } else {
+        btn.textContent = "⏸";
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = "▶";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      remainingSeconds = 120 * 60;
+      document.getElementById("timerToggleBtn").textContent = "▶";
+      updateTimerUI();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleReveal(id, btn) {
+      const el = document.getElementById(id);
+      el.classList.toggle("revealed");
+    }
+
+    /* ========================================================================
+       3. PHASE 2: RENDER 5 CONCEPT CARDS & INTERACTIVE EXPLORER
+       ======================================================================== */
+    function renderConceptCards() {
+      const container = document.getElementById("conceptCardsContainer");
+      container.innerHTML = CONCEPTS_DATA.map((item, idx) => `
+        <div class="concept-panel ${idx === 0 ? "active" : ""}" id="concept-panel-${idx}">
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 1.4rem;">
+            <div class="bilingual-row" style="border-bottom: 2px solid #dbeafe; padding-bottom: 0.75rem; margin-bottom: 1rem;">
+              <h3 style="color: var(--primary-dark); font-size: 1.25rem;">${item.id}. ${item.titleFr}</h3>
+              <span class="ar" style="color: var(--primary-light); font-size: 1.15rem;">${item.titleAr}</span>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <p style="white-space: pre-line; margin-bottom: 0.85rem; font-size: 0.98rem;">${item.explanationFr}</p>
+                <p class="ar" style="white-space: pre-line; margin-bottom: 1rem; color: #1e3a8a; font-size: 0.98rem; background: #eff6ff; padding: 0.8rem; border-radius: 8px;">${item.explanationAr}</p>
+
+                <div style="background: #fefce8; border-left: 4px solid #eab308; padding: 0.8rem; border-radius: 6px; font-size: 0.92rem;">
+                  <strong>🛠️ Importance en atelier :</strong> ${item.importanceFr}
+                  <div class="ar" style="margin-top: 4px; color: #854d0e;">${item.importanceAr}</div>
+                </div>
+
+                <!-- Mini Comprehension Check -->
+                <div class="mini-quiz-box">
+                  <strong style="color: #065f46;">⚡ Vérification rapide de compréhension :</strong>
+                  <div style="margin-top: 0.35rem; font-weight: 700;">${item.quizQ}</div>
+                  <div class="mini-options">
+                    ${item.quizOpts.map((opt, oIdx) => `
+                      <button class="mini-opt-btn" onclick="checkMiniQuiz(this, ${oIdx === item.quizCorrect}, 'mini-fb-${idx}')">${opt}</button>
+                    `).join("")}
+                  </div>
+                  <div id="mini-fb-${idx}" style="margin-top: 0.5rem; font-weight: 700; font-size: 0.9rem;"></div>
+                </div>
+              </div>
+
+              <div class="svg-stage">
+                ${item.svg}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectConcept(index, tabEl) {
+      document.querySelectorAll(".concept-tab").forEach(t => t.classList.remove("active"));
+      tabEl.classList.add("active");
+      document.querySelectorAll(".concept-panel").forEach((p, idx) => {
+        p.classList.toggle("active", idx === index);
+      });
+    }
+
+    function checkMiniQuiz(btn, isCorrect, fbId) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".mini-opt-btn").forEach(b => {
+        b.classList.remove("correct", "wrong");
+      });
+      const fb = document.getElementById(fbId);
+      if (isCorrect) {
+        btn.classList.add("correct");
+        fb.style.color = "#059669";
+        fb.textContent = "✅ Exact ! Bonne compréhension / أحسنت! إجابة صحيحة.";
+      } else {
+        btn.classList.add("wrong");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Incorrect, réessayez / إجابة غير صحيحة، حاول مرة أخرى.";
+      }
+    }
+
+    function inspectHotspot(idx) {
+      const h = HOTSPOTS_DATA[idx];
+      const panel = document.getElementById("explorerInspector");
+      panel.innerHTML = `
+        <span class="badge-module" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+          ${h.badge} • Fiche Technique
+        </span>
+        <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">${h.titleFr}</h4>
+        <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">${h.titleAr}</div>
+        <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">${h.descFr}</p>
+        <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">${h.descAr}</p>
+        <div style="background: rgba(56, 189, 248, 0.14); border-left: 4px solid #38bdf8; padding: 0.75rem; border-radius: 6px; font-size: 0.92rem;">
+          <strong>🛡️ Règle de sécurité :</strong> ${h.safety}
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       4. PHASE 3: EVALUATION ACTIVITIES (VISUAL, MATCHING, QCM, SUMMARY)
+       ======================================================================== */
+    function selectEvalTab(idx, btn) {
+      document.querySelectorAll(".eval-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".eval-panel").forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+      });
+    }
+
+    // Activity 1: Visual Identification
+    const VISUAL_QUESTIONS = [
+      { key: "entretoises", label: "Question 1/4 : Cliquez sur les ENTRETOISES (البراغي الفاصلة)" },
+      { key: "atx24", label: "Question 2/4 : Cliquez sur le connecteur ATX 24-PIN (موصل اللوحة الأم)" },
+      { key: "sata", label: "Question 3/4 : Cliquez sur le connecteur d'alimentation SATA en forme de L" },
+      { key: "psu", label: "Question 4/4 : Cliquez sur le BLOC D'ALIMENTATION PSU (علبة التغذية)" }
+    ];
+    let visualStep = 0;
+
+    function checkVisualTarget(clickedKey) {
+      const fb = document.getElementById("visualFeedback");
+      if (visualStep >= VISUAL_QUESTIONS.length) return;
+      const expected = VISUAL_QUESTIONS[visualStep].key;
+      if (clickedKey === expected) {
+        visualStep++;
+        if (visualStep < VISUAL_QUESTIONS.length) {
+          fb.style.color = "#059669";
+          fb.textContent = "✅ Bravo ! Passez à la question suivante.";
+          document.getElementById("visualPrompt").textContent = VISUAL_QUESTIONS[visualStep].label;
+        } else {
+          fb.style.color = "#059669";
+          fb.textContent = "🏆 Félicitations ! Identification visuelle réussie (4/4) !";
+          document.getElementById("visualPrompt").textContent = "✅ Activité 1 terminée avec succès.";
+        }
+      } else {
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Ce n'est pas la bonne zone. Observez bien la forme du composant !";
+      }
+    }
+
+    function resetVisualQuiz() {
+      visualStep = 0;
+      document.getElementById("visualPrompt").textContent = VISUAL_QUESTIONS[0].label;
+      document.getElementById("visualFeedback").textContent = "";
+    }
+
+    // Activity 2: Matching Game
+    const MATCH_PAIRS = [
+      { id: 1, left: "1. Entretoises (البراغي الفاصلة)", right: "Surélèvent et isolent la carte mère du métal du boîtier" },
+      { id: 2, left: "2. Bloc PSU (علبة التغذية)", right: "Convertit le courant alternatif 220V AC en tensions continues DC" },
+      { id: 3, left: "3. Connecteur ATX 24-pin", right: "Fournit l'alimentation électrique principale à la carte mère" },
+      { id: 4, left: "4. Format Mini-ITX", right: "Format ultra-compact (170 × 170 mm) à 1 seul slot d'extension" },
+      { id: 5, left: "5. Connecteur SATA (en L)", right: "Alimente les disques durs mécaniques HDD et les SSD 2.5\"" }
+    ];
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      matchedCount = 0;
+      document.getElementById("matchFeedback").textContent = "";
+      const leftCol = document.getElementById("matchLeftCol");
+      const rightCol = document.getElementById("matchRightCol");
+
+      const shuffledRight = [...MATCH_PAIRS].sort(() => Math.random() - 0.5);
+
+      leftCol.innerHTML = MATCH_PAIRS.map(p => `
+        <div class="match-item" id="m-left-${p.id}" onclick="selectMatchLeft(${p.id})">${p.left}</div>
+      `).join("");
+
+      rightCol.innerHTML = shuffledRight.map(p => `
+        <div class="match-item" id="m-right-${p.id}" onclick="selectMatchRight(${p.id})">${p.right}</div>
+      `).join("");
+    }
+
+    function selectMatchLeft(id) {
+      const el = document.getElementById(`m-left-${id}`);
+      if (el.classList.contains("matched")) return;
+      document.querySelectorAll("#matchLeftCol .match-item").forEach(i => i.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedLeft = id;
+    }
+
+    function selectMatchRight(rightId) {
+      const fb = document.getElementById("matchFeedback");
+      if (!selectedLeft) {
+        fb.style.color = "#d97706";
+        fb.textContent = "⚠️ Sélectionnez d'abord un élément dans la colonne de gauche.";
+        return;
+      }
+      const rightEl = document.getElementById(`m-right-${rightId}`);
+      if (rightEl.classList.contains("matched")) return;
+
+      const leftEl = document.getElementById(`m-left-${selectedLeft}`);
+      if (selectedLeft === rightId) {
+        leftEl.classList.remove("selected");
+        leftEl.classList.add("matched");
+        rightEl.classList.add("matched");
+        selectedLeft = null;
+        matchedCount++;
+        fb.style.color = "#059669";
+        fb.textContent = matchedCount === 5
+          ? "🏆 Excellent ! Toutes les associations sont correctes (5/5) !"
+          : `✅ Association correcte ! (${matchedCount}/5)`;
+      } else {
+        rightEl.classList.add("error");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Association incorrecte, essayez une autre correspondance.";
+        setTimeout(() => rightEl.classList.remove("error"), 650);
+      }
+    }
+
+    // Activity 3: 5-Question QCM
+    const QCM_DATA = [
+      {
+        q: "1. Quelle est la fonction principale des entretoises (البراغي الفاصلة) lors du montage d'un PC ?",
+        opts: [
+          "Fixer le bloc d'alimentation à l'arrière du boîtier",
+          "Surélever la carte mère pour éviter tout court-circuit avec le châssis métallique",
+          "Augmenter la vitesse du processeur (CPU)"
+        ],
+        correct: 1,
+        exp: "Les entretoises isolent et surélèvent la carte mère (~6 mm) pour empêcher les soudures arrière de toucher la tôle du boîtier."
+      },
+      {
+        q: "2. Quelle conversion électrique réalise le bloc d'alimentation (PSU) ?",
+        opts: [
+          "Courant continu (DC) vers courant alternatif (AC 220V)",
+          "Courant alternatif (220V AC) vers tensions continues stables (+12V, +5V, +3.3V DC)",
+          "Tension +5V vers +220V"
+        ],
+        correct: 1,
+        exp: "Le PSU redresse et régule le 220V AC du secteur en +12V, +5V et +3.3V DC."
+      },
+      {
+        q: "3. Parmi ces formats de boîtiers, lequel est le plus grand ?",
+        opts: ["Mini-ITX (170 × 170 mm)", "Micro-ATX (244 × 244 mm)", "ATX (305 × 244 mm)"],
+        correct: 2,
+        exp: "Le format ATX (305 × 244 mm) est le plus grand et offre le plus de slots d'extension."
+      },
+      {
+        q: "4. Quel connecteur alimente directement la carte mère ?",
+        opts: ["ATX 24-pin (20+4)", "Connecteur SATA", "Connecteur PCIe 6+2"],
+        correct: 0,
+        exp: "Le connecteur large ATX 24-pin est le connecteur principal de la carte mère."
+      },
+      {
+        q: "5. Quelle règle de sécurité est obligatoire avant d'intervenir sur le bloc d'alimentation ?",
+        opts: [
+          "Laisser le PC en veille",
+          "Débrancher le cordon secteur 220V et mettre l'interrupteur sur 0 (OFF)",
+          "Débrancher uniquement la souris"
+        ],
+        correct: 1,
+        exp: "La mise hors tension physique (interrupteur sur 0 et câble secteur débranché) est impérative."
+      }
+    ];
+    let qcmScore = 0;
+
+    function initQCM() {
+      qcmScore = 0;
+      document.getElementById("qcmScoreDisplay").textContent = "Score : 0 / 5";
+      const container = document.getElementById("qcmContainer");
+      container.innerHTML = QCM_DATA.map((item, qIdx) => `
+        <div class="qcm-card" id="qcm-card-${qIdx}">
+          <div style="font-weight: 800; color: var(--primary-dark);">${item.q}</div>
+          <div>
+            ${item.opts.map((opt, oIdx) => `
+              <button class="qcm-choice" onclick="answerQCM(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="qcm-feedback" id="qcm-fb-${qIdx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function answerQCM(qIdx, chosenIdx, btnEl) {
+      const card = document.getElementById(`qcm-card-${qIdx}`);
+      const buttons = card.querySelectorAll(".qcm-choice");
+      buttons.forEach(b => (b.disabled = true));
+
+      const item = QCM_DATA[qIdx];
+      const fb = document.getElementById(`qcm-fb-${qIdx}`);
+      fb.style.display = "block";
+
+      if (chosenIdx === item.correct) {
+        btnEl.classList.add("chosen-correct");
+        qcmScore++;
+        document.getElementById("qcmScoreDisplay").textContent = `Score : ${qcmScore} / 5`;
+        fb.style.background = "#d1fae5";
+        fb.style.color = "#064e3b";
+        fb.innerHTML = `✅ <strong>Bonne réponse !</strong> ${item.exp}`;
+      } else {
+        btnEl.classList.add("chosen-wrong");
+        buttons[item.correct].classList.add("chosen-correct");
+        fb.style.background = "#fee2e2";
+        fb.style.color = "#7f1d1d";
+        fb.innerHTML = `❌ <strong>Réponse incorrecte.</strong> ${item.exp}`;
+      }
+    }
+
+    // Activity 4: Summary Table
+    const SUMMARY_ROWS = [
+      {
+        num: 1,
+        el: "Architecture de Von Neumann\nمخطط فون نيومان",
+        role: "CPU (UAL + UC), Mémoire Centrale, E/S et Bus. Distinction entre Unité Centrale et Périphériques.",
+        rule: "Isoler l'unité centrale des périphériques lors du diagnostic."
+      },
+      {
+        num: 2,
+        el: "Formats de Boîtiers\nالمقاسات المعيارية للعلبة",
+        role: "ATX (305×244 mm), Micro-ATX (244×244 mm), Mini-ITX (170×170 mm).",
+        rule: "Un boîtier ATX accepte ATX/mATX/ITX ; l'inverse est impossible."
+      },
+      {
+        num: 3,
+        el: "Fixation, Ventilation & Entretoises\nالتثبيت والبراغي الفاصلة",
+        role: "Surélévation isolante (~6 mm) de la carte mère + flux d'air avant (frais) ➔ arrière (chaud).",
+        rule: "Aligner strictement les entretoises avec les trous de la carte mère."
+      },
+      {
+        num: 4,
+        el: "Conversion AC/DC & Tensions\nتحويل التيار والتوترات",
+        role: "Conversion 220V AC ➔ +12V (CPU/GPU), +5V (USB/Logique), +3.3V (RAM/M.2).",
+        rule: "Vérifier la puissance (Watts) et l'intensité +12V sur l'étiquette PSU."
+      },
+      {
+        num: 5,
+        el: "Connecteurs PSU\nموصلات التغذية",
+        role: "ATX 24-pin (Carte mère), CPU 4/8-pin (Processeur), SATA (SSD/HDD), PCIe 6/8-pin (GPU).",
+        rule: "Respecter les détrompeurs ; ne jamais confondre CPU 4+4 et PCIe 6+2."
+      }
+    ];
+
+    function initSummaryTable() {
+      const tbody = document.getElementById("summaryTableBody");
+      tbody.innerHTML = SUMMARY_ROWS.map(r => `
+        <tr>
+          <td style="font-weight: 800; color: var(--primary);">${r.num}</td>
+          <td style="font-weight: 700; white-space: pre-line;">${r.el}</td>
+          <td class="masked-cell unmasked" onclick="this.classList.toggle('unmasked')" title="Cliquer pour masquer/afficher">${r.role}</td>
+          <td class="masked-cell unmasked" onclick="this.classList.toggle('unmasked')" title="Cliquer pour masquer/afficher">${r.rule}</td>
+        </tr>
+      `).join("");
+    }
+
+    let allRevealed = true;
+    function toggleAllSummaryRows() {
+      allRevealed = !allRevealed;
+      document.querySelectorAll(".masked-cell").forEach(cell => {
+        cell.classList.toggle("unmasked", allRevealed);
+      });
+    }
+
+    /* ========================================================================
+       5. MODAL & STANDALONE DOWNLOAD
+       ======================================================================== */
+    function openExportModal() {
+      document.getElementById("exportModal").classList.add("open");
+    }
+    function closeExportModal() {
+      document.getElementById("exportModal").classList.remove("open");
+    }
+    function downloadStandaloneHTML() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "MQ01-Lecon02-Boitier-PSU.html";
+      a.click();
+    }
+
+    /* ========================================================================
+       INITIALIZATION ON LOAD
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderConceptCards();
+      initMatchingGame();
+      initQCM();
+      initSummaryTable();
+      updateTimerUI();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

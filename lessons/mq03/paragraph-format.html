@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 03 – Leçon 08 : Mise en forme des paragraphes (Alignement et sens du texte)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DATA SHOW HIGH-CONTRAST PALETTE (100% OFFLINE CSS3)
+       ========================================================================== */
+    :root {
+      --blue-deep: #093154;
+      --blue-pedago: #0f4c81;
+      --blue-accent: #1d4ed8;
+      --blue-sky: #0284c7;
+      --blue-soft: #e0f2fe;
+      --blue-tint: #f0f7ff;
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --slate-border: #cbd5e1;
+      --slate-light: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --crimson: #dc2626;
+      --crimson-bg: #fee2e2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Bilingual RTL/LTR Typography Utilities */
+    .ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-weight: 600;
+    }
+
+    .bilingual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       2. PERSISTENT TOP DATA SHOW HUD BAR
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-pedago) 62%, var(--blue-accent) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .hud-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-lesson-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .hud-sub {
+      font-size: 0.75rem;
+      color: #bae6fd;
+    }
+
+    /* Stepper Navigation (15 + 75 + 30 = 120 min) */
+    .phase-stepper {
+      display: flex;
+      gap: 0.35rem;
+      background: rgba(9, 25, 48, 0.38);
+      padding: 0.3rem;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .step-btn.active {
+      background: #ffffff;
+      color: var(--blue-pedago);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .time-chip {
+      font-size: 0.73rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 99px;
+      background: rgba(29, 78, 216, 0.18);
+      font-weight: 800;
+    }
+
+    /* Classroom Controls (Timer + Fullscreen) */
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-clock {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #38bdf8;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .hud-icon-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .hud-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-top: 0.55rem;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. MAIN WORKSPACE & CARDS
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .phase-view {
+      display: none;
+      animation: panelEnter 0.3s ease;
+    }
+
+    .phase-view.active {
+      display: block;
+    }
+
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 2px solid var(--blue-soft);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue-pedago);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 99px;
+      margin-bottom: 0.35rem;
+    }
+
+    .title-fr {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .title-ar {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      direction: rtl;
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-accent), var(--blue-pedago));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--slate-light);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 2px solid var(--blue-accent);
+      color: var(--blue-accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--blue-tint);
+    }
+
+    /* ==========================================================================
+       4. SECTION 1: COVER SHEET (واجهة الاستقبال)
+       ========================================================================== */
+    .ministry-banner {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--blue-pedago);
+      border-radius: var(--radius-lg);
+      padding: 1.85rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .rep-line {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .min-line {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .institution-pill {
+      display: inline-block;
+      margin-top: 0.9rem;
+      background: var(--blue-pedago);
+      color: #ffffff;
+      padding: 0.6rem 1.5rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-pedago) 58%, var(--blue-accent) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero-chip {
+      display: inline-block;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 900;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-h2-ar {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #bae6fd;
+      direction: rtl;
+    }
+
+    .meta-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-box {
+      background: #ffffff;
+      border: 1px solid var(--slate-border);
+      border-left: 5px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-k {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .meta-v {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    .operational-callout {
+      background: var(--blue-tint);
+      border: 2px solid #7dd3fc;
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ==========================================================================
+       5. SECTION 2: AMORÇAGE & SITUATION-PROBLÈME (15 MIN)
+       ========================================================================== */
+    .hook-question-box {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 2px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .situation-box {
+      background: var(--amber-bg);
+      border-left: 6px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .discovery-item {
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 1.05rem;
+      margin-bottom: 0.85rem;
+      background: #f8fafc;
+    }
+
+    .discovery-answer {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      background: var(--emerald-bg);
+      border-left: 4px solid var(--emerald);
+      border-radius: 6px;
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .discovery-answer.open {
+      display: block;
+      animation: panelEnter 0.25s ease;
+    }
+
+    .svg-frame {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       6. SECTION 3: 4 CORE ELEMENTS & INTERACTIVE WORD SIMULATOR (75 MIN)
+       ========================================================================== */
+    .elements-nav {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .el-tab {
+      flex: 1;
+      min-width: 220px;
+      background: #ffffff;
+      border: 2px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .el-tab:hover {
+      border-color: var(--blue-accent);
+      background: #f8fafc;
+    }
+
+    .el-tab.active {
+      border-color: var(--blue-pedago);
+      background: var(--blue-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .el-num {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      background: var(--blue-pedago);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-right: 0.4rem;
+    }
+
+    .el-panel {
+      display: none;
+    }
+
+    .el-panel.active {
+      display: block;
+      animation: panelEnter 0.25s ease;
+    }
+
+    .quick-check-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-top: 1.15rem;
+    }
+
+    .qc-options {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.7rem;
+    }
+
+    .qc-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--slate-border);
+      background: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qc-btn:hover {
+      border-color: var(--blue-accent);
+    }
+
+    .qc-btn.is-correct {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .qc-btn.is-wrong {
+      background: var(--crimson);
+      color: #ffffff;
+      border-color: var(--crimson);
+    }
+
+    /* Interactive Word Paragraph Ribbon & Live Bilingual Letter Simulator */
+    .word-ribbon {
+      background: #f1f5f9;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .ribbon-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      padding: 0.35rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--slate-border);
+    }
+
+    .ribbon-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-right: 0.25rem;
+    }
+
+    .word-tool-btn {
+      padding: 0.45rem 0.7rem;
+      border: 1.5px solid var(--slate-border);
+      background: #f8fafc;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-primary);
+    }
+
+    .word-tool-btn:hover {
+      border-color: var(--blue-accent);
+      background: var(--blue-tint);
+    }
+
+    .word-tool-btn.active-tool {
+      background: var(--blue-pedago);
+      color: #ffffff;
+      border-color: var(--blue-pedago);
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.3);
+    }
+
+    .word-page-sheet {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      border-radius: 6px;
+      padding: 1.5rem 1.75rem;
+      min-height: 290px;
+      position: relative;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .sim-para {
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1.5px dashed transparent;
+      margin-bottom: 0.65rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1.02rem;
+    }
+
+    .sim-para:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .sim-para.selected-para {
+      border-color: var(--blue-accent);
+      background: #eff6ff;
+    }
+
+    .pilcrow-mark {
+      color: #0284c7;
+      font-weight: 900;
+      margin: 0 3px;
+      display: none;
+    }
+
+    .show-pilcrows .pilcrow-mark {
+      display: inline;
+    }
+
+    .inspector-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       7. SECTION 4: FORMATIVE EVALUATION & SUMMARY (30 MIN)
+       ========================================================================== */
+    .eval-subnav {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .eval-sub-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: 2px solid var(--slate-border);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .eval-sub-btn.active {
+      background: var(--blue-pedago);
+      color: #ffffff;
+      border-color: var(--blue-pedago);
+    }
+
+    .eval-subview {
+      display: none;
+    }
+
+    .eval-subview.active {
+      display: block;
+    }
+
+    .vis-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background: #f8fafc;
+      border: 1px solid var(--slate-border);
+      border-radius: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    .vis-select {
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--blue-accent);
+      font-weight: 600;
+      background: #ffffff;
+      min-width: 230px;
+    }
+
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .pair-card {
+      padding: 0.9rem 1.05rem;
+      border: 2px solid var(--slate-border);
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      transition: all 0.2s;
+    }
+
+    .pair-card.selected {
+      border-color: var(--blue-pedago);
+      background: var(--blue-soft);
+      transform: scale(1.01);
+    }
+
+    .pair-card.paired {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #064e3b;
+      cursor: default;
+    }
+
+    .pair-card.mismatch {
+      border-color: var(--crimson);
+      background: var(--crimson-bg);
+    }
+
+    .qcm-box {
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.1rem;
+      background: #ffffff;
+    }
+
+    .qcm-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      margin-top: 0.55rem;
+      border: 1px solid var(--slate-border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qcm-opt:hover:not(:disabled) {
+      background: var(--blue-tint);
+      border-color: var(--blue-accent);
+    }
+
+    .qcm-opt.opt-right {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: #064e3b;
+    }
+
+    .qcm-opt.opt-wrong {
+      background: var(--crimson-bg);
+      border-color: var(--crimson);
+      color: #7f1d1d;
+    }
+
+    .qcm-exp {
+      margin-top: 0.7rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .recap-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: #ffffff;
+    }
+
+    .recap-table th,
+    .recap-table td {
+      border: 1px solid var(--slate-border);
+      padding: 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .recap-table th {
+      background: var(--blue-pedago);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .recap-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .blur-cell {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.25s ease;
+    }
+
+    .blur-cell.visible {
+      filter: none;
+      user-select: auto;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--slate-border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-split, .match-columns {
+        grid-template-columns: 1fr;
+      }
+      .hero-h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       PERSISTENT DATA SHOW HUD BAR
+       ======================================================================== -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="hud-identity">
+        <span class="hud-badge">MQ 03 • L08</span>
+        <div>
+          <div class="hud-lesson-name">Mise en forme des paragraphes (Alignement & Sens)</div>
+          <div class="hud-sub">CFPA Saoudi Mohamed Ben Larbi – Negrine • Bir El Ater</div>
+        </div>
+      </div>
+
+      <!-- Pedagogical Phases Stepper (15 + 75 + 30 = 120 min) -->
+      <nav class="phase-stepper" aria-label="Navigation des phases de la leçon">
+        <button class="step-btn active" onclick="navigatePhase(0)">
+          <span>🏠 Accueil</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(1)">
+          <span>1. Amorçage</span>
+          <span class="time-chip">15 min</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(2)">
+          <span>2. Présentation & Exploration</span>
+          <span class="time-chip">75 min</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(3)">
+          <span>3. Évaluation & Synthèse</span>
+          <span class="time-chip">30 min</span>
+        </button>
+      </nav>
+
+      <!-- Classroom Timer (120 min) & Fullscreen -->
+      <div class="hud-controls">
+        <div class="timer-widget" title="Chronomètre de séance (120 minutes)">
+          <span>⏱️</span>
+          <span class="timer-clock" id="clockDisplay">120:00</span>
+          <button class="hud-icon-btn" id="clockToggleBtn" onclick="toggleClock()" title="Démarrer / Pause">▶</button>
+          <button class="hud-icon-btn" onclick="resetClock()" title="Réinitialiser 120 min">↺</button>
+        </div>
+        <button class="hud-icon-btn" onclick="toggleFullScreen()" title="Mode Data Show Plein Écran">⛶ Plein Écran</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="lessonProgressFill"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN PEDAGOGICAL WORKSPACE
+       ======================================================================== -->
+  <main class="workspace">
+
+    <!-- ======================================================================
+         SECTION 1: واجهة الاستقبال (ÉCRAN D'ACCUEIL)
+         ====================================================================== -->
+    <section id="phase-0" class="phase-view active">
+      <div class="ministry-banner">
+        <div class="rep-line">RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE</div>
+        <div class="rep-line ar" style="margin-top: 2px;">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div class="min-line">Ministère de la Formation et de l'Enseignement Professionnels — وزارة التكوين والتعليم المهنيين</div>
+        <div class="institution-pill">
+          CFPA Saoudi Mohamed Ben Larbi – Negrine – Wilaya de Bir El Ater<br />
+          <span class="ar" style="font-size: 0.96rem; font-weight: 500;">مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="bilingual-header">
+          <span class="hero-chip">LEÇON N° 08 • الدرس رقم 08</span>
+          <span class="hero-chip" style="background: #ffffff; color: var(--blue-pedago);">Durée totale : 120 min (2h) • المدة : 120 دقيقة</span>
+        </div>
+        <h1 class="hero-h1">Mise en forme des paragraphes (Alignement et sens du texte)</h1>
+        <h2 class="hero-h2-ar">تنسيق الفقرات (المحاذاة واتجاه النص)</h2>
+      </div>
+
+      <div class="meta-cards-grid">
+        <div class="meta-box">
+          <div class="meta-k"><span>Spécialité</span><span class="ar">التخصص</span></div>
+          <div class="meta-v">Opérateur en Micro-Informatique</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">عامل في الميكرو معلوماتية</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Module</span><span class="ar">المقياس</span></div>
+          <div class="meta-v">MQ 03 – Utilisation d'un logiciel de traitement de texte</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">استخدام برمجية معالجة النصوص</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Formateur</span><span class="ar">الأستاذ</span></div>
+          <div class="meta-v">Hicham Haroun</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">هشام هارون</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Objectif Intermédiaire (OPI 3.4)</span><span class="ar">الغرض الوسيطي</span></div>
+          <div class="meta-v">Mise en forme des textes (caractères et paragraphes)</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">تنسيق النصوص (المحارف والفقرات)</div>
+        </div>
+      </div>
+
+      <div class="operational-callout">
+        <div class="bilingual-header" style="margin-bottom: 0.5rem;">
+          <strong style="color: var(--blue-pedago); font-size: 1.06rem;">🎯 Objectif Opérationnel Pratique :</strong>
+          <strong class="ar" style="color: var(--blue-pedago); font-size: 1.06rem;">🎯 الهدف الإجرائي العملي :</strong>
+        </div>
+        <p style="font-size: 1.04rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.45rem;">
+          Que le stagiaire règle correctement le sens du texte (RTL/LTR) et le type d'alignement pour chaque paragraphe dans une correspondance administrative bilingue.
+        </p>
+        <p class="ar" style="font-size: 1.06rem; color: var(--blue-deep);">
+          أن يضبط المتربص اتجاه النص (RTL/LTR) ونوع المحاذاة لكل فقرة في مراسلة إدارية ثنائية اللغة.
+        </p>
+      </div>
+
+      <!-- Chronological Breakdown (15 + 75 + 30 = 120 min) -->
+      <div class="panel-card" style="background: #f8fafc;">
+        <div class="bilingual-header" style="margin-bottom: 0.85rem;">
+          <strong style="color: var(--blue-deep);">📋 Structure chronologique de la séance (15 min + 75 min + 30 min = 120 min) :</strong>
+          <strong class="ar" style="color: var(--blue-deep);">التوزيع الزمني لمراحل الدرس :</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem;">
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 1 • 15 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Mise en train & Amorçage</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">التمهيد والانطلاق</div>
+          </div>
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 2 • 75 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Présentation & Exploration (4 éléments)</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">العرض والتطبيق الجزئي والاستكشاف التفاعلي</div>
+          </div>
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 3 • 30 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Évaluation Formative & Synthèse</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">التقويم التكويني والتلخيص</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2.5rem;" onclick="navigatePhase(1)">
+          <span>ابدأ الدرس • Commencer la leçon</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: التمهيد والانطلاق (AMORÇAGE & MISE EN SITUATION — 15 MIN)
+         ====================================================================== -->
+    <section id="phase-1" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 01 • DURÉE : 15 MINUTES</span>
+            <h2 class="title-fr">Mise en train et Amorçage</h2>
+          </div>
+          <div class="title-ar">التمهيد والانطلاق (15 دقيقة)</div>
+        </div>
+
+        <!-- Question d'accroche -->
+        <div class="hook-question-box">
+          <div class="bilingual-header" style="margin-bottom: 0.5rem;">
+            <span style="font-weight: 800; color: var(--blue-pedago);">❓ Question d'ouverture (السؤال الافتتاحي) :</span>
+            <span class="tag-pill" style="background: var(--blue-pedago); color: #ffffff; margin: 0;">Discussion Collective</span>
+          </div>
+          <p class="ar" style="font-size: 1.2rem; font-weight: 800; color: var(--blue-deep); margin-bottom: 0.45rem;">
+            « كيف نكتب مراسلة تجمع العربية والفرنسية دون اضطراب في الاتجاه؟ »
+          </p>
+          <p style="font-size: 1.08rem; font-weight: 700; color: var(--blue-pedago);">
+            « Comment rédiger une correspondance combinant l'arabe et le français sans perturbation du sens de lecture ? »
+          </p>
+        </div>
+
+        <div class="grid-split">
+          <!-- Left Column: Situation-problème & Progressive Discovery Questions -->
+          <div>
+            <div class="situation-box">
+              <div class="bilingual-header" style="margin-bottom: 0.45rem;">
+                <strong style="color: #92400e; font-size: 1.05rem;">⚠️ Situation-Problème (وضعية مشكلة) :</strong>
+              </div>
+              <p class="ar" style="font-size: 0.98rem; color: #78350f; margin-bottom: 0.55rem;">
+                طُلب من متربص في أمانة مركز التكوين المهني تحرير مراسلة إدارية باللغة العربية تتضمن رمز المقياس التقني <strong>(MQ 03 - Word)</strong> وتنتهي بنقطة. لاحظ المتربص أن النقطة تقفز إلى بداية السطر، وأن العبارة الفرنسية تنقلب ترتيبها بمجرد الضغط على زر <strong>محاذاة لليمين (Aligner à droite)</strong> فقط!
+              </p>
+              <p style="font-size: 0.94rem; color: #78350f;">
+                Un stagiaire au secrétariat du CFPA rédige une lettre administrative en arabe contenant le code technique <strong>(MQ 03 - Word)</strong> et se terminant par un point. Il remarque que le point saute au début de la ligne et que l'ordre des mots s'inverse lorsqu'il utilise uniquement le bouton <strong>Aligner à droite</strong> !
+              </p>
+            </div>
+
+            <div class="bilingual-header" style="margin-bottom: 0.75rem;">
+              <h3 style="color: var(--blue-deep); font-size: 1.08rem;">🔍 Questions exploratoires (أسئلة استكشافية) :</h3>
+              <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="revealAllDiscovery()">
+                👁️ Tout révéler / كشف الكل
+              </button>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>1. Quelle est la différence entre « Aligner à droite » et « Sens RTL » ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">ما الفرق بين المحاذاة لليمين واتجاه النص (RTL)؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-1')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-1" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> L'<strong>alignement</strong> déplace uniquement la position visuelle du bloc de texte sur la page (gauche, centre, droite), tandis que le <strong>sens du texte (RTL/LTR)</strong> définit l'ordre logique d'écoulement des mots, des nombres et de la ponctuation.</div>
+                <div class="ar" style="margin-top: 4px;">المحاذاة تغيّر موضع السطر بصرياً فقط (يمين، وسط، يسار)، أما اتجاه النص (RTL/LTR) فيحدد الترتيب المنطقي للكلمات وعلامات الترقيم.</div>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>2. Pourquoi le point final saute-t-il à gauche d'une phrase arabe ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">لماذا تقفز النقطة إلى بداية السطر العربي؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-2')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-2" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> Parce que le paragraphe est resté configuré en sens <strong>LTR (Gauche à droite)</strong> tout en étant aligné à droite. Word considère alors la gauche comme la « fin » du paragraphe !</div>
+                <div class="ar" style="margin-top: 4px;">لأن الفقرة بقيت مضبوطة على اتجاه اليسار إلى اليمين (LTR) مع محاذاة لليمين فقط، فيعتبر البرنامج الجهة اليسرى هي نهاية الجملة!</div>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>3. Quel symbole caché délimite chaque paragraphe dans Word ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">ما هي العلامة المخفية التي تفصل كل فقرة في معالج النصوص؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-3')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-3" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> La marque de paragraphe <strong>(¶)</strong>, créée à chaque appui sur la touche <strong>Entrée</strong>. Elle mémorise les réglages d'alignement et de sens propres à ce paragraphe.</div>
+                <div class="ar" style="margin-top: 4px;">علامة نهاية الفقرة <strong>(¶)</strong> التي تظهر عند الضغط على مفتاح <strong>Entrée</strong>، وهي التي تحفظ إعدادات المحاذاة والاتجاه الخاصة بتلك الفقرة.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Custom SVG Comparing Scrambled LTR vs Proper RTL Bilingual Letter -->
+          <div class="svg-frame">
+            <div style="font-weight: 800; color: var(--blue-deep); margin-bottom: 0.55rem; text-align: center;">
+              Comparaison : Désordre LTR vs Correspondance Bilingue RTL Maîtrisée<br />
+              <span class="ar" style="font-size: 0.92rem; color: var(--blue-accent);">مقارنة بين اضطراب الاتجاه وضبط الفقرات في المراسلة الإدارية</span>
+            </div>
+
+            <svg viewBox="0 0 520 400" width="100%" style="max-width: 505px; height: auto;" role="img" aria-label="Comparaison RTL et LTR dans une correspondance">
+              <rect x="6" y="6" width="508" height="388" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+
+              <!-- Top Box: Incorrect (LTR + Align Right) -->
+              <rect x="22" y="20" width="476" height="162" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+              <rect x="22" y="20" width="476" height="30" rx="8" fill="#dc2626"/>
+              <text x="260" y="40" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">✖ ERREUR : Sens LTR + Aligner à droite فقط (اضطراب الاتجاه)</text>
+
+              <!-- Simulated broken bilingual line -->
+              <rect x="42" y="62" width="436" height="44" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+              <text x="466" y="89" text-anchor="end" font-size="13" font-weight="700" fill="#7f1d1d">. في مقياس (Word - MQ 03) يدرس المتربص</text>
+              <circle cx="172" cy="85" r="11" fill="none" stroke="#dc2626" stroke-width="2"/>
+              <text x="172" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">⬆ النقطة قفزت لبداية السطر!</text>
+
+              <text x="260" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">Le flux de lecture reste de Gauche ➔ Droite malgré l'alignement à droite.</text>
+              <text x="260" y="168" text-anchor="middle" font-size="10" fill="#991b1b">اتجاه الفقرة بقي LTR مما أدى لانعكاس الترقيم والأقواس.</text>
+
+              <!-- Bottom Box: Correct (RTL + Justifier / Align Right) -->
+              <rect x="22" y="202" width="476" height="176" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+              <rect x="22" y="202" width="476" height="30" rx="8" fill="#059669"/>
+              <text x="260" y="222" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">✔ CORRECT : Sens RTL + Alignement adapté (التنسيق السليم)</text>
+
+              <!-- Simulated proper bilingual line -->
+              <rect x="42" y="244" width="436" height="44" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+              <text x="466" y="271" text-anchor="end" font-size="13" font-weight="700" fill="#064e3b">يدرس المتربص مقياس (MQ 03 - Word) بنجاح. ¶</text>
+              <circle cx="152" cy="267" r="11" fill="none" stroke="#059669" stroke-width="2"/>
+              <text x="152" y="304" text-anchor="middle" font-size="10" font-weight="800" fill="#059669">⬆ النقطة وعلامة ¶ في نهاية الجملة</text>
+
+              <!-- Flow Arrow RTL -->
+              <path d="M 455 328 L 65 328" stroke="#0f4c81" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="70,322 56,328 70,334" fill="#0f4c81"/>
+              <text x="260" y="348" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f4c81">Sens RTL (Droite ➔ Gauche) : l'arabe et le terme français s'intègrent sans conflit.</text>
+              <text x="260" y="364" text-anchor="middle" font-size="10" fill="#065f46">تتبع الكلمات الفرنسية وعلامات الترقيم مسار الفقرة العربية بشكل طبيعي.</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(0)">⬅ Accueil (واجهة الاستقبال)</button>
+        <button class="btn btn-primary" onclick="navigatePhase(2)">Phase 2 : Présentation & Exploration (75 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: العرض والتطبيق الجزئي (PRÉSENTATION & EXPLORATION — 75 MIN)
+         ====================================================================== -->
+    <section id="phase-2" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 02 • DURÉE : 75 MINUTES</span>
+            <h2 class="title-fr">Présentation des 4 Éléments & Exploration Interactive</h2>
+          </div>
+          <div class="title-ar">العرض والتطبيق الجزئي والاستكشاف التفاعلي (75 دقيقة)</div>
+        </div>
+
+        <!-- 4 Core Lesson Tabs -->
+        <div class="elements-nav" role="tablist">
+          <button class="el-tab active" onclick="showElementCard(0, this)">
+            <div><span class="el-num">1</span><strong>Sens du texte (RTL / LTR)</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">اتجاه النص يمين/يسار ويسار/يمين</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(1, this)">
+            <div><span class="el-num">2</span><strong>Types d'alignement (4)</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">يمين، توسيط، يسار، وضبط</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(2, this)">
+            <div><span class="el-num">3</span><strong>Notion de Paragraphe (¶)</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">مفهوم الفقرة وعلامة النهاية</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(3, this)">
+            <div><span class="el-num">4</span><strong>Correspondance Bilingue</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">تطبيق عملي لمراسلة إدارية</div>
+          </button>
+        </div>
+
+        <!-- Dynamic Host for the 4 Core Lesson Cards -->
+        <div id="elementsHost"></div>
+      </div>
+
+      <!-- INTERACTIVE VISUAL EXPLORER & LIVE WORD SIMULATOR (الاستكشاف التفاعلي) -->
+      <div class="panel-card" style="border: 2px solid var(--blue-accent);">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill" style="background: var(--blue-pedago); color: #ffffff;">EXPLORATION INTERACTIVE • SIMULATEUR WORD</span>
+            <h3 class="title-fr" style="font-size: 1.35rem;">Simulateur Interactif : Ruban « Paragraphe » & Correspondance Administrative Bilingue</h3>
+          </div>
+          <div class="title-ar" style="font-size: 1.2rem;">الاستكشاف التفاعلي لشريط الفقرة وتنسيق المراسلة الإدارية</div>
+        </div>
+
+        <p style="margin-bottom: 1rem; color: var(--text-secondary); font-weight: 600;">
+          👆 <strong>Mode d'emploi Data Show :</strong> 1) Cliquez sur un paragraphe dans la feuille Word ci-dessous pour le sélectionner, puis 2) testez en direct les boutons du ruban <strong>(RTL / LTR, Alignement, ¶)</strong> et consultez leur fiche technique à droite :
+          <span class="ar" style="display: block; color: var(--blue-pedago);">انقر على أي فقرة في ورقة معالج النصوص أدناه لتحديدها، ثم جرّب أزرار الاتجاه (RTL/LTR) والمحاذاة وعلامة (¶) لمشاهدة التأثير الفوري وبطاقتها التقنية:</span>
+        </p>
+
+        <div class="grid-split">
+          <!-- Left: Interactive Word Ribbon + Live Editable/Selectable Bilingual Letter -->
+          <div>
+            <div class="word-ribbon" role="toolbar" aria-label="Barre d'outils Paragraphe">
+              <!-- Direction Group (RTL / LTR) -->
+              <div class="ribbon-group">
+                <span class="ribbon-label">Sens :</span>
+                <button class="word-tool-btn active-tool" id="btn-dir-rtl" onclick="applySimDirection('rtl')" title="De droite à gauche (RTL)">
+                  ⬅¶ RTL (عربي)
+                </button>
+                <button class="word-tool-btn" id="btn-dir-ltr" onclick="applySimDirection('ltr')" title="De gauche à droite (LTR)">
+                  ¶➔ LTR (Français)
+                </button>
+              </div>
+
+              <!-- Alignment Group -->
+              <div class="ribbon-group">
+                <span class="ribbon-label">Alignement :</span>
+                <button class="word-tool-btn" id="btn-align-right" onclick="applySimAlign('right')" title="Aligner à droite">
+                  يمين ⇥
+                </button>
+                <button class="word-tool-btn" id="btn-align-center" onclick="applySimAlign('center')" title="Centrer">
+                  توسيط ☰
+                </button>
+                <button class="word-tool-btn" id="btn-align-left" onclick="applySimAlign('left')" title="Aligner à gauche">
+                  ⇤ يسار
+                </button>
+                <button class="word-tool-btn" id="btn-align-justify" onclick="applySimAlign('justify')" title="Justifier">
+                  ضبط ≣
+                </button>
+              </div>
+
+              <!-- Pilcrow Toggle -->
+              <div class="ribbon-group">
+                <button class="word-tool-btn" id="btn-pilcrow" onclick="toggleSimPilcrow()" title="Afficher/Masquer les marques de paragraphe (¶)">
+                  ¶ Afficher/Masquer
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Word Document Page -->
+            <div class="word-page-sheet" id="wordSheet">
+              <div class="sim-para selected-para" id="para-0" data-dir="rtl" data-align="center" style="direction: rtl; text-align: center; font-weight: 800;" onclick="selectSimPara(0)">
+                الجمهورية الجزائرية الديمقراطية الشعبية<br />
+                وزارة التكوين والتعليم المهنيين<span class="pilcrow-mark">¶</span>
+              </div>
+
+              <div class="sim-para" id="para-1" data-dir="rtl" data-align="right" style="direction: rtl; text-align: right; font-weight: 700;" onclick="selectSimPara(1)">
+                مركز التكوين المهني والتمهين سعودي محمد بن العربي – نقرين<br />
+                الرقم: 142 / م.ت.م.ت / 2026<span class="pilcrow-mark">¶</span>
+              </div>
+
+              <div class="sim-para" id="para-2" data-dir="rtl" data-align="justify" style="direction: rtl; text-align: justify;" onclick="selectSimPara(2)">
+                <strong>الموضوع:</strong> إرسال كشف النقاط التطبيقي لمقياس (MQ 03 - Traitement de texte). يشرفني أن أوافيكم بنتائج متربصي تخصص (Opérateur en Micro-Informatique) للسداسي الأول وفق المعايير البيداغوجية المعمول بها.<span class="pilcrow-mark">¶</span>
+              </div>
+
+              <div class="sim-para" id="para-3" data-dir="ltr" data-align="left" style="direction: ltr; text-align: left; font-size: 0.95rem; color: #1e293b;" onclick="selectSimPara(3)">
+                <strong>Réf. Technique :</strong> Module MQ 03 – Leçon 08 (Formatage RTL/LTR & Alignement).<span class="pilcrow-mark">¶</span>
+              </div>
+
+              <div class="sim-para" id="para-4" data-dir="rtl" data-align="left" style="direction: rtl; text-align: left; font-weight: 700;" onclick="selectSimPara(4)">
+                إمضاء المدير<span class="pilcrow-mark">¶</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <span id="simActiveStatus" style="font-size: 0.88rem; font-weight: 800; color: var(--blue-pedago);">
+                Paragraphe sélectionné #1 : Sens = RTL | Alignement = Centrer
+              </span>
+              <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="resetSimDocument()">
+                ↺ Réinitialiser la lettre type
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Technical Card Readout -->
+          <div class="inspector-card" id="toolInspector">
+            <span class="hud-badge" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+              Fiche Technique • Sens du Texte (RTL)
+            </span>
+            <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">Sens de droite à gauche (RTL — ⬅¶)</h4>
+            <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">اتجاه النص من اليمين إلى اليسار (RTL)</div>
+            <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">
+              Indispensable pour tout paragraphe rédigé principalement en <strong>langue arabe</strong>. Il place le point de départ à droite et garantit que les termes techniques français intégrés (ex. : <code>MQ 03</code>) ainsi que les points et parenthèses restent dans le bon ordre de lecture.
+            </p>
+            <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">
+              ضروري لكل فقرة مكتوبة باللغة العربية؛ حيث يحدد مسار القراءة من اليمين إلى اليسار ويحافظ على موضع المصطلحات الفرنسية وعلامات الترقيم في نهاية الجملة دون انقلاب.
+            </p>
+            <div style="background: rgba(56, 189, 248, 0.15); border-left: 4px solid #38bdf8; padding: 0.8rem; border-radius: 6px; font-size: 0.92rem;">
+              <strong>💡 Raccourci clavier Word :</strong> <code>Ctrl + Maj (Droite)</code> pour passer en RTL • <code>Ctrl + Maj (Gauche)</code> pour passer en LTR.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(1)">⬅ Phase 1 : Amorçage (15 min)</button>
+        <button class="btn btn-primary" onclick="navigatePhase(3)">Phase 3 : Évaluation & Synthèse (30 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: التقويم التكويني والتلخيص (ÉVALUATION & SYNTHÈSE — 30 MIN)
+         ====================================================================== -->
+    <section id="phase-3" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 03 • DURÉE : 30 MINUTES</span>
+            <h2 class="title-fr">Évaluation Formative et Synthèse Collective</h2>
+          </div>
+          <div class="title-ar">التقويم التكويني والتلخيص وتثبيت المكتسبات (30 دقيقة)</div>
+        </div>
+
+        <!-- Sub-navigation for the 4 Activities -->
+        <div class="eval-subnav">
+          <button class="eval-sub-btn active" onclick="switchEvalTab(0, this)">1️⃣ Identification Visuelle (التعرف البصري)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(1, this)">2️⃣ Association / Relier (الربط التفاعلي)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(2, this)">3️⃣ Test QCM – 5 Questions (اختبار)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(3, this)">4️⃣ Tableau Récapitulatif (الجدول التلخيصي)</button>
+        </div>
+
+        <!-- ACTIVITY 1: IDENTIFICATION VISUELLE (1 à 6) -->
+        <div id="eval-view-0" class="eval-subview active">
+          <div style="background: var(--blue-tint); padding: 1rem; border-radius: 10px; margin-bottom: 1.15rem; border: 1px solid #bae6fd;">
+            <div class="bilingual-header">
+              <strong>🎯 Consigne : Identifiez chaque bouton et repère numéroté (1 à 6) dans l'interface de mise en forme des paragraphes.</strong>
+              <strong class="ar">التعليمة: اختر التسمية الصحيحة لكل رقم (من 1 إلى 6) في واجهة تنسيق الفقرات.</strong>
+            </div>
+          </div>
+
+          <div class="grid-split">
+            <!-- Numbered SVG Diagram of Word Paragraph Group & Bilingual Page -->
+            <div class="svg-frame" style="background: #ffffff;">
+              <svg viewBox="0 0 490 350" width="100%" style="max-width: 480px; height: auto;">
+                <rect x="6" y="6" width="478" height="338" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+
+                <!-- Simulated Word Ribbon Group "Paragraphe" -->
+                <rect x="24" y="20" width="442" height="92" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                <text x="245" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">Groupe « Paragraphe » (مجموعة فقرة)</text>
+
+                <!-- #1 LTR Button -->
+                <rect x="38" y="32" width="54" height="36" rx="5" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+                <text x="65" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#0f4c81">¶➔</text>
+                <circle cx="65" cy="82" r="12" fill="#0f4c81"/>
+                <text x="65" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">1</text>
+
+                <!-- #2 RTL Button -->
+                <rect x="102" y="32" width="54" height="36" rx="5" fill="#ffffff" stroke="#0f4c81" stroke-width="2"/>
+                <text x="129" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#0f4c81">⬅¶</text>
+                <circle cx="129" cy="82" r="12" fill="#0f4c81"/>
+                <text x="129" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">2</text>
+
+                <!-- #3 Center Align Button -->
+                <rect x="180" y="32" width="54" height="36" rx="5" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                <line x1="194" y1="43" x2="220" y2="43" stroke="#059669" stroke-width="2.5"/>
+                <line x1="190" y1="50" x2="224" y2="50" stroke="#059669" stroke-width="2.5"/>
+                <line x1="196" y1="57" x2="218" y2="57" stroke="#059669" stroke-width="2.5"/>
+                <circle cx="207" cy="82" r="12" fill="#059669"/>
+                <text x="207" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">3</text>
+
+                <!-- #4 Justify Button -->
+                <rect x="246" y="32" width="54" height="36" rx="5" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+                <line x1="258" y1="43" x2="288" y2="43" stroke="#059669" stroke-width="2.5"/>
+                <line x1="258" y1="50" x2="288" y2="50" stroke="#059669" stroke-width="2.5"/>
+                <line x1="258" y1="57" x2="288" y2="57" stroke="#059669" stroke-width="2.5"/>
+                <circle cx="273" cy="82" r="12" fill="#059669"/>
+                <text x="273" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">4</text>
+
+                <!-- #5 Show/Hide Pilcrow Button -->
+                <rect x="330" y="32" width="54" height="36" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+                <text x="357" y="56" text-anchor="middle" font-size="16" font-weight="900" fill="#d97706">¶</text>
+                <circle cx="357" cy="82" r="12" fill="#d97706"/>
+                <text x="357" y="86" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">5</text>
+
+                <!-- Document Preview Below with #6 Pilcrow at end of paragraph -->
+                <rect x="36" y="130" width="418" height="196" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                <text x="245" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">الجمهورية الجزائرية الديمقراطية الشعبية</text>
+                <line x1="70" y1="184" x2="430" y2="184" stroke="#475569" stroke-width="3"/>
+                <line x1="70" y1="204" x2="430" y2="204" stroke="#475569" stroke-width="3"/>
+                <line x1="180" y1="224" x2="430" y2="224" stroke="#475569" stroke-width="3"/>
+                <text x="162" y="229" text-anchor="middle" font-size="16" font-weight="900" fill="#0284c7">¶</text>
+
+                <circle cx="126" cy="224" r="13" fill="#dc2626"/>
+                <text x="126" y="229" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">6</text>
+                <text x="245" y="275" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Symbole visible après appui sur la touche Entrée</text>
+                <text x="245" y="294" text-anchor="middle" font-size="10" fill="#64748b">(الرمز الظاهر في نهاية الفقرة عند الضغط على Entrée)</text>
+              </svg>
+            </div>
+
+            <!-- Dropdown Selectors for 1..6 -->
+            <div>
+              <div id="visualRowsContainer"></div>
+              <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="verifyVisualIdentification()">✔️ Vérifier les réponses / تصحيح</button>
+                <button class="btn btn-secondary" onclick="initVisualIdentification()">↺ Réinitialiser</button>
+              </div>
+              <div id="visualScoreBanner" style="margin-top: 0.85rem; font-weight: 800; font-size: 1.02rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: ASSOCIATION / RELIER LES 4 ÉLÉMENTS -->
+        <div id="eval-view-1" class="eval-subview">
+          <div style="background: var(--blue-tint); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #bae6fd;">
+            <div class="bilingual-header">
+              <strong>🔗 Consigne : Cliquez sur un élément à gauche, puis sur sa fonction exacte à droite.</strong>
+              <strong class="ar">التعليمة: انقر على العنصر في اليسار ثم على وظيفته الصحيحة في اليمين.</strong>
+            </div>
+            <div id="pairFeedback" style="margin-top: 0.45rem; font-weight: 800; color: var(--blue-pedago);"></div>
+          </div>
+
+          <div class="match-columns">
+            <div id="pairLeftList"></div>
+            <div id="pairRightList"></div>
+          </div>
+          <button class="btn btn-secondary" style="margin-top: 0.85rem;" onclick="initPairActivity()">↺ Réinitialiser l'exercice</button>
+        </div>
+
+        <!-- ACTIVITY 3: TEST QCM (5 QUESTIONS) -->
+        <div id="eval-view-2" class="eval-subview">
+          <div class="bilingual-header" style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border); margin-bottom: 1rem;">
+            <div>
+              <strong>📝 Évaluation Formative (5 Questions QCM)</strong>
+              <span style="color: var(--text-muted); font-size: 0.9rem; display: block;">Correction immédiate, explication pédagogique et calcul du score.</span>
+            </div>
+            <div style="font-size: 1.25rem; font-weight: 900; color: var(--blue-pedago);" id="quizScoreText">
+              Score : 0 / 5
+            </div>
+          </div>
+
+          <div id="quizHost"></div>
+          <button class="btn btn-secondary" onclick="initQuiz()">↺ Recommencer le QCM</button>
+        </div>
+
+        <!-- ACTIVITY 4: TABLEAU RÉCAPITULATIF (SYNTHÈSE DES 4 ÉLÉMENTS) -->
+        <div id="eval-view-3" class="eval-subview">
+          <div class="bilingual-header" style="margin-bottom: 1rem;">
+            <div>
+              <strong>📊 Tableau de Synthèse des 4 Éléments Clés de la Leçon</strong>
+              <span class="ar" style="display: block; color: var(--blue-accent);">الجدول التلخيصي للعناصر الأربعة الأساسية للدرس للمراجعة الجماعية</span>
+            </div>
+            <button class="btn btn-primary" onclick="toggleAllRecapCells()">
+              👁️ Tout afficher / Tout masquer (إظهار / إخفاء الإجابات)
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="recap-table">
+              <thead>
+                <tr>
+                  <th style="width: 5%;">#</th>
+                  <th style="width: 28%;">Élément / المصطلح التقني</th>
+                  <th style="width: 37%;">Rôle & Fonctionnement / الوظيفة والأهمية</th>
+                  <th style="width: 30%;">Application Pratique / التطبيق العملي</th>
+                </tr>
+              </thead>
+              <tbody id="recapTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(2)">⬅ Phase 2 : Présentation & Exploration (75 min)</button>
+        <button class="btn btn-emerald" onclick="navigatePhase(0)">🏁 Terminer & Retour à l'Accueil</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT STATE & INTERACTIVITY (100% OFFLINE)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. DATA REPOSITORY (4 CORE LESSON ELEMENTS + SIMULATOR CARDS + EVALUATIONS)
+       ======================================================================== */
+    const LESSON_ELEMENTS = [
+      {
+        num: 1,
+        titleFr: "Sens du texte : De droite à gauche (RTL) et De gauche à droite (LTR)",
+        titleAr: "اتجاه النص من اليمين إلى اليسار (RTL) ومن اليسار إلى اليمين (LTR) وأهميته في النصوص ثنائية اللغة",
+        descFr: "• De droite à gauche (RTL — Right-To-Left) : définit l'écoulement logique de la lecture de droite à gauche pour les langues arabe, amazighe (tifinagh/arabe), etc.\n• De gauche à droite (LTR — Left-To-Right) : définit le sens de lecture de gauche à droite pour le français, l'anglais et les langages techniques.\n• Importance bilingue : dans une phrase arabe contenant un code français (ex. MQ 03), le sens RTL maintient le code français lisible et garde le point final à gauche (fin logique de la phrase).",
+        descAr: "• من اليمين إلى اليسار (RTL): يحدد مسار القراءة والكتابة للغة العربية، ويضمن بقاء علامات الترقيم (النقطة، الفاصلة، الأقواس) والمصطلحات الفرنسية المدمجة في ترتيبها الصحيح.\n• من اليسار إلى اليمين (LTR): يحدد مسار الفقرات المكتوبة باللغة الفرنسية.\n• الأهمية في النصوص ثنائية اللغة: يمنع انقلاب الجملة أو قفز النقطة إلى بداية السطر عند دمج كلمتين فرنسيتين وسط فقرة عربية.",
+        roleFr: "Toujours choisir d'abord le sens du texte (RTL pour un paragraphe arabe, LTR pour un paragraphe français) avant même de régler l'alignement.",
+        roleAr: "يجب ضبط اتجاه النص (RTL للفقرة العربية و LTR للفقرة الفرنسية) كخطوة أولى قبل اختيار المحاذاة.",
+        checkQ: "Pourquoi faut-il activer le sens RTL (⬅¶) pour un paragraphe arabe contenant un terme français ?",
+        checkOpts: [
+          "Pour changer la couleur de la police en bleu",
+          "Pour éviter l'inversion des mots et le déplacement de la ponctuation vers le début de ligne",
+          "Pour supprimer automatiquement les mots français"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#093154">Sens du texte RTL vs LTR (اتجاه النص)</text>
+
+            <!-- RTL Card -->
+            <rect x="24" y="48" width="412" height="94" rx="10" fill="#eff6ff" stroke="#0f4c81" stroke-width="2"/>
+            <rect x="345" y="58" width="78" height="26" rx="5" fill="#0f4c81"/>
+            <text x="384" y="75" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">⬅¶ RTL</text>
+            <text x="330" y="76" text-anchor="end" font-size="11.5" font-weight="800" fill="#093154">De droite à gauche (من اليمين إلى اليسار)</text>
+            <text x="422" y="108" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">يدرس المتربص مقياس (MQ 03 - Word) في المركز.</text>
+            <path d="M 420 124 L 60 124" stroke="#0284c7" stroke-width="2.5"/>
+            <polygon points="65,119 52,124 65,129" fill="#0284c7"/>
+
+            <!-- LTR Card -->
+            <rect x="24" y="156" width="412" height="98" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+            <rect x="36" y="166" width="78" height="26" rx="5" fill="#059669"/>
+            <text x="75" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">¶➔ LTR</text>
+            <text x="126" y="184" text-anchor="start" font-size="11.5" font-weight="800" fill="#065f46">De gauche à droite (من اليسار إلى اليمين)</text>
+            <text x="36" y="216" text-anchor="start" font-size="12" font-weight="700" fill="#0f172a">Module MQ 03 : Mise en forme des paragraphes.</text>
+            <path d="M 38 234 L 400 234" stroke="#059669" stroke-width="2.5"/>
+            <polygon points="395,229 408,234 395,239" fill="#059669"/>
+          </svg>
+        `
+      },
+      {
+        num: 2,
+        titleFr: "Types d'alignement : Aligner à droite, Centrer, Aligner à gauche, Justifier",
+        titleAr: "أنواع المحاذاة (Alignement) : يمين، توسيط (Centrer)، يسار، وضبط (Justifier)",
+        descFr: "• Aligner à droite (محاذاة لليمين) : cale le texte contre la marge droite (corps de texte arabe, en-tête de l'établissement).\n• Centrer (توسيط) : place le texte au milieu entre les marges gauche et droite (titres officiels, « République Algérienne Démocratique et Populaire »).\n• Aligner à gauche (محاذاة لليسار) : cale le texte contre la marge gauche (textes français, bloc signature en bas d'une lettre arabe).\n• Justifier (ضبط) : étire légèrement les espaces entre mots pour aligner simultanément les bords gauche et droit d'un paragraphe long.",
+        descAr: "• محاذاة لليمين (Aligner à droite): محاذاة الأسطر مع الهامش الأيمن (ترويسة المؤسسة، التاريخ).\n• توسيط (Centrer): وضع النص في منتصف الصفحة تماماً (بسملة، عنوان الجمهورية، عنوان الوثيقة).\n• محاذاة لليسار (Aligner à gauche): محاذاة الأسطر مع الهامش الأيسر (الفقرات الفرنسية، أو عبارة الإمضاء في المراسلة العربية).\n• ضبط (Justifier): تسوية حافتي الفقرة اليمنى واليسرى معاً لإعطاء مظهر منظم واحترافي لنص المراسلة.",
+        roleFr: "Chaque zone d'une correspondance administrative utilise un alignement précis pour respecter les normes de présentation officielle.",
+        roleAr: "تُستخدم المحاذاة المناسبة لكل جزء من أجزاء المراسلة الإدارية لإضفاء الطابع الرسمي والتنظيمي على الوثيقة.",
+        checkQ: "Quel type d'alignement permet d'obtenir des bords parfaitement droits à gauche et à droite sur un paragraphe long ?",
+        checkOpts: [
+          "Centrer (توسيط)",
+          "Justifier (ضبط)",
+          "Aligner à gauche (محاذاة لليسار)"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- 1. Aligner à droite -->
+            <rect x="24" y="24" width="196" height="106" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+            <text x="122" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#093154">1. Aligner à droite (يمين)</text>
+            <line x1="70" y1="62" x2="202" y2="62" stroke="#1d4ed8" stroke-width="4"/>
+            <line x1="95" y1="78" x2="202" y2="78" stroke="#1d4ed8" stroke-width="4"/>
+            <line x1="60" y1="94" x2="202" y2="94" stroke="#1d4ed8" stroke-width="4"/>
+            <line x1="115" y1="110" x2="202" y2="110" stroke="#1d4ed8" stroke-width="4"/>
+
+            <!-- 2. Centrer -->
+            <rect x="240" y="24" width="196" height="106" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+            <text x="338" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">2. Centrer (توسيط)</text>
+            <line x1="275" y1="62" x2="401" y2="62" stroke="#059669" stroke-width="4"/>
+            <line x1="295" y1="78" x2="381" y2="78" stroke="#059669" stroke-width="4"/>
+            <line x1="268" y1="94" x2="408" y2="94" stroke="#059669" stroke-width="4"/>
+            <line x1="305" y1="110" x2="371" y2="110" stroke="#059669" stroke-width="4"/>
+
+            <!-- 3. Aligner à gauche -->
+            <rect x="24" y="148" width="196" height="106" rx="8" fill="#fefce8" stroke="#d97706" stroke-width="1.5"/>
+            <text x="122" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">3. Aligner à gauche (يسار)</text>
+            <line x1="42" y1="186" x2="174" y2="186" stroke="#d97706" stroke-width="4"/>
+            <line x1="42" y1="202" x2="148" y2="202" stroke="#d97706" stroke-width="4"/>
+            <line x1="42" y1="218" x2="185" y2="218" stroke="#d97706" stroke-width="4"/>
+            <line x1="42" y1="234" x2="128" y2="234" stroke="#d97706" stroke-width="4"/>
+
+            <!-- 4. Justifier -->
+            <rect x="240" y="148" width="196" height="106" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+            <text x="338" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#4c1d95">4. Justifier (ضبط)</text>
+            <line x1="258" y1="186" x2="418" y2="186" stroke="#6d28d9" stroke-width="4"/>
+            <line x1="258" y1="202" x2="418" y2="202" stroke="#6d28d9" stroke-width="4"/>
+            <line x1="258" y1="218" x2="418" y2="218" stroke="#6d28d9" stroke-width="4"/>
+            <line x1="315" y1="234" x2="418" y2="234" stroke="#6d28d9" stroke-width="4"/>
+          </svg>
+        `
+      },
+      {
+        num: 3,
+        titleFr: "Notion de paragraphe dans le traitement de texte et marque de fin de paragraphe (¶)",
+        titleAr: "مفهوم الفقرة في معالج النصوص وعلامة نهاية الفقرة (¶)",
+        descFr: "• Définition informatique : un paragraphe est toute suite de caractères (mots, phrases, ou même une ligne vide) comprise entre deux appuis sur la touche Entrée (Enter).\n• La marque de paragraphe (¶ — Pied-de-mouche) : caractère non imprimable affiché grâce au bouton « Afficher tout (¶) ».\n• Rôle technique clé : le symbole ¶ stocke toutes les propriétés du paragraphe (sens RTL/LTR, alignement, interligne, retraits). Supprimer ¶ fusionne deux paragraphes et transfère la mise en forme.",
+        descAr: "• مفهوم الفقرة: في برمجية معالجة النصوص، الفقرة هي كل نص أو سطر ينتهي بالضغط على مفتاح الإدخال (Entrée)، سواء كان سطراً واحداً (كالعنوان) أو عدة أسطر.\n• علامة نهاية الفقرة (¶): رمز غير مطبوع يظهر عند تفعيل زر إظهار الكل (¶)، ويحمل بداخله خصائص تنسيق الفقرة (الاتجاه RTL/LTR، المحاذاة، التباعد).\n• ملاحظة تقنية: حذف علامة (¶) يدمج الفقرتين في فقرة واحدة، والضغط على Entrée ينسخ تنسيق الفقرة السابقة إلى الفقرة الجديدة.",
+        roleFr: "Permet au stagiaire de diagnostiquer instantanément pourquoi un paragraphe change de sens ou d'alignement et d'éviter les retours à la ligne inutiles.",
+        roleAr: "يساعد إظهار العلامة (¶) المتربص على فهم حدود كل فقرة وتجنب الأخطاء الشائعة في تنسيق المستندات.",
+        checkQ: "Que se passe-t-il dans Word lorsqu'on appuie sur la touche Entrée (Enter) à la fin d'un paragraphe ?",
+        checkOpts: [
+          "Le document entier est supprimé",
+          "Une marque de paragraphe (¶) est créée et la nouvelle paragraphe hérite des réglages (sens/alignement)",
+          "Le texte passe automatiquement en gras et rouge"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#093154">Anatomie d'un Paragraphe & Symbole ¶</text>
+
+            <!-- Paragraph 1 Box -->
+            <rect x="28" y="48" width="404" height="62" rx="8" fill="#eff6ff" stroke="#0f4c81" stroke-width="2"/>
+            <text x="418" y="74" text-anchor="end" font-size="12" font-weight="800" fill="#093154">Paragraphe 1 (Titre centré) : الجمهورية الجزائرية الديمقراطية الشعبية <tspan fill="#0284c7" font-size="15">¶</tspan></text>
+            <text x="418" y="96" text-anchor="end" font-size="10" font-weight="700" fill="#1d4ed8">Propriétés stockées dans ¶ : Sens = RTL | Alignement = Centrer</text>
+
+            <!-- Enter Key Badge -->
+            <rect x="165" y="118" width="130" height="26" rx="13" fill="#d97706"/>
+            <text x="230" y="135" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">Touche ENTRÉE ↵</text>
+
+            <!-- Paragraph 2 Box -->
+            <rect x="28" y="152" width="404" height="104" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+            <text x="418" y="178" text-anchor="end" font-size="12" font-weight="800" fill="#065f46">Paragraphe 2 (Corps de lettre justifié) :</text>
+            <line x1="55" y1="195" x2="418" y2="195" stroke="#059669" stroke-width="3"/>
+            <line x1="145" y1="213" x2="418" y2="213" stroke="#059669" stroke-width="3"/>
+            <text x="128" y="218" text-anchor="middle" font-size="16" font-weight="900" fill="#0284c7">¶</text>
+            <text x="418" y="241" text-anchor="end" font-size="10" font-weight="700" fill="#047857">Propriétés stockées dans ¶ : Sens = RTL | Alignement = Justifier</text>
+          </svg>
+        `
+      },
+      {
+        num: 4,
+        titleFr: "Application pratique : Mise en forme d'une correspondance administrative bilingue",
+        titleAr: "تطبيق عملي لتنسيق مراسلة إدارية تتضمن مصطلحات فرنسية",
+        descFr: "Méthodologie professionnelle en 5 étapes pour une correspondance administrative bilingue au CFPA :\n1. En-tête national (الجمهورية الجزائرية...) : Sens RTL + Centrer.\n2. Timbre de l'établissement et numéro d'envoi (مركز التكوين المهني...) : Sens RTL + Aligner à droite.\n3. Corps de la lettre arabe intégrant des sigles français (ex. MQ 03, OPI 3.4) : Sens RTL + Justifier.\n4. Bloc de référence ou annexe en français : nouveau paragraphe (¶) avec Sens LTR + Aligner à gauche.\n5. Mention de signature (إمضاء المدير) : Sens RTL + Aligner à gauche.",
+        descAr: "خطوات التنسيق العملي لمراسلة إدارية ثنائية اللغة:\n1. الترويسة الوطنية (الجمهورية الجزائرية...): اتجاه RTL + توسيط (Centrer).\n2. بيانات المؤسسة والرقم التسلسلي (مركز التكوين المهني...): اتجاه RTL + محاذاة لليمين.\n3. نص المراسلة باللغة العربية المتضمن لمصطلحات فرنسية (مثل MQ 03): اتجاه RTL + ضبط (Justifier).\n4. فقرة المراجع أو الملحق باللغة الفرنسية: فقرة مستقلة باتجاه LTR + محاذاة لليسار.\n5. عبارة الإمضاء في أسفل المراسلة (إمضاء المدير): اتجاه RTL + محاذاة لليسار.",
+        roleFr: "Permet de produire des documents administratifs conformes aux standards du secrétariat professionnel en Algérie.",
+        roleAr: "يمكّن المتربص من إعداد مراسلات إدارية رسمية خالية من أخطاء الاتجاه والمحاذاة.",
+        checkQ: "Dans une lettre administrative en arabe, quels réglages applique-t-on à la mention de signature (إمضاء المدير) en bas de page ?",
+        checkOpts: [
+          "Sens LTR + Justifier",
+          "Sens RTL + Aligner à gauche (محاذاة لليسار)",
+          "Sens LTR + Centrer"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Page Sheet -->
+            <rect x="55" y="18" width="350" height="244" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+
+            <!-- Zone 1: En-tête Centré RTL -->
+            <rect x="115" y="26" width="230" height="24" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+            <text x="230" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#093154">1. الترويسة الوطنية (RTL + Centrer) ¶</text>
+
+            <!-- Zone 2: Timbre Droite RTL -->
+            <rect x="210" y="56" width="182" height="24" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+            <text x="385" y="72" text-anchor="end" font-size="9.5" font-weight="800" fill="#0369a1">2. بيانات المركز (RTL + Droite) ¶</text>
+
+            <!-- Zone 3: Corps Arabe + Termes FR Justifié RTL -->
+            <rect x="70" y="88" width="322" height="64" rx="4" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+            <text x="385" y="106" text-anchor="end" font-size="10" font-weight="800" fill="#065f46">3. نص المراسلة (MQ 03 - Word) : RTL + Justifier ¶</text>
+            <line x1="82" y1="120" x2="384" y2="120" stroke="#059669" stroke-width="2.5"/>
+            <line x1="82" y1="134" x2="384" y2="134" stroke="#059669" stroke-width="2.5"/>
+
+            <!-- Zone 4: Référence Française LTR Gauche -->
+            <rect x="70" y="160" width="322" height="32" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+            <text x="80" y="180" text-anchor="start" font-size="9.5" font-weight="800" fill="#92400e">4. Réf. Technique (FR) : LTR + Aligner à gauche ¶</text>
+
+            <!-- Zone 5: Signature Gauche RTL -->
+            <rect x="70" y="202" width="160" height="28" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1"/>
+            <text x="150" y="220" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4c1d95">5. الإمضاء (RTL + Gauche) ¶</text>
+          </svg>
+        `
+      }
+    ];
+
+    const TOOL_INSPECTOR_DATA = {
+      rtl: {
+        badge: "Fiche Technique • Sens du Texte (RTL)",
+        titleFr: "Sens de droite à gauche (RTL — ⬅¶)",
+        titleAr: "اتجاه النص من اليمين إلى اليسار (RTL)",
+        descFr: "Indispensable pour tout paragraphe rédigé principalement en langue arabe. Il place le point de départ à droite et garantit que les termes techniques français intégrés (ex. : MQ 03) ainsi que les points et parenthèses restent dans le bon ordre de lecture.",
+        descAr: "ضروري لكل فقرة مكتوبة باللغة العربية؛ حيث يحدد مسار القراءة من اليمين إلى اليسار ويحافظ على موضع المصطلحات الفرنسية وعلامات الترقيم في نهاية الجملة دون انقلاب.",
+        tip: "Raccourci clavier Word : Ctrl + Maj (Droite) pour activer le sens RTL."
+      },
+      ltr: {
+        badge: "Fiche Technique • Sens du Texte (LTR)",
+        titleFr: "Sens de gauche à droite (LTR — ¶➔)",
+        titleAr: "اتجاه النص من اليسار إلى اليمين (LTR)",
+        descFr: "Définit l'écoulement logique de gauche à droite pour les paragraphes rédigés en français (références techniques, annexes, tableaux en français).",
+        descAr: "يحدد مسار القراءة والكتابة من اليسار إلى اليمين للفقرات المحررة باللغة الفرنسية أو الإنجليزية.",
+        tip: "Raccourci clavier Word : Ctrl + Maj (Gauche) pour activer le sens LTR."
+      },
+      right: {
+        badge: "Fiche Technique • Alignement",
+        titleFr: "Aligner à droite (محاذاة لليمين)",
+        titleAr: "محاذاة الفقرة إلى الهامش الأيمن",
+        descFr: "Aligne chaque ligne du paragraphe le long de la marge droite tout en laissant le bord gauche irrégulier. Idéal pour le timbre de l'établissement, le lieu et la date dans une lettre arabe.",
+        descAr: "يحاذي أسطر الفقرة مع الهامش الأيمن للصفحة، ويُستخدم لبيانات المؤسسة والتاريخ والمُرسل إليه في المراسلة العربية.",
+        tip: "Attention : Aligner à droite ne remplace jamais le bouton RTL (⬅¶) !"
+      },
+      center: {
+        badge: "Fiche Technique • Alignement",
+        titleFr: "Centrer (توسيط)",
+        titleAr: "توسيط الفقرة في منتصف الصفحة",
+        descFr: "Place le texte à égale distance des marges gauche et droite. Utilisé pour l'en-tête officiel de la République Algérienne et les titres principaux.",
+        descAr: "يضع النص في منتصف المسافة بين الهامشين الأيمن والأيسر، ويُستخدم للعناوين الرسمية والترويسة الوطنية.",
+        tip: "Raccourci clavier Word (interface française) : Ctrl + E."
+      },
+      left: {
+        badge: "Fiche Technique • Alignement",
+        titleFr: "Aligner à gauche (محاذاة لليسار)",
+        titleAr: "محاذاة الفقرة إلى الهامش الأيسر",
+        descFr: "Aligne le texte sur la marge gauche. Utilisé pour les paragraphes en français ainsi que pour la mention de signature (إمضاء المدير) en bas d'une lettre arabe.",
+        descAr: "يحاذي النص مع الهامش الأيسر، ويُستخدم للفقرات الفرنسية وكذلك لعبارة الإمضاء في أسفل المراسلة الإدارية العربية.",
+        tip: "Raccourci clavier Word (interface française) : Ctrl + Maj + G."
+      },
+      justify: {
+        badge: "Fiche Technique • Alignement",
+        titleFr: "Justifier (ضبط)",
+        titleAr: "ضبط حافتي الفقرة اليمنى واليسرى",
+        descFr: "Répartit harmonieusement l'espace entre les mots afin que toutes les lignes complètes du paragraphe atteignent exactement les marges droite et gauche.",
+        descAr: "يسوّي حافتي الفقرة اليمنى واليسرى معاً لإعطاء نص المراسلة الإدارية مظهراً منظماً ومتناسقاً.",
+        tip: "Raccourci clavier Word (interface française) : Ctrl + J."
+      },
+      pilcrow: {
+        badge: "Fiche Technique • Caractères non imprimables",
+        titleFr: "Afficher / Masquer les marques de paragraphe (¶)",
+        titleAr: "إظهار / إخفاء علامات نهاية الفقرة (¶)",
+        descFr: "Affiche le symbole pied-de-mouche (¶) à chaque endroit où la touche Entrée a été pressée. Chaque symbole ¶ mémorise les paramètres d'alignement et de sens du paragraphe qu'il termine.",
+        descAr: "يُظهر الرمز (¶) في نهاية كل فقرة؛ وهو رمز غير مطبوع يحفظ خصائص الاتجاه والمحاذاة الخاصة بتلك الفقرة.",
+        tip: "Ne s'imprime jamais sur papier : c'est un outil visuel indispensable pour contrôler la structure du document."
+      }
+    };
+
+    /* ========================================================================
+       2. PHASE NAVIGATION, 120-MIN TIMER & FULLSCREEN
+       ======================================================================== */
+    let activePhase = 0;
+    const totalPhases = 4;
+
+    function navigatePhase(idx) {
+      if (idx < 0 || idx >= totalPhases) return;
+      activePhase = idx;
+
+      document.querySelectorAll(".phase-view").forEach((view, i) => {
+        view.classList.toggle("active", i === idx);
+      });
+
+      document.querySelectorAll(".step-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+
+      document.getElementById("lessonProgressFill").style.width = ((idx + 1) / totalPhases) * 100 + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Keyboard Arrows Navigation
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight") navigatePhase(activePhase + 1);
+      if (e.key === "ArrowLeft") navigatePhase(activePhase - 1);
+    });
+
+    // 120-Minute Countdown Clock
+    let secondsLeft = 120 * 60;
+    let clockTimer = null;
+
+    function renderClock() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      document.getElementById("clockDisplay").textContent =
+        String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function toggleClock() {
+      const btn = document.getElementById("clockToggleBtn");
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+        btn.textContent = "▶";
+      } else {
+        btn.textContent = "⏸";
+        clockTimer = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            renderClock();
+          } else {
+            clearInterval(clockTimer);
+            clockTimer = null;
+            btn.textContent = "▶";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetClock() {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+      }
+      secondsLeft = 120 * 60;
+      document.getElementById("clockToggleBtn").textContent = "▶";
+      renderClock();
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* ========================================================================
+       3. PHASE 1 & PHASE 2 INTERACTIONS + WORD PARAGRAPH SIMULATOR
+       ======================================================================== */
+    function toggleDiscovery(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function revealAllDiscovery() {
+      document.querySelectorAll(".discovery-answer").forEach(el => el.classList.add("open"));
+    }
+
+    function renderElementsHost() {
+      const host = document.getElementById("elementsHost");
+      host.innerHTML = LESSON_ELEMENTS.map((item, idx) => `
+        <div class="el-panel ${idx === 0 ? "active" : ""}" id="el-panel-${idx}">
+          <div style="background: #f8fafc; border: 1px solid var(--slate-border); border-radius: 14px; padding: 1.4rem;">
+            <div class="bilingual-header" style="border-bottom: 2px solid var(--blue-soft); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+              <h3 style="color: var(--blue-deep); font-size: 1.25rem;">${item.num}. ${item.titleFr}</h3>
+              <span class="ar" style="color: var(--blue-accent); font-size: 1.15rem;">${item.titleAr}</span>
+            </div>
+
+            <div class="grid-split">
+              <div>
+                <p style="white-space: pre-line; margin-bottom: 0.85rem; font-size: 0.97rem;">${item.descFr}</p>
+                <p class="ar" style="white-space: pre-line; margin-bottom: 1rem; color: var(--blue-deep); font-size: 0.97rem; background: var(--blue-tint); padding: 0.85rem; border-radius: 8px;">${item.descAr}</p>
+
+                <div style="background: #fefce8; border-left: 4px solid #eab308; padding: 0.85rem; border-radius: 6px; font-size: 0.92rem;">
+                  <strong>🛠️ Importance en travail pratique :</strong> ${item.roleFr}
+                  <div class="ar" style="margin-top: 4px; color: #854d0e;">${item.roleAr}</div>
+                </div>
+
+                <div class="quick-check-box">
+                  <strong style="color: #065f46;">⚡ Vérification rapide de compréhension :</strong>
+                  <div style="margin-top: 0.35rem; font-weight: 700;">${item.checkQ}</div>
+                  <div class="qc-options">
+                    ${item.checkOpts.map((opt, oIdx) => `
+                      <button class="qc-btn" onclick="verifyQuickCheck(this, ${oIdx === item.checkCorrect}, 'qc-fb-${idx}')">${opt}</button>
+                    `).join("")}
+                  </div>
+                  <div id="qc-fb-${idx}" style="margin-top: 0.5rem; font-weight: 700; font-size: 0.9rem;"></div>
+                </div>
+              </div>
+
+              <div class="svg-frame">
+                ${item.svg}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showElementCard(idx, tabBtn) {
+      document.querySelectorAll(".el-tab").forEach(t => t.classList.remove("active"));
+      tabBtn.classList.add("active");
+      document.querySelectorAll(".el-panel").forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+      });
+    }
+
+    function verifyQuickCheck(btn, isRight, fbId) {
+      btn.parentElement.querySelectorAll(".qc-btn").forEach(b => b.classList.remove("is-correct", "is-wrong"));
+      const fb = document.getElementById(fbId);
+      if (isRight) {
+        btn.classList.add("is-correct");
+        fb.style.color = "#059669";
+        fb.textContent = "✅ Exact ! Bonne réponse / أحسنت! إجابة صحيحة.";
+      } else {
+        btn.classList.add("is-wrong");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Incorrect, réessayez / إجابة غير صحيحة، حاول مرة أخرى.";
+      }
+    }
+
+    // Live Word Paragraph Simulator Logic
+    let selectedParaIdx = 0;
+
+    function updateToolInspector(key) {
+      const info = TOOL_INSPECTOR_DATA[key];
+      if (!info) return;
+      document.getElementById("toolInspector").innerHTML = `
+        <span class="hud-badge" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+          ${info.badge}
+        </span>
+        <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">${info.titleFr}</h4>
+        <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">${info.titleAr}</div>
+        <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">${info.descFr}</p>
+        <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">${info.descAr}</p>
+        <div style="background: rgba(56, 189, 248, 0.15); border-left: 4px solid #38bdf8; padding: 0.8rem; border-radius: 6px; font-size: 0.92rem;">
+          <strong>💡 Astuce Data Show :</strong> ${info.tip}
+        </div>
+      `;
+    }
+
+    function syncRibbonButtons() {
+      const para = document.getElementById(`para-${selectedParaIdx}`);
+      const dir = para.dataset.dir;
+      const align = para.dataset.align;
+
+      document.getElementById("btn-dir-rtl").classList.toggle("active-tool", dir === "rtl");
+      document.getElementById("btn-dir-ltr").classList.toggle("active-tool", dir === "ltr");
+
+      ["right", "center", "left", "justify"].forEach(a => {
+        document.getElementById(`btn-align-${a}`).classList.toggle("active-tool", align === a);
+      });
+
+      const alignNames = { right: "Aligner à droite", center: "Centrer", left: "Aligner à gauche", justify: "Justifier" };
+      document.getElementById("simActiveStatus").textContent =
+        `Paragraphe sélectionné #${selectedParaIdx + 1} : Sens = ${dir.toUpperCase()} | Alignement = ${alignNames[align]}`;
+    }
+
+    function selectSimPara(idx) {
+      selectedParaIdx = idx;
+      document.querySelectorAll(".sim-para").forEach((p, i) => {
+        p.classList.toggle("selected-para", i === idx);
+      });
+      syncRibbonButtons();
+    }
+
+    function applySimDirection(dir) {
+      const para = document.getElementById(`para-${selectedParaIdx}`);
+      para.dataset.dir = dir;
+      para.style.direction = dir;
+      syncRibbonButtons();
+      updateToolInspector(dir);
+    }
+
+    function applySimAlign(align) {
+      const para = document.getElementById(`para-${selectedParaIdx}`);
+      para.dataset.align = align;
+      para.style.textAlign = align;
+      syncRibbonButtons();
+      updateToolInspector(align);
+    }
+
+    function toggleSimPilcrow() {
+      const sheet = document.getElementById("wordSheet");
+      const btn = document.getElementById("btn-pilcrow");
+      const isShown = sheet.classList.toggle("show-pilcrows");
+      btn.classList.toggle("active-tool", isShown);
+      updateToolInspector("pilcrow");
+    }
+
+    function resetSimDocument() {
+      const defaults = [
+        { dir: "rtl", align: "center" },
+        { dir: "rtl", align: "right" },
+        { dir: "rtl", align: "justify" },
+        { dir: "ltr", align: "left" },
+        { dir: "rtl", align: "left" }
+      ];
+      defaults.forEach((d, i) => {
+        const p = document.getElementById(`para-${i}`);
+        p.dataset.dir = d.dir;
+        p.dataset.align = d.align;
+        p.style.direction = d.dir;
+        p.style.textAlign = d.align;
+      });
+      selectSimPara(0);
+    }
+
+    /* ========================================================================
+       4. PHASE 3: FORMATIVE EVALUATION & SUMMARY ACTIVITIES
+       ======================================================================== */
+    function switchEvalTab(idx, btn) {
+      document.querySelectorAll(".eval-sub-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".eval-subview").forEach((v, i) => {
+        v.classList.toggle("active", i === idx);
+      });
+    }
+
+    // Activity 1: Visual Identification (1..6)
+    const VISUAL_PARTS = [
+      { num: 1, correct: "ltr", label: "Sens de gauche à droite LTR (¶➔)" },
+      { num: 2, correct: "rtl", label: "Sens de droite à gauche RTL (⬅¶)" },
+      { num: 3, correct: "center", label: "Alignement : Centrer (توسيط)" },
+      { num: 4, correct: "justify", label: "Alignement : Justifier (ضبط)" },
+      { num: 5, correct: "showhide", label: "Bouton Afficher/Masquer les marques (¶)" },
+      { num: 6, correct: "pilcrowend", label: "Marque de fin de paragraphe (¶)" }
+    ];
+
+    function initVisualIdentification() {
+      const container = document.getElementById("visualRowsContainer");
+      document.getElementById("visualScoreBanner").textContent = "";
+      const shuffledOptions = [...VISUAL_PARTS].sort(() => Math.random() - 0.5);
+
+      container.innerHTML = VISUAL_PARTS.map(part => `
+        <div class="vis-row" id="vis-row-${part.num}">
+          <strong>Repère N° ${part.num} :</strong>
+          <select class="vis-select" id="vis-sel-${part.num}">
+            <option value="">-- Choisir l'élément --</option>
+            ${shuffledOptions.map(o => `<option value="${o.correct}">${o.label}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function verifyVisualIdentification() {
+      let score = 0;
+      VISUAL_PARTS.forEach(part => {
+        const sel = document.getElementById(`vis-sel-${part.num}`);
+        const row = document.getElementById(`vis-row-${part.num}`);
+        if (sel.value === part.correct) {
+          score++;
+          row.style.background = "#d1fae5";
+          row.style.borderColor = "#059669";
+        } else {
+          row.style.background = "#fee2e2";
+          row.style.borderColor = "#dc2626";
+        }
+      });
+      const banner = document.getElementById("visualScoreBanner");
+      banner.style.color = score === 6 ? "#059669" : "#0f4c81";
+      banner.textContent = `Résultat de l'identification visuelle : ${score} / 6`;
+    }
+
+    // Activity 2: Matching Pairs (4 core elements)
+    const PAIR_DATA = [
+      { id: 1, left: "1. Sens du texte RTL / LTR (⬅¶ / ¶➔)", right: "Définit l'ordre logique d'écoulement des mots et de la ponctuation selon la langue" },
+      { id: 2, left: "2. Alignement (Droite, Centrer, Gauche, Justifier)", right: "Positionne visuellement les lignes du paragraphe par rapport aux marges de la page" },
+      { id: 3, left: "3. Marque de fin de paragraphe (¶)", right: "Délimite chaque appui sur Entrée et mémorise les propriétés du paragraphe" },
+      { id: 4, left: "4. Correspondance administrative bilingue", right: "Combine plusieurs paragraphes indépendants réglés chacun en RTL ou LTR" }
+    ];
+    let currentLeftId = null;
+    let totalPaired = 0;
+
+    function initPairActivity() {
+      currentLeftId = null;
+      totalPaired = 0;
+      document.getElementById("pairFeedback").textContent = "";
+      const shuffledRight = [...PAIR_DATA].sort(() => Math.random() - 0.5);
+
+      document.getElementById("pairLeftList").innerHTML = PAIR_DATA.map(p => `
+        <div class="pair-card" id="p-left-${p.id}" onclick="pickLeftPair(${p.id})">${p.left}</div>
+      `).join("");
+
+      document.getElementById("pairRightList").innerHTML = shuffledRight.map(p => `
+        <div class="pair-card" id="p-right-${p.id}" onclick="pickRightPair(${p.id})">${p.right}</div>
+      `).join("");
+    }
+
+    function pickLeftPair(id) {
+      const el = document.getElementById(`p-left-${id}`);
+      if (el.classList.contains("paired")) return;
+      document.querySelectorAll("#pairLeftList .pair-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      currentLeftId = id;
+    }
+
+    function pickRightPair(rightId) {
+      const fb = document.getElementById("pairFeedback");
+      if (!currentLeftId) {
+        fb.style.color = "#d97706";
+        fb.textContent = "⚠️ Cliquez d'abord sur un élément dans la colonne de gauche.";
+        return;
+      }
+      const rightEl = document.getElementById(`p-right-${rightId}`);
+      if (rightEl.classList.contains("paired")) return;
+
+      const leftEl = document.getElementById(`p-left-${currentLeftId}`);
+      if (currentLeftId === rightId) {
+        leftEl.classList.remove("selected");
+        leftEl.classList.add("paired");
+        rightEl.classList.add("paired");
+        currentLeftId = null;
+        totalPaired++;
+        fb.style.color = "#059669";
+        fb.textContent = totalPaired === 4
+          ? "🏆 Bravo ! Toutes les associations sont réussies (4/4) !"
+          : `✅ Bonne association ! (${totalPaired}/4)`;
+      } else {
+        rightEl.classList.add("mismatch");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Incorrect, réessayez une autre correspondance.";
+        setTimeout(() => rightEl.classList.remove("mismatch"), 600);
+      }
+    }
+
+    // Activity 3: 5-Question QCM
+    const QUIZ_ITEMS = [
+      {
+        q: "1. Quelle commande doit-on activer en premier pour rédiger un paragraphe en arabe contenant un code français (MQ 03) ?",
+        opts: [
+          "Uniquement le bouton Aligner à droite",
+          "Le bouton Sens du texte de droite à gauche RTL (⬅¶)",
+          "Le bouton Souligner (U)"
+        ],
+        correct: 1,
+        exp: "Le sens RTL (⬅¶) définit la direction logique de la langue arabe et empêche la ponctuation ou les sigles français d'inverser la phrase."
+      },
+      {
+        q: "2. Quelle est la différence principale entre l'alignement et le sens du texte ?",
+        opts: [
+          "Aucune différence, les deux boutons font exactement la même chose",
+          "L'alignement règle la position visuelle par rapport aux marges, tandis que le sens (RTL/LTR) règle l'ordre de lecture des mots et de la ponctuation",
+          "Le sens du texte ne s'applique qu'aux images"
+        ],
+        correct: 1,
+        exp: "Aligner à droite déplace le bloc visuellement sans changer l'ordre logique des caractères, contrairement au sens RTL/LTR."
+      },
+      {
+        q: "3. Quel alignement est recommandé pour l'en-tête officiel (« الجمهورية الجزائرية الديمقراطية الشعبية ») d'une correspondance administrative ?",
+        opts: ["Centrer (توسيط)", "Aligner à gauche (محاذاة لليسار)", "Justifier (ضبط)"],
+        correct: 0,
+        exp: "L'en-tête national est toujours centré (Centrer) en haut de la page administrative."
+      },
+      {
+        q: "4. Que représente le symbole (¶) visible lorsque l'option « Afficher tout » est activée dans Word ?",
+        opts: [
+          "Une erreur d'orthographe dans le texte",
+          "La marque de fin de paragraphe qui mémorise l'alignement et le sens du texte",
+          "Un saut de page automatique"
+        ],
+        correct: 1,
+        exp: "Chaque appui sur Entrée insère une marque de paragraphe (¶) qui conserve les propriétés propres à ce paragraphe."
+      },
+      {
+        q: "5. Dans une lettre administrative rédigée en arabe, comment met-on en forme un paragraphe séparé de référence écrit entièrement en français ?",
+        opts: [
+          "Sens LTR (¶➔) + Aligner à gauche",
+          "Sens RTL (⬅¶) + Centrer",
+          "Sens RTL (⬅¶) + Aligner à droite"
+        ],
+        correct: 0,
+        exp: "Un paragraphe rédigé en français nécessite son propre sens de lecture LTR (¶➔) et un alignement à gauche (ou justifié)."
+      }
+    ];
+    let currentQuizScore = 0;
+
+    function initQuiz() {
+      currentQuizScore = 0;
+      document.getElementById("quizScoreText").textContent = "Score : 0 / 5";
+      document.getElementById("quizHost").innerHTML = QUIZ_ITEMS.map((item, qIdx) => `
+        <div class="qcm-box" id="quiz-box-${qIdx}">
+          <div style="font-weight: 800; color: var(--blue-deep);">${item.q}</div>
+          <div>
+            ${item.opts.map((opt, oIdx) => `
+              <button class="qcm-opt" onclick="submitQuizChoice(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="qcm-exp" id="quiz-exp-${qIdx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function submitQuizChoice(qIdx, chosenIdx, btn) {
+      const box = document.getElementById(`quiz-box-${qIdx}`);
+      const allBtns = box.querySelectorAll(".qcm-opt");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const item = QUIZ_ITEMS[qIdx];
+      const exp = document.getElementById(`quiz-exp-${qIdx}`);
+      exp.style.display = "block";
+
+      if (chosenIdx === item.correct) {
+        btn.classList.add("opt-right");
+        currentQuizScore++;
+        document.getElementById("quizScoreText").textContent = `Score : ${currentQuizScore} / 5`;
+        exp.style.background = "#d1fae5";
+        exp.style.color = "#064e3b";
+        exp.innerHTML = `✅ <strong>Bonne réponse !</strong> ${item.exp}`;
+      } else {
+        btn.classList.add("opt-wrong");
+        allBtns[item.correct].classList.add("opt-right");
+        exp.style.background = "#fee2e2";
+        exp.style.color = "#7f1d1d";
+        exp.innerHTML = `❌ <strong>Réponse incorrecte.</strong> ${item.exp}`;
+      }
+    }
+
+    // Activity 4: Summary Table (4 Core Elements)
+    const RECAP_DATA = [
+      {
+        num: 1,
+        term: "Sens du texte (RTL / LTR)\nاتجاه النص (يمين-يسار / يسار-يمين)",
+        role: "Détermine le sens logique d'écoulement du texte et le placement correct de la ponctuation et des sigles étrangers.",
+        app: "RTL (⬅¶) pour les paragraphes arabes ; LTR (¶➔) pour les paragraphes français."
+      },
+      {
+        num: 2,
+        term: "Types d'alignement (4)\nأنواع المحاذاة (يمين، توسيط، يسار، ضبط)",
+        role: "Contrôle l'alignement visuel des lignes d'un paragraphe par rapport aux marges gauche et droite de la feuille.",
+        app: "Centrer (en-tête), Droite (établissement), Justifier (corps de lettre), Gauche (signature arabe / texte FR)."
+      },
+      {
+        num: 3,
+        term: "Notion de paragraphe & Symbole (¶)\nمفهوم الفقرة وعلامة نهاية الفقرة",
+        role: "Tout bloc terminé par Entrée (¶) constitue un paragraphe indépendant mémorisant ses propres règles d'alignement et de sens.",
+        app: "Activer le bouton (¶) pour vérifier la structure et éviter de mélanger deux langues sans changement de paragraphe."
+      },
+      {
+        num: 4,
+        term: "Correspondance administrative bilingue\nالمراسلة الإدارية ثنائية اللغة",
+        role: "Application méthodique combinant RTL/LTR et les 4 alignements selon chaque rubrique officielle de la lettre.",
+        app: "Séparer chaque rubrique par Entrée (¶) et appliquer individuellement le couple (Sens + Alignement) adéquat."
+      }
+    ];
+
+    function initRecapTable() {
+      document.getElementById("recapTableBody").innerHTML = RECAP_DATA.map(row => `
+        <tr>
+          <td style="font-weight: 800; color: var(--blue-pedago);">${row.num}</td>
+          <td style="font-weight: 700; white-space: pre-line;">${row.term}</td>
+          <td class="blur-cell visible" onclick="this.classList.toggle('visible')" title="Cliquer pour masquer/afficher">${row.role}</td>
+          <td class="blur-cell visible" onclick="this.classList.toggle('visible')" title="Cliquer pour masquer/afficher">${row.app}</td>
+        </tr>
+      `).join("");
+    }
+
+    let cellsVisible = true;
+    function toggleAllRecapCells() {
+      cellsVisible = !cellsVisible;
+      document.querySelectorAll(".blur-cell").forEach(c => c.classList.toggle("visible", cellsVisible));
+    }
+
+    /* ========================================================================
+       INITIALIZATION ON DOM LOAD
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderClock();
+      renderElementsHost();
+      initVisualIdentification();
+      initPairActivity();
+      initQuiz();
+      initRecapTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

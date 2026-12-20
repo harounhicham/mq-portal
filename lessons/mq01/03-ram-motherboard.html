@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MQ 01 • Leçon 04 — دراسة وتركيب الذاكرة الحية (RAM) وتثبيت اللوحة الأم</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE RESET (100% Offline, High-Contrast Data Show Ready)
+       ========================================================================== */
+    :root {
+      --blue-deep: #0f4c81;
+      --blue-dark: #0a355c;
+      --blue-accent: #2563eb;
+      --blue-soft: #e0f2fe;
+      --white: #ffffff;
+      --gray-bg: #f1f5f9;
+      --gray-card: #f8fafc;
+      --gray-border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 6px rgba(15, 76, 129, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 76, 129, 0.12);
+      --shadow-lg: 0 16px 36px rgba(15, 76, 129, 0.16);
+      --toolbar-h: 112px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--gray-bg);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    .rtl {
+      direction: rtl;
+    }
+
+    /* ==========================================================================
+       STICKY TOP TOOLBAR
+       ========================================================================== */
+    .top-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-dark) 100%);
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      border-bottom: 3px solid var(--blue-accent);
+    }
+
+    .toolbar-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .lesson-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .timer-display {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      min-width: 78px;
+      text-align: center;
+      color: #fef08a;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-tool:hover {
+      background: var(--blue-accent);
+      border-color: var(--white);
+      transform: translateY(-1px);
+    }
+
+    .toolbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 20px 10px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .nav-tab {
+      flex: 1 1 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--white);
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--blue-deep);
+      border-color: var(--white);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: #38bdf8;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SECTIONS
+       ========================================================================== */
+    .app-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    .section-panel {
+      display: none;
+      animation: fadeIn 0.32s ease;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-border);
+      margin-bottom: 22px;
+    }
+
+    .card-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--gray-bg);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .duration-badge {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      border: 1px solid #bae6fd;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       SECTION 1: ACCUEIL
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      text-align: center;
+      padding: 40px 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .institution-banner {
+      display: inline-block;
+      background: var(--blue-deep);
+      color: var(--white);
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      background: var(--blue-accent);
+      color: var(--white);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .hero-badge.outline {
+      background: var(--white);
+      color: var(--blue-deep);
+      border: 2px solid var(--blue-deep);
+    }
+
+    .hero-title-ar {
+      font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+      font-weight: 900;
+      color: var(--blue-deep);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .hero-title-fr {
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      text-align: right;
+      margin-bottom: 32px;
+    }
+
+    .meta-item {
+      background: var(--white);
+      border: 1px solid var(--gray-border);
+      border-right: 5px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--blue-accent) 0%, var(--blue-deep) 100%);
+      color: var(--white);
+      border: none;
+      border-radius: 14px;
+      padding: 16px 36px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+    }
+
+    /* ==========================================================================
+       BUTTONS & REVEAL BOXES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue-accent);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-deep);
+    }
+
+    .btn-secondary {
+      background: var(--gray-bg);
+      color: var(--blue-deep);
+      border: 1px solid var(--gray-border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .reveal-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-right: 5px solid var(--green);
+      border-radius: var(--radius-sm);
+      color: #14532d;
+      font-weight: 600;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .reveal-box.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       SECTION 2: INTRODUCTION
+       ========================================================================== */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .opening-question {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e40af 100%);
+      color: var(--white);
+      padding: 24px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .problem-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-right: 6px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .problem-box h3 {
+      color: var(--amber);
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .svg-frame {
+      background: #f8fafc;
+      border: 2px solid var(--gray-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .q-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .q-item {
+      background: var(--gray-card);
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       SECTION 3: PRÉSENTATION & EXPLORATION
+       ========================================================================== */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subtab-btn {
+      flex: 1 1 220px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--gray-border);
+      background: var(--white);
+      color: var(--blue-deep);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--blue-deep);
+      color: var(--white);
+      border-color: var(--blue-deep);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subview-panel {
+      display: none;
+    }
+
+    .subview-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .element-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .el-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--gray-border);
+      background: var(--white);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .el-pill.active {
+      background: var(--blue-accent);
+      color: var(--white);
+      border-color: var(--blue-accent);
+    }
+
+    .lesson-card-detail {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: start;
+      background: var(--white);
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .info-block {
+      background: var(--gray-card);
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .info-block h4 {
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    /* Interactive Explorer */
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .hotspot {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot circle.pulse {
+      fill: rgba(37, 99, 235, 0.25);
+      stroke: #2563eb;
+      stroke-width: 2.5;
+    }
+
+    .hotspot circle.dot {
+      fill: #0f4c81;
+      stroke: #ffffff;
+      stroke-width: 2;
+    }
+
+    .hotspot.active circle.dot {
+      fill: #15803d;
+    }
+
+    .hotspot.active circle.pulse {
+      fill: rgba(21, 128, 61, 0.3);
+      stroke: #15803d;
+    }
+
+    .explorer-info {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 22px;
+      min-height: 300px;
+    }
+
+    /* ==========================================================================
+       SECTION 4: ÉVALUATION & SYNTHÈSE
+       ========================================================================== */
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .vis-card {
+      background: var(--gray-card);
+      border: 2px solid var(--gray-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .vis-card select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gray-border);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 10px;
+      background: var(--white);
+      color: var(--text-main);
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .feedback-ok {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .feedback-err {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* Matching Game */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 14px;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-item {
+      background: var(--white);
+      border: 2px solid var(--gray-border);
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: right;
+    }
+
+    .match-item:hover {
+      border-color: var(--blue-accent);
+      background: #eff6ff;
+    }
+
+    .match-item.selected {
+      border-color: var(--blue-accent);
+      background: #dbeafe;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .match-item.matched {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #14532d;
+      cursor: default;
+    }
+
+    .match-item.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* QCM Quiz */
+    .quiz-score-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--blue-soft);
+      border: 1px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .quiz-q {
+      background: var(--gray-card);
+      border: 1px solid var(--gray-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-opt {
+      text-align: right;
+      background: var(--white);
+      border: 2px solid var(--gray-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      background: #eff6ff;
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .quiz-opt.incorrect {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .quiz-explanation {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border-right: 4px solid var(--blue-accent);
+      font-size: 0.94rem;
+      color: var(--blue-deep);
+    }
+
+    .quiz-explanation.show {
+      display: block;
+    }
+
+    /* Summary Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border: 1px solid var(--gray-border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-deep);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .blurred-cell {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.3s ease;
+    }
+
+    .section-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .intro-grid,
+      .lesson-card-detail,
+      .explorer-layout,
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY TOP TOOLBAR
+       ====================================================================== -->
+  <header class="top-toolbar" id="topToolbar">
+    <div class="toolbar-row-top">
+      <div class="lesson-brand">
+        <span class="badge-pill ltr">MQ 01 • Leçon 04</span>
+        <span>دراسة وتركيب الذاكرة الحية (RAM) وتثبيت اللوحة الأم</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="timer-box" title="مؤقت الحصة الإجمالي: 120 دقيقة">
+          <span class="timer-display ltr" id="timerDisplay">120:00</span>
+          <button class="btn-tool" id="timerToggleBtn" onclick="toggleTimer()">▶ ابدأ</button>
+          <button class="btn-tool" onclick="resetTimer()">↺</button>
+        </div>
+        <button class="btn-tool" onclick="toggleFullscreen()" title="ملء الشاشة للعرض على Data Show">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <nav class="toolbar-nav" aria-label="مراحل الدرس">
+      <button class="nav-tab active" data-step="0" onclick="goToSection(0)">
+        <span>1. Accueil</span> <span>(الاستقبال)</span>
+      </button>
+      <button class="nav-tab" data-step="1" onclick="goToSection(1)">
+        <span>2. Introduction</span> <span>(35 د)</span>
+      </button>
+      <button class="nav-tab" data-step="2" onclick="goToSection(2)">
+        <span>3. Présentation & Exploration</span> <span>(55 د)</span>
+      </button>
+      <button class="nav-tab" data-step="3" onclick="goToSection(3)">
+        <span>4. Évaluation & Synthèse</span> <span>(30 د)</span>
+      </button>
+    </nav>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- ====================================================================
+         SECTION 1: ACCUEIL (واجهة الاستقبال)
+         ==================================================================== -->
+    <section class="section-panel active" id="sec-0">
+      <div class="card hero-card">
+        <div class="institution-banner">
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+        <div class="hero-badges">
+          <span class="hero-badge ltr">MQ 01 : Installation et configuration du matériel informatique</span>
+          <span class="hero-badge outline ltr">Leçon N° 04</span>
+        </div>
+
+        <h1 class="hero-title-ar">دراسة وتركيب الذاكرة الحية (RAM) وتثبيت اللوحة الأم (Carte mère)</h1>
+        <p class="hero-title-fr ltr">Étude et installation de la mémoire vive (RAM) et fixation de la carte mère</p>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">التخصص / Spécialité</div>
+            <div class="meta-value">عامل في الميكرو معلوماتية (<span class="ltr">Opérateur en Micro-informatique</span>)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">المقياس / Module</div>
+            <div class="meta-value"><span class="ltr">MQ 01</span> – تثبيت وتهيئة عتاد الإعلام الآلي</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الغرض الوسيطي / OPI</div>
+            <div class="meta-value"><span class="ltr">OPI 1.3</span> : تجميع المكونات المادية للوحدة المركزية لحاسوب مكتبي</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الهدف الإجرائي العملي / Objectif opérationnel</div>
+            <div class="meta-value">[غير محدد]</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الأستاذ / Formateur</div>
+            <div class="meta-value">هشام هارون (<span class="ltr">Hichem Haroun</span>)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">المدة الإجمالية / Durée totale</div>
+            <div class="meta-value">120 دقيقة (35د + 55د + 30د)</div>
+          </div>
+        </div>
+
+        <button class="cta-btn" onclick="goToSection(1)">
+          <span>ابدأ الدرس / <span class="ltr">Commencer la leçon</span></span>
+          <span>←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: INTRODUCTION (التمهيد والانطلاق - 35 دقيقة)
+         ==================================================================== -->
+    <section class="section-panel" id="sec-1">
+      <div class="card">
+        <div class="card-header-bar">
+          <h2 class="section-title">التمهيد والانطلاق — <span class="ltr">Introduction</span></h2>
+          <span class="duration-badge">المدة: 35 دقيقة</span>
+        </div>
+
+        <div class="intro-grid">
+          <div>
+            <div class="opening-question">
+              <div style="font-size:0.95rem; opacity:0.85; margin-bottom:6px;">❓ السؤال الافتتاحي / <span class="ltr">Question d'ouverture</span></div>
+              <p style="font-size:1.3rem; font-weight:800; line-height:1.5;">
+                ما الفرق بين أجيال الذاكرة الحية (<span class="ltr">DDR3, DDR4, DDR5</span>) ولماذا نعتمد على تقنية القنوات المزدوجة (<span class="ltr">Dual Channel</span>)؟
+              </p>
+            </div>
+
+            <div class="problem-box">
+              <h3>⚠️ وضعية مشكلة / <span class="ltr">Situation-problème</span></h3>
+              <p>
+                أثناء حصة تجميع حاسوب مكتبي، حاول متربص إدخال شريحة ذاكرة <span class="ltr">RAM</span> بالقوة داخل الشق المخصص على اللوحة الأم رغم عدم تطابق الثلمة (<span class="ltr">Encoche</span>). وبعد ذلك، قام بتثبيت اللوحة الأم مباشرة داخل العلبة المعدنية دون تركيب البراغي الفاصلة النحاسية (<span class="ltr">Entretoises</span>).
+                <br><strong>برأيكم، ما المخاطر الميكانيكية والكهربائية التي قد تحدث عند تشغيل الحاسوب؟</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="svg-frame" aria-label="رسم توضيحي لشريحة RAM وموضع الثلمة">
+            <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="460" height="280" rx="12" fill="#f1f5f9"/>
+              <text x="230" y="26" text-anchor="middle" fill="#0f4c81" font-size="14" font-weight="bold">Alignement de l'encoche (RAM / Slot)</text>
+              <!-- RAM Stick -->
+              <g transform="translate(55, 55)">
+                <rect x="0" y="0" width="350" height="72" rx="6" fill="#0f4c81"/>
+                <rect x="14" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <rect x="64" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <rect x="114" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <rect x="164" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <rect x="214" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <rect x="264" y="14" width="38" height="30" rx="3" fill="#1e293b"/>
+                <!-- Gold pins left -->
+                <rect x="8" y="66" width="142" height="12" fill="#eab308"/>
+                <!-- Notch -->
+                <rect x="150" y="58" width="16" height="22" fill="#f1f5f9"/>
+                <!-- Gold pins right -->
+                <rect x="166" y="66" width="176" height="12" fill="#eab308"/>
+                <text x="175" y="102" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="bold">▲ Encoche (Détrompeur)</text>
+              </g>
+              <!-- Downward Arrow -->
+              <path d="M213 158 L213 185 M205 177 L213 185 L221 177" stroke="#2563eb" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <!-- Motherboard Slot -->
+              <g transform="translate(40, 195)">
+                <rect x="0" y="0" width="380" height="44" rx="5" fill="#334155"/>
+                <rect x="15" y="12" width="145" height="20" rx="2" fill="#0f172a"/>
+                <!-- Plastic key matching notch -->
+                <rect x="163" y="10" width="18" height="24" rx="2" fill="#f59e0b"/>
+                <rect x="184" y="12" width="181" height="20" rx="2" fill="#0f172a"/>
+                <!-- Clips -->
+                <rect x="-12" y="6" width="12" height="32" rx="3" fill="#2563eb"/>
+                <rect x="380" y="6" width="12" height="32" rx="3" fill="#2563eb"/>
+                <text x="190" y="64" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Slot DIMM sur la Carte Mère</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <h3 style="color:var(--blue-deep); margin: 18px 0 12px;">أسئلة استكشافية موجهة للمتربصين / <span class="ltr">Questions exploratoires</span></h3>
+        <div class="q-list">
+          <div class="q-item">
+            <div class="q-text">1. لماذا لا يمكن تركيب شريحة <span class="ltr">DDR4</span> في شق مخصص لـ <span class="ltr">DDR3</span> أو <span class="ltr">DDR5</span>؟</div>
+            <button class="btn btn-primary" onclick="toggleReveal('intro-r1')">إظهار الإجابة / <span class="ltr">Révéler la réponse</span></button>
+            <div class="reveal-box" id="intro-r1">
+              لأن لكل جيل موضعًا مختلفًا للثلمة (<span class="ltr">Encoche / Détrompeur</span>) وجهدًا كهربائيًا مختلفًا، مما يمنع التركيب الخاطئ ميكانيكيًا ويحمي العتاد من التلف.
+            </div>
+          </div>
+
+          <div class="q-item">
+            <div class="q-text">2. ماذا يحدث إذا ضغطنا بقوة على شريحة <span class="ltr">RAM</span> معكوسة الاتجاه؟</div>
+            <button class="btn btn-primary" onclick="toggleReveal('intro-r2')">إظهار الإجابة / <span class="ltr">Révéler la réponse</span></button>
+            <div class="reveal-box" id="intro-r2">
+              قد تنكسر نقاط التلامس الذهبية، أو يتلف شق الذاكرة (<span class="ltr">Slot DIMM</span>)، أو تتعرض اللوحة الأم والشريحة لتماس كهربائي فوري عند التشغيل.
+            </div>
+          </div>
+
+          <div class="q-item">
+            <div class="q-text">3. ما دور البراغي الفاصلة النحاسية (<span class="ltr">Entretoises</span>) أسفل اللوحة الأم؟</div>
+            <button class="btn btn-primary" onclick="toggleReveal('intro-r3')">إظهار الإجابة / <span class="ltr">Révéler la réponse</span></button>
+            <div class="reveal-box" id="intro-r3">
+              تقوم برفع اللوحة الأم بضعة ملليمترات عن هيكل العلبة المعدني لمنع التماس الكهربائي (<span class="ltr">Court-circuit</span>) مع الدارات المطبوعة السفلية.
+            </div>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn btn-secondary" onclick="goToSection(0)">→ السابق: الاستقبال</button>
+          <button class="btn btn-primary" onclick="goToSection(2)">التالي: العرض والاستكشاف التفاعلي (55 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: PRÉSENTATION & EXPLORATION (55 دقيقة)
+         ==================================================================== -->
+    <section class="section-panel" id="sec-2">
+      <div class="card">
+        <div class="card-header-bar">
+          <h2 class="section-title">العرض والتطبيق الجزئي — <span class="ltr">Présentation & Exploration</span></h2>
+          <span class="duration-badge">المدة: 55 دقيقة</span>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="subtab-cards" onclick="switchSec3View('cards')">
+            أولاً: البطاقات التعليمية التفاعلية (5 عناصر)
+          </button>
+          <button class="subtab-btn" id="subtab-explorer" onclick="switchSec3View('explorer')">
+            ثانياً: الاستكشاف التفاعلي داخل العلبة (<span class="ltr">Visual Explorer</span>)
+          </button>
+        </div>
+
+        <!-- SUB-VIEW A: 5 PEDAGOGICAL CARDS -->
+        <div class="subview-panel active" id="sec3-cards">
+          <div class="element-pills" id="elementPills">
+            <!-- Populated by JS -->
+          </div>
+          <div class="lesson-card-detail" id="lessonCardDetail">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: INTERACTIVE VISUAL EXPLORER -->
+        <div class="subview-panel" id="sec3-explorer">
+          <p style="margin-bottom:14px; font-weight:700; color:var(--blue-deep);">
+            انقر على أي نقطة مرقّمة (1 إلى 5) داخل مخطط العلبة لاستعراض البطاقة التقنية للمكون:
+          </p>
+          <div class="explorer-layout">
+            <div class="svg-frame" style="padding:10px;">
+              <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" id="pcCaseExplorerSvg">
+                <!-- Outer Case -->
+                <rect x="20" y="20" width="560" height="380" rx="14" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+                <!-- Interior Backplate -->
+                <rect x="40" y="40" width="520" height="340" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                <!-- I/O Shield Bay (Left) -->
+                <rect x="40" y="75" width="24" height="150" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+                <text x="52" y="250" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold" transform="rotate(-90,52,250)">I/O SHIELD</text>
+                <!-- Motherboard PCB -->
+                <rect x="70" y="65" width="320" height="275" rx="8" fill="#0f4c81" stroke="#0a355c" stroke-width="3"/>
+                <!-- Rear Ports Block on Mobo -->
+                <rect x="70" y="80" width="42" height="140" fill="#475569"/>
+                <!-- CPU Socket -->
+                <rect x="165" y="100" width="90" height="90" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+                <text x="210" y="150" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="bold">CPU</text>
+                <!-- RAM Slots (Dual Channel color-coded) -->
+                <rect x="295" y="85" width="12" height="130" rx="2" fill="#1e293b"/>
+                <rect x="315" y="85" width="12" height="130" rx="2" fill="#2563eb"/>
+                <rect x="335" y="85" width="12" height="130" rx="2" fill="#1e293b"/>
+                <rect x="355" y="85" width="12" height="130" rx="2" fill="#2563eb"/>
+                <text x="331" y="232" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="bold">A1 A2 B1 B2</text>
+                <!-- PCIe Slots -->
+                <rect x="115" y="255" width="180" height="14" rx="2" fill="#1e293b"/>
+                <rect x="115" y="285" width="120" height="12" rx="2" fill="#334155"/>
+                <!-- Standoffs / Screws -->
+                <circle cx="88" cy="82" r="5" fill="#eab308"/>
+                <circle cx="372" cy="82" r="5" fill="#eab308"/>
+                <circle cx="88" cy="322" r="5" fill="#eab308"/>
+                <circle cx="372" cy="322" r="5" fill="#eab308"/>
+                <!-- Drive Bays (Right side of case) -->
+                <rect x="430" y="65" width="110" height="120" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                <text x="485" y="130" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">SSD / HDD</text>
+                <!-- Bottom Clearance Strip -->
+                <rect x="70" y="348" width="320" height="18" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+                <text x="230" y="361" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">Espace isolant (Entretoises) — Zéro court-circuit</text>
+
+                <!-- HOTSPOT 1: RAM Notch -->
+                <g class="hotspot active" data-hid="0" onclick="selectHotspot(0)">
+                  <circle class="pulse" cx="321" cy="145" r="20"/>
+                  <circle class="dot" cx="321" cy="145" r="12"/>
+                  <text x="321" y="150" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">1</text>
+                </g>
+                <!-- HOTSPOT 2: Dual Channel Slots -->
+                <g class="hotspot" data-hid="1" onclick="selectHotspot(1)">
+                  <circle class="pulse" cx="361" cy="195" r="20"/>
+                  <circle class="dot" cx="361" cy="195" r="12"/>
+                  <text x="361" y="200" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">2</text>
+                </g>
+                <!-- HOTSPOT 3: I/O Shield -->
+                <g class="hotspot" data-hid="2" onclick="selectHotspot(2)">
+                  <circle class="pulse" cx="52" cy="135" r="20"/>
+                  <circle class="dot" cx="52" cy="135" r="12"/>
+                  <text x="52" y="140" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">3</text>
+                </g>
+                <!-- HOTSPOT 4: Standoffs & Screws -->
+                <g class="hotspot" data-hid="3" onclick="selectHotspot(3)">
+                  <circle class="pulse" cx="372" cy="322" r="20"/>
+                  <circle class="dot" cx="372" cy="322" r="12"/>
+                  <text x="372" y="327" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">4</text>
+                </g>
+                <!-- HOTSPOT 5: Clearance / Short-circuit Check -->
+                <g class="hotspot" data-hid="4" onclick="selectHotspot(4)">
+                  <circle class="pulse" cx="230" cy="357" r="20"/>
+                  <circle class="dot" cx="230" cy="357" r="12"/>
+                  <text x="230" y="362" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">5</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="explorer-info" id="explorerInfo">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn btn-secondary" onclick="goToSection(1)">→ السابق: التمهيد والانطلاق (35 د)</button>
+          <button class="btn btn-primary" onclick="goToSection(3)">التالي: التقويم التكويني والتلخيص (30 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: ÉVALUATION FORMATIVE & SYNTHÈSE (30 دقيقة)
+         ==================================================================== -->
+    <section class="section-panel" id="sec-3">
+      <div class="card">
+        <div class="card-header-bar">
+          <h2 class="section-title">التقويم التكويني والتلخيص — <span class="ltr">Évaluation & Synthèse</span></h2>
+          <span class="duration-badge">المدة: 30 دقيقة</span>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="evtab-1" onclick="switchEvalView(1)">1. التعرف البصري</button>
+          <button class="subtab-btn" id="evtab-2" onclick="switchEvalView(2)">2. الربط بين العنصر ووظيفته</button>
+          <button class="subtab-btn" id="evtab-3" onclick="switchEvalView(3)">3. اختبار QCM (5 أسئلة)</button>
+          <button class="subtab-btn" id="evtab-4" onclick="switchEvalView(4)">4. الجدول التلخيصي</button>
+        </div>
+
+        <!-- ACTIVITY 1: VISUAL IDENTIFICATION -->
+        <div class="subview-panel active" id="eval-1">
+          <p style="font-weight:700; color:var(--blue-deep); margin-bottom:14px;">
+            اختر الاسم الصحيح لكل رسم توضيحي من القائمة المنسدلة للحصول على تصحيح فوري:
+          </p>
+          <div class="eval-grid" id="visualIdGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: MATCHING GAME -->
+        <div class="subview-panel" id="eval-2">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <p style="font-weight:700; color:var(--blue-deep);">
+              انقر على عنصر من العمود الأيمن ثم انقر على الوظيفة الصحيحة التي تناسبه في العمود الأيسر:
+            </p>
+            <button class="btn btn-secondary" onclick="resetMatchingGame()">↺ إعادة النشاط</button>
+          </div>
+          <div id="matchStatus" style="font-weight:800; color:var(--blue-accent); margin-bottom:8px;">النتيجة: 0 / 5</div>
+          <div class="match-grid">
+            <div class="match-col" id="matchLeft"></div>
+            <div class="match-col" id="matchRight"></div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 3: QCM 5 QUESTIONS -->
+        <div class="subview-panel" id="eval-3">
+          <div class="quiz-score-bar">
+            <span>نتيجة الاختبار (<span class="ltr">Score</span>): <span id="quizScoreText">0 / 5</span></span>
+            <button class="btn btn-primary" onclick="resetQuiz()">↺ إعادة الاختبار</button>
+          </div>
+          <div id="quizContainer">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ACTIVITY 4: SUMMARY TABLE -->
+        <div class="subview-panel" id="eval-4">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <p style="font-weight:700; color:var(--blue-deep);">جدول تلخيصي للعناصر الخمسة (5) للمراجعة الجماعية:</p>
+            <button class="btn btn-primary" id="toggleTableAnswersBtn" onclick="toggleTableBlur()">
+              إظهار / إخفاء الإجابات (<span class="ltr">Afficher / Masquer</span>)
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العنصر (العربية)</th>
+                  <th class="ltr">Terme technique (FR)</th>
+                  <th>الوظيفة الأساسية</th>
+                  <th>أهم نقطة في التطبيق</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn btn-secondary" onclick="goToSection(2)">→ السابق: العرض والاستكشاف التفاعلي (55 د)</button>
+          <button class="btn btn-success" onclick="goToSection(0)">↺ العودة إلى واجهة الاستقبال</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       DATA: 5 PEDAGOGICAL ELEMENTS & CUSTOM INLINE SVGs
+       ======================================================================== */
+    const LESSON_ELEMENTS = [
+      {
+        id: 0,
+        titleAr: "أجيال الذاكرة الحية (DDR3, DDR4, DDR5) وموضع الثلمة (Encoche)",
+        titleFr: "Générations de RAM & Détrompeur (Encoche)",
+        explanation: "تختلف أجيال الذاكرة الحية (DDR3، DDR4، DDR5) في السرعة واستهلاك الطاقة وموضع الثلمة (Encoche) الموجودة في حافة التلامس السفلية.",
+        importance: "يمنع الدليل الميكانيكي (Détrompeur) تركيب جيل غير متوافق مع اللوحة الأم أو تركيب الشريحة بشكل معكوس، مما يحمي الشريحة والشق من التلف الكهربائي والميكانيكي.",
+        practicalTip: "لا تضغط بالقوة أبداً؛ تأكد من محاذاة الثلمة مع الحاجز البلاستيكي داخل الشق ثم اضغط بتوازن حتى تسمع صوت القفل (Clic).",
+        checkQ: "هل يمكن تركيب شريحة DDR4 في شق مخصص لـ DDR5؟ ولماذا؟",
+        checkA: "لا، لأن موضع الثلمة (Encoche) والجهد الكهربائي يختلفان بين الجيلين.",
+        svg: `
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="230" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="22" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Comparaison des encoches (DDR3 / DDR4 / DDR5)</text>
+            <!-- DDR3 -->
+            <g transform="translate(30, 42)">
+              <text x="0" y="18" fill="#0f172a" font-size="12" font-weight="bold">DDR3</text>
+              <rect x="55" y="0" width="305" height="34" rx="4" fill="#1e3a8a"/>
+              <rect x="60" y="30" width="125" height="7" fill="#eab308"/>
+              <rect x="185" y="24" width="14" height="14" fill="#f1f5f9"/>
+              <rect x="199" y="30" width="156" height="7" fill="#eab308"/>
+            </g>
+            <!-- DDR4 -->
+            <g transform="translate(30, 102)">
+              <text x="0" y="18" fill="#0f172a" font-size="12" font-weight="bold">DDR4</text>
+              <rect x="55" y="0" width="305" height="34" rx="4" fill="#0f4c81"/>
+              <rect x="60" y="30" width="155" height="7" fill="#eab308"/>
+              <rect x="215" y="24" width="14" height="14" fill="#f1f5f9"/>
+              <rect x="229" y="30" width="126" height="7" fill="#eab308"/>
+            </g>
+            <!-- DDR5 -->
+            <g transform="translate(30, 162)">
+              <text x="0" y="18" fill="#0f172a" font-size="12" font-weight="bold">DDR5</text>
+              <rect x="55" y="0" width="305" height="34" rx="4" fill="#2563eb"/>
+              <rect x="60" y="30" width="138" height="7" fill="#eab308"/>
+              <rect x="198" y="24" width="14" height="14" fill="#f1f5f9"/>
+              <rect x="212" y="30" width="143" height="7" fill="#eab308"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 1,
+        titleAr: "قنوات الذاكرة المزدوجة (Dual Channel) واختيار الشقوق الصحيحة",
+        titleFr: "Dual Channel & Sélection des emplacements (Slots)",
+        explanation: "تتيح تقنية القنوات المزدوجة (Dual Channel) للمعالج تبادل البيانات مع شريحتي ذاكرة متطابقتين في نفس الوقت بدلاً من شريحة واحدة، مما يضاعف عرض النطاق الترددي للذاكرة.",
+        importance: "يتم التفعيل عادةً بتركيب الشريحتين في شقين من نفس اللون (غالباً A2 و B2 حسب دليل اللوحة الأم)، مما يحسن الأداء العام للحاسوب.",
+        practicalTip: "راجع دليل اللوحة الأم دائماً؛ الشقان A2 و B2 هما الاختيار القياسي لتفعيل Dual Channel بشريحتين.",
+        checkQ: "عند تركيب شريحتي RAM على لوحة أم تحتوي على 4 شقوق (A1, A2, B1, B2)، ما الشقان الأفضل غالباً؟",
+        checkA: "الشقان المتباعدان من نفس اللون، وغالباً A2 و B2 لتفعيل تقنية Dual Channel.",
+        svg: `
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="230" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Configuration Dual Channel (A2 + B2)</text>
+            <g transform="translate(80, 46)">
+              <!-- A1 -->
+              <rect x="0" y="0" width="38" height="135" rx="4" fill="#334155"/>
+              <text x="19" y="156" text-anchor="middle" fill="#334155" font-size="12" font-weight="bold">A1</text>
+              <!-- A2 (Active) -->
+              <rect x="70" y="0" width="38" height="135" rx="4" fill="#2563eb" stroke="#15803d" stroke-width="3"/>
+              <text x="89" y="72" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">RAM</text>
+              <text x="89" y="156" text-anchor="middle" fill="#15803d" font-size="12" font-weight="bold">A2 ✓</text>
+              <!-- B1 -->
+              <rect x="140" y="0" width="38" height="135" rx="4" fill="#334155"/>
+              <text x="159" y="156" text-anchor="middle" fill="#334155" font-size="12" font-weight="bold">B1</text>
+              <!-- B2 (Active) -->
+              <rect x="210" y="0" width="38" height="135" rx="4" fill="#2563eb" stroke="#15803d" stroke-width="3"/>
+              <text x="229" y="72" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">RAM</text>
+              <text x="229" y="156" text-anchor="middle" fill="#15803d" font-size="12" font-weight="bold">B2 ✓</text>
+              <!-- Bridge -->
+              <path d="M89 166 L89 178 L229 178 L229 166" fill="none" stroke="#15803d" stroke-width="3"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        titleAr: "تركيب درع المنافذ الخلفية (I/O Shield) في العلبة",
+        titleFr: "Installation du cache arrière (I/O Shield)",
+        explanation: "درع المنافذ الخلفية (I/O Shield) هو صفيحة معدنية مخصصة لكل لوحة أم تُثبت في الفتحة الخلفية للعلبة قبل إدخال اللوحة الأم.",
+        importance: "يحمي المنافذ الخلفية (USB, HDMI, Audio, RJ45) من الغبار، ويؤمن التأريض الكهربائي السليم ويمنح مظهراً احترافياً للتجميع.",
+        practicalTip: "لا تنسَ تركيبه أولاً قبل تثبيت اللوحة الأم، وتأكد من عدم دخول الألسنة المعدنية الصغيرة داخل منافذ USB أو الشبكة.",
+        checkQ: "متى يتم تركيب درع المنافذ الخلفية (I/O Shield)؟",
+        checkA: "يتم تركيبه في العلبة من الداخل إلى الخارج قبل وضع وتثبيت اللوحة الأم.",
+        svg: `
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="230" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Insertion du cache arrière (I/O Shield)</text>
+            <!-- Case Rear Opening -->
+            <rect x="210" y="48" width="160" height="150" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+            <rect x="240" y="70" width="100" height="106" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4"/>
+            <!-- I/O Shield plate -->
+            <g transform="translate(55, 70)">
+              <rect x="0" y="0" width="100" height="106" rx="4" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5"/>
+              <rect x="14" y="14" width="22" height="16" fill="#1e293b"/>
+              <rect x="46" y="14" width="38" height="16" fill="#1e293b"/>
+              <rect x="14" y="44" width="22" height="22" fill="#1e293b"/>
+              <rect x="46" y="44" width="22" height="22" fill="#1e293b"/>
+              <circle cx="24" cy="85" r="7" fill="#16a34a"/>
+              <circle cx="48" cy="85" r="7" fill="#ec4899"/>
+              <circle cx="72" cy="85" r="7" fill="#2563eb"/>
+            </g>
+            <!-- Arrow -->
+            <path d="M168 123 L228 123 M216 113 L228 123 L216 133" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        titleAr: "محاذاة اللوحة الأم مع البراغي الفاصلة وتثبيتها بشكل متوازن",
+        titleFr: "Alignement sur les entretoises et vissage équilibré",
+        explanation: "توضع اللوحة الأم برفق فوق البراغي الفاصلة النحاسية (Entretoises) بحيث تتطابق ثقوب التثبيت معها بدقة، وتدخل المنافذ الخلفية في أماكنها بالـ I/O Shield.",
+        importance: "يمنع التثبيت المتوازن (بنمط متقاطع أو نجمي دون إفراط في الشد) انحناء اللوحة الأم أو تشقق المسارات الدقيقة بداخلها.",
+        practicalTip: "ضع جميع البراغي أولاً بشكل خفيف ثم أحكم شدها بالتناوب وباعتدال.",
+        checkQ: "لماذا نربط براغي اللوحة الأم بشكل متوازن ودون شد مفرط؟",
+        checkA: "لتجنب انحناء أو تلف المسارات الكهربائية الدقيقة داخل اللوحة الأم.",
+        svg: `
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="230" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Vissage équilibré en étoile (Entretoises)</text>
+            <rect x="85" y="45" width="250" height="160" rx="8" fill="#0f4c81" stroke="#0a355c" stroke-width="3"/>
+            <!-- Diagonal lines showing order -->
+            <line x1="115" y1="70" x2="305" y2="180" stroke="#fef08a" stroke-width="2" stroke-dasharray="5,5"/>
+            <line x1="305" y1="70" x2="115" y2="180" stroke="#fef08a" stroke-width="2" stroke-dasharray="5,5"/>
+            <!-- Screw 1 -->
+            <circle cx="115" cy="70" r="14" fill="#eab308" stroke="#fff" stroke-width="2"/>
+            <text x="115" y="75" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">1</text>
+            <!-- Screw 2 -->
+            <circle cx="305" cy="180" r="14" fill="#eab308" stroke="#fff" stroke-width="2"/>
+            <text x="305" y="185" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">2</text>
+            <!-- Screw 3 -->
+            <circle cx="305" cy="70" r="14" fill="#eab308" stroke="#fff" stroke-width="2"/>
+            <text x="305" y="75" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">3</text>
+            <!-- Screw 4 -->
+            <circle cx="115" cy="180" r="14" fill="#eab308" stroke="#fff" stroke-width="2"/>
+            <text x="115" y="185" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">4</text>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        titleAr: "فحص عدم وجود تماس كهربائي أسفل اللوحة الأم",
+        titleFr: "Vérification de l'absence de court-circuit",
+        explanation: "قبل تشغيل الحاسوب، يجب التحقق من عدم وجود أي برغي فاصل زائد (Entretoise) أو برغي ساقط يلامس الجهة الخلفية للوحة الأم.",
+        importance: "يؤدي ملامسة أي قطعة معدنية لمسارات اللوحة الأم إلى تماس كهربائي (Court-circuit) قد يحرق اللوحة الأم أو مزود الطاقة فور التشغيل.",
+        practicalTip: "تحقق من أن عدد البراغي الفاصلة يساوي عدد ثقوب اللوحة الأم تماماً، وهز العلبة برفق قبل الإغلاق للتأكد من عدم وجود براغي متروكة بالداخل.",
+        checkQ: "ما الخطر الرئيسي لوجود برغي فاصل زائد غير موافق لأي ثقب في اللوحة الأم؟",
+        checkA: "حدوث تماس كهربائي (Court-circuit) أسفل اللوحة الأم قد يتسبب في تلفها.",
+        svg: `
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="230" rx="10" fill="#f1f5f9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0f4c81" font-size="13" font-weight="bold">Coupe latérale : Espace isolant vs Court-circuit</text>
+            <!-- GOOD SIDE -->
+            <g transform="translate(25, 50)">
+              <rect x="0" y="0" width="170" height="145" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+              <text x="85" y="22" text-anchor="middle" fill="#15803d" font-size="12" font-weight="bold">✓ Montage Correct</text>
+              <rect x="18" y="65" width="134" height="12" rx="2" fill="#0f4c81"/>
+              <rect x="30" y="77" width="12" height="32" fill="#eab308"/>
+              <rect x="128" y="77" width="12" height="32" fill="#eab308"/>
+              <rect x="18" y="109" width="134" height="14" rx="2" fill="#475569"/>
+              <text x="85" y="138" text-anchor="middle" fill="#14532d" font-size="10" font-weight="bold">Espace libre isolant</text>
+            </g>
+            <!-- BAD SIDE -->
+            <g transform="translate(225, 50)">
+              <rect x="0" y="0" width="170" height="145" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+              <text x="85" y="22" text-anchor="middle" fill="#b91c1c" font-size="12" font-weight="bold">✗ Court-circuit!</text>
+              <rect x="18" y="92" width="134" height="12" rx="2" fill="#0f4c81"/>
+              <rect x="18" y="106" width="134" height="14" rx="2" fill="#475569"/>
+              <path d="M85 88 L93 102 L77 102 Z" fill="#ef4444"/>
+              <text x="85" y="138" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="bold">Contact métal direct</text>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    /* ========================================================================
+       NAVIGATION & KEYBOARD SUPPORT
+       ======================================================================== */
+    let currentSection = 0;
+    const totalSections = 4;
+
+    function goToSection(index) {
+      if (index < 0 || index >= totalSections) return;
+      currentSection = index;
+
+      document.querySelectorAll('.section-panel').forEach((panel, i) => {
+        panel.classList.toggle('active', i === index);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === index);
+      });
+
+      const pct = ((index + 1) / totalSections) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowLeft') {
+        goToSection(Math.min(currentSection + 1, totalSections - 1));
+      } else if (e.key === 'ArrowRight') {
+        goToSection(Math.max(currentSection - 1, 0));
+      }
+    });
+
+    /* ========================================================================
+       120-MINUTE TIMER & FULLSCREEN
+       ======================================================================== */
+    let totalSeconds = 120 * 60;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ ابدأ';
+      } else {
+        btn.textContent = '❚❚ إيقاف';
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            document.getElementById('timerDisplay').textContent = formatTime(totalSeconds);
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'انتهى';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      totalSeconds = 120 * 60;
+      document.getElementById('timerDisplay').textContent = formatTime(totalSeconds);
+      document.getElementById('timerToggleBtn').textContent = '▶ ابدأ';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleReveal(id) {
+      document.getElementById(id).classList.toggle('open');
+    }
+
+    /* ========================================================================
+       SECTION 3: 5 INTERACTIVE CARDS & VISUAL EXPLORER
+       ======================================================================== */
+    function switchSec3View(view) {
+      document.getElementById('subtab-cards').classList.toggle('active', view === 'cards');
+      document.getElementById('subtab-explorer').classList.toggle('active', view === 'explorer');
+      document.getElementById('sec3-cards').classList.toggle('active', view === 'cards');
+      document.getElementById('sec3-explorer').classList.toggle('active', view === 'explorer');
+    }
+
+    function renderElementPills(activeId = 0) {
+      const pillsContainer = document.getElementById('elementPills');
+      pillsContainer.innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <button class="el-pill ${i === activeId ? 'active' : ''}" onclick="selectLessonCard(${i})">
+          ${i + 1}. ${el.titleAr.split('(')[0].trim()}
+        </button>
+      `).join('');
+    }
+
+    function selectLessonCard(idx) {
+      renderElementPills(idx);
+      const el = LESSON_ELEMENTS[idx];
+      document.getElementById('lessonCardDetail').innerHTML = `
+        <div>
+          <span class="badge-pill" style="background:var(--blue-soft); color:var(--blue-deep); border-color:#93c5fd; margin-bottom:10px;">
+            العنصر ${idx + 1} / 5
+          </span>
+          <h3 style="font-size:1.35rem; color:var(--blue-deep); margin-bottom:4px;">${el.titleAr}</h3>
+          <p class="ltr" style="font-weight:700; color:var(--text-muted); margin-bottom:16px;">${el.titleFr}</p>
+
+          <div class="info-block">
+            <h4>📖 شرح مبسط للمبتدئين</h4>
+            <p>${el.explanation}</p>
+          </div>
+          <div class="info-block">
+            <h4>⚙️ الوظيفة الأساسية والأهمية التطبيقية</h4>
+            <p>${el.importance}</p>
+          </div>
+          <div class="info-block" style="background:var(--amber-soft); border-color:#fcd34d;">
+            <h4 style="color:var(--amber);">💡 سؤال للتحقق من الفهم</h4>
+            <p style="margin-bottom:8px;"><strong>${el.checkQ}</strong></p>
+            <button class="btn btn-primary" onclick="toggleReveal('card-ans-${idx}')">إظهار الإجابة</button>
+            <div class="reveal-box" id="card-ans-${idx}">${el.checkA}</div>
+          </div>
+        </div>
+        <div class="svg-frame">
+          ${el.svg}
+          <p style="margin-top:10px; font-size:0.9rem; color:var(--text-muted); font-weight:700;">
+            ${el.titleFr}
+          </p>
+        </div>
+      `;
+    }
+
+    function selectHotspot(idx) {
+      document.querySelectorAll('.hotspot').forEach((g, i) => {
+        g.classList.toggle('active', i === idx);
+      });
+      const el = LESSON_ELEMENTS[idx];
+      document.getElementById('explorerInfo').innerHTML = `
+        <span class="badge-pill" style="background:var(--blue-deep); color:var(--white); margin-bottom:12px;">
+          النقطة التفاعلية #${idx + 1}
+        </span>
+        <h3 style="color:var(--blue-deep); font-size:1.25rem; margin-bottom:4px;">${el.titleAr}</h3>
+        <p class="ltr" style="color:var(--blue-accent); font-weight:700; margin-bottom:12px;">${el.titleFr}</p>
+        <p style="margin-bottom:12px;"><strong>الشرح:</strong> ${el.explanation}</p>
+        <p style="margin-bottom:12px;"><strong>الأهمية العملية:</strong> ${el.importance}</p>
+        <div style="background:var(--green-soft); border-right:4px solid var(--green); padding:10px 12px; border-radius:6px; font-size:0.94rem;">
+          <strong>نصيحة الورشة:</strong> ${el.practicalTip}
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       SECTION 4: EVALUATION & SYNTHESIS
+       ======================================================================== */
+    function switchEvalView(num) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`evtab-${i}`).classList.toggle('active', i === num);
+        document.getElementById(`eval-${i}`).classList.toggle('active', i === num);
+      }
+    }
+
+    /* Activity 1: Visual Identification */
+    function initVisualId() {
+      const grid = document.getElementById('visualIdGrid');
+      const optionsHtml = LESSON_ELEMENTS.map((e, i) => `<option value="${i}">${e.titleAr}</option>`).join('');
+      grid.innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <div class="vis-card">
+          <div style="font-weight:800; color:var(--blue-deep); margin-bottom:8px;">الشكل التوضيحي #${i + 1}</div>
+          <div style="background:#fff; border-radius:8px; padding:6px; border:1px solid #cbd5e1;">${el.svg}</div>
+          <select id="vis-sel-${i}" onchange="checkVisualId(${i})">
+            <option value="">-- اختر المكون الصحيح --</option>
+            ${optionsHtml}
+          </select>
+          <div id="vis-fb-${i}"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkVisualId(idx) {
+      const val = document.getElementById(`vis-sel-${idx}`).value;
+      const fb = document.getElementById(`vis-fb-${idx}`);
+      if (val === "") {
+        fb.innerHTML = "";
+      } else if (parseInt(val) === idx) {
+        fb.innerHTML = `<span class="feedback-tag feedback-ok">✓ إجابة صحيحة!</span>`;
+      } else {
+        fb.innerHTML = `<span class="feedback-tag feedback-err">✗ حاول مرة أخرى</span>`;
+      }
+    }
+
+    /* Activity 2: Matching Game */
+    const matchFunctions = [
+      { id: 0, text: "يمنع تركيب جيل ذاكرة غير متوافق أو معكوس الاتجاه" },
+      { id: 1, text: "يضاعف سرعة تبادل البيانات بين المعالج والذاكرة" },
+      { id: 2, text: "يحمي المنافذ الخلفية من الغبار ويؤمن التأريض" },
+      { id: 3, text: "يمنع انحناء اللوحة الأم وتلف مساراتها أثناء الشد" },
+      { id: 4, text: "يمنع التماس الكهربائي أسفل اللوحة الأم عند التشغيل" }
+    ];
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function initMatchingGame() {
+      selectedLeft = null;
+      matchedCount = 0;
+      document.getElementById('matchStatus').textContent = `النتيجة: 0 / 5`;
+
+      const leftCol = document.getElementById('matchLeft');
+      const rightCol = document.getElementById('matchRight');
+
+      leftCol.innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <button class="match-item" id="ml-${i}" onclick="selectMatchLeft(${i})">
+          ${i + 1}. ${el.titleAr}
+        </button>
+      `).join('');
+
+      const shuffled = [...matchFunctions].sort(() => Math.random() - 0.5);
+      rightCol.innerHTML = shuffled.map((f) => `
+        <button class="match-item" id="mr-${f.id}" onclick="selectMatchRight(${f.id})">
+          ${f.text}
+        </button>
+      `).join('');
+    }
+
+    function selectMatchLeft(id) {
+      const btn = document.getElementById(`ml-${id}`);
+      if (btn.classList.contains('matched')) return;
+      document.querySelectorAll('#matchLeft .match-item').forEach(b => b.classList.remove('selected', 'wrong'));
+      btn.classList.add('selected');
+      selectedLeft = id;
+    }
+
+    function selectMatchRight(id) {
+      if (selectedLeft === null) return;
+      const rightBtn = document.getElementById(`mr-${id}`);
+      const leftBtn = document.getElementById(`ml-${selectedLeft}`);
+      if (rightBtn.classList.contains('matched')) return;
+
+      if (selectedLeft === id) {
+        leftBtn.classList.remove('selected', 'wrong');
+        leftBtn.classList.add('matched');
+        rightBtn.classList.add('matched');
+        matchedCount++;
+        selectedLeft = null;
+        document.getElementById('matchStatus').textContent =
+          matchedCount === 5 ? `🎉 أحسنت! أتممت جميع المطابقات (5 / 5)` : `النتيجة: ${matchedCount} / 5`;
+      } else {
+        rightBtn.classList.add('wrong');
+        setTimeout(() => rightBtn.classList.remove('wrong'), 550);
+      }
+    }
+
+    function resetMatchingGame() {
+      initMatchingGame();
+    }
+
+    /* Activity 3: QCM 5 Questions */
+    const QUIZ_DATA = [
+      {
+        q: "1. ما الذي يمنع تركيب شريحة DDR4 داخل شق مخصص لـ DDR3؟",
+        options: [
+          "لون الشريحة البلاستيكي فقط",
+          "موضع الثلمة (Encoche / Détrompeur) والاختلاف في عدد الأرجل والجهد",
+          "نوع مزود الطاقة (Alimentation)"
+        ],
+        answer: 1,
+        explanation: "لكل جيل DDR موضع ثلمة مختلف لمنع التركيب الخاطئ وحماية الشريحة واللوحة الأم."
+      },
+      {
+        q: "2. ما الغرض الأساسي من تقنية القنوات المزدوجة (Dual Channel)؟",
+        options: [
+          "زيادة سعة القرص الصلب",
+          "مضاعفة عرض النطاق الترددي للذاكرة وتحسين سرعة تبادل البيانات",
+          "تقليل صوت مروحة المعالج"
+        ],
+        answer: 1,
+        explanation: "تعمل الشريحتان بالتوازي في شقين متطابقين (غالباً A2 و B2) مما يرفع أداء النظام."
+      },
+      {
+        q: "3. متى يتم تركيب درع المنافذ الخلفية (I/O Shield) داخل العلبة؟",
+        options: [
+          "قبل تثبيت اللوحة الأم داخل العلبة",
+          "بعد إغلاق غطاء العلبة الجانبي",
+          "بعد تثبيت نظام التشغيل"
+        ],
+        answer: 0,
+        explanation: "يجب تثبيت الـ I/O Shield في الفتحة الخلفية للعلبة من الداخل إلى الخارج قبل وضع اللوحة الأم."
+      },
+      {
+        q: "4. ما الطريقة الصحيحة لتثبيت براغي اللوحة الأم فوق البراغي الفاصلة (Entretoises)؟",
+        options: [
+          "شد برغي واحد بقوة قصوى ثم تركيب الباقي",
+          "تركيبها جميعاً بشكل متوازن وبنمط متقاطع (نجمي) دون إفراط في الشد",
+          "استخدام برغيين فقط في الأعلى"
+        ],
+        answer: 1,
+        explanation: "الشد المتوازن يمنع انحناء اللوحة الأم وتلف مساراتها الكهربائية الدقيقة."
+      },
+      {
+        q: "5. ماذا يحدث إذا تُرك برغي فاصل زائد أسفل اللوحة الأم لا يوافق أي ثقب؟",
+        options: [
+          "يزيد من سرعة الحاسوب",
+          "يؤدي إلى تماس كهربائي (Court-circuit) قد يتلف اللوحة الأم",
+          "لا يوجد أي تأثير"
+        ],
+        answer: 1,
+        explanation: "ملامسة البرغي المعدني للدارات السفلية للوحة الأم تسبب قفلة كهربائية عند تشغيل الطاقة."
+      }
+    ];
+
+    let quizScore = 0;
+
+    function initQuiz() {
+      quizScore = 0;
+      document.getElementById('quizScoreText').textContent = `0 / ${QUIZ_DATA.length}`;
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = QUIZ_DATA.map((item, qi) => `
+        <div class="quiz-q" id="quiz-q-${qi}">
+          <div style="font-size:1.08rem; font-weight:800; color:var(--blue-deep);">${item.q}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, oi) => `
+              <button class="quiz-opt" id="qopt-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="quiz-explanation" id="qexp-${qi}"><strong>التفسير:</strong> ${item.explanation}</div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qi, oi) {
+      const qObj = QUIZ_DATA[qi];
+      const buttons = document.querySelectorAll(`#quiz-q-${qi} .quiz-opt`);
+      buttons.forEach(b => b.disabled = true);
+
+      if (oi === qObj.answer) {
+        document.getElementById(`qopt-${qi}-${oi}`).classList.add('correct');
+        quizScore++;
+      } else {
+        document.getElementById(`qopt-${qi}-${oi}`).classList.add('incorrect');
+        document.getElementById(`qopt-${qi}-${qObj.answer}`).classList.add('correct');
+      }
+
+      document.getElementById(`qexp-${qi}`).classList.add('show');
+      document.getElementById('quizScoreText').textContent = `${quizScore} / ${QUIZ_DATA.length}`;
+    }
+
+    function resetQuiz() {
+      initQuiz();
+    }
+
+    /* Activity 4: Summary Table */
+    let tableBlurred = true;
+
+    function initSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <tr>
+          <td style="font-weight:800; color:var(--blue-deep);">${i + 1}</td>
+          <td style="font-weight:700;">${el.titleAr}</td>
+          <td class="ltr" style="font-weight:700; color:var(--blue-accent);">${el.titleFr}</td>
+          <td class="tbl-ans blurred-cell">${el.importance}</td>
+          <td class="tbl-ans blurred-cell">${el.practicalTip}</td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleTableBlur() {
+      tableBlurred = !tableBlurred;
+      document.querySelectorAll('.tbl-ans').forEach(td => {
+        td.classList.toggle('blurred-cell', tableBlurred);
+      });
+    }
+
+    /* ========================================================================
+       INITIALIZE APP ON LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      selectLessonCard(0);
+      selectHotspot(0);
+      initVisualId();
+      initMatchingGame();
+      initQuiz();
+      initSummaryTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

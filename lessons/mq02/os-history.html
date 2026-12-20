@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 02 - Leçon 04 | التطور التاريخي لأنظمة التشغيل وتصنيفاتها</title>
+  <style>
+    /* ==========================================================================
+       1. المتغيرات التصميمية ونظام الألوان عالي التباين للعرض على Data Show
+       ========================================================================== */
+    :root {
+      --primary-dark: #1e3a8a;
+      --primary: #1e40af;
+      --primary-bright: #2563eb;
+      --primary-light: #dbeafe;
+      --primary-soft: #eff6ff;
+      --accent: #0284c7;
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(30, 64, 175, 0.09);
+      --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --topbar-height: 76px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-top: calc(var(--topbar-height) + 14px);
+      padding-bottom: 50px;
+      overflow-x: hidden;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .badge-fr {
+      display: inline-block;
+      direction: ltr;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* ==========================================================================
+       2. شريط التحكم العلوي الثابت (Data Show Control Bar)
+       ========================================================================== */
+    .control-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: var(--topbar-height);
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 55%, #1e40af 100%);
+      color: #ffffff;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 20px;
+    }
+
+    .control-bar-inner {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-pill:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .stage-pill.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .stage-pill .time-tag {
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(37, 99, 235, 0.16);
+      color: inherit;
+    }
+
+    .toolbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 12px;
+    }
+
+    .timer-display {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 1px;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: #fbbf24;
+    }
+
+    .timer-display.danger {
+      color: #f87171;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .tool-btn.primary-tool {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      margin-top: 7px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. الحاوية الرئيسية والمراحل البيداغوجية
+       ========================================================================== */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    .pedagogical-section {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .pedagogical-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .section-title-group h2 {
+      font-size: 1.65rem;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .section-title-group .subtitle-fr {
+      font-size: 1.05rem;
+      color: var(--accent);
+      font-weight: 700;
+      direction: ltr;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .duration-pill {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 2px solid var(--primary-bright);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       4. القسم الأول: واجهة الاستقبال والبطاقة البيداغوجية
+       ========================================================================== */
+    .ministry-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ministry-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.14), transparent 55%);
+      pointer-events: none;
+    }
+
+    .republic-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 4px;
+    }
+
+    .ministry-title {
+      font-size: 1.05rem;
+      color: #dbeafe;
+      margin-bottom: 12px;
+    }
+
+    .cfpa-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 8px 20px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .lesson-hero-title {
+      font-size: 2.15rem;
+      font-weight: 900;
+      margin: 10px 0 6px;
+      line-height: 1.35;
+    }
+
+    .lesson-hero-fr {
+      font-size: 1.25rem;
+      color: #bfdbfe;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .meta-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-right: 5px solid var(--primary-bright);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .meta-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .objective-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid var(--primary-bright);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+
+    .objective-box h3 {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .objective-text {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .start-cta-wrap {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .btn-primary-lg {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      padding: 16px 38px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary-lg:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+    }
+
+    /* ==========================================================================
+       5. القسم الثاني: التمهيد والانطلاق (20 دقيقة)
+       ========================================================================== */
+    .opening-question-banner {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 22px;
+      border-right: 6px solid #38bdf8;
+    }
+
+    .opening-question-banner .tag {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .opening-question-banner h3 {
+      font-size: 1.45rem;
+      line-height: 1.5;
+    }
+
+    .cli-gui-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .compare-box {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .compare-box h4 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .problem-situation {
+      background: var(--accent-amber-bg);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+
+    .problem-situation h3 {
+      color: #92400e;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .exploratory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .exp-q-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      background: #f8fafc;
+    }
+
+    .exp-q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exp-q-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-reveal {
+      background: var(--primary-bright);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn-reveal:hover {
+      background: var(--primary-dark);
+    }
+
+    .exp-answer {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--success-bg);
+      border-right: 4px solid var(--success);
+      border-radius: 8px;
+      color: #14532d;
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .exp-answer.visible {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    /* ==========================================================================
+       6. القسم الثالث: العرض والتطبيق الجزئي والاستكشاف التفاعلي (75 دقيقة)
+       ========================================================================== */
+    .explorer-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .explorer-node {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .explorer-node:hover {
+      border-color: var(--primary-bright);
+      transform: translateY(-2px);
+    }
+
+    .explorer-node.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-bright);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+    }
+
+    .node-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary-bright);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .node-title-ar {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .node-title-fr {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 700;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .concept-detail-card {
+      background: #ffffff;
+      border: 2px solid var(--primary-bright);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-info-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .concept-info-block h4 {
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .svg-stage {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .svg-stage svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mini-check-box {
+      margin-top: 18px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .mini-check-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-opt-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .mini-opt-btn:hover {
+      border-color: var(--primary-bright);
+    }
+
+    .mini-opt-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .mini-opt-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* مختبر التصنيف التفاعلي في العنصر 5 */
+    .os-classifier-lab {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .os-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .os-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--primary-bright);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .os-chip.active {
+      background: var(--primary-bright);
+      color: #ffffff;
+    }
+
+    .os-specs-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .spec-pill {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 8px;
+      border-right: 4px solid var(--accent);
+    }
+
+    .spec-pill small {
+      display: block;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .spec-pill strong {
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       7. القسم الرابع: التقويم التكويني والتلخيص (25 دقيقة)
+       ========================================================================== */
+    .eval-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .eval-tab-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .eval-tab-btn.active {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .eval-panel {
+      display: none;
+    }
+
+    .eval-panel.active {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    /* النشاط 1: التعرف البصري */
+    .visual-id-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .visual-id-card {
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .visual-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    /* النشاط 2: الربط بين العناصر الخمسة ووظائفها */
+    .matching-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 14px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-term {
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 1.02rem;
+    }
+
+    /* النشاط 3: QCM */
+    .qcm-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .qcm-item h4 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .qcm-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .qcm-opt {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: right;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .qcm-opt:hover {
+      border-color: var(--primary-bright);
+    }
+
+    .qcm-opt.selected-correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .qcm-opt.selected-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .qcm-explanation {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border-right: 4px solid var(--primary-bright);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .qcm-explanation.show {
+      display: block;
+    }
+
+    /* النشاط 4: الجدول التلخيصي التفاعلي */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      text-align: right;
+    }
+
+    table.summary-table th {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 13px 14px;
+      font-size: 0.98rem;
+    }
+
+    table.summary-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    table.summary-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .masked-cell {
+      background: #e2e8f0;
+      color: transparent;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      display: inline-block;
+      min-width: 110px;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .masked-cell::after {
+      content: "👁 اضغط للكشف";
+      color: #334155;
+      font-size: 0.82rem;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .masked-cell.revealed {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .masked-cell.revealed::after {
+      content: none;
+    }
+
+    /* أزرار التنقل السفلية */
+    .bottom-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px solid #e2e8f0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid var(--primary-bright);
+      background: #ffffff;
+      color: var(--primary-dark);
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .nav-btn.next {
+      background: var(--primary-bright);
+      color: #ffffff;
+    }
+
+    .nav-btn.next:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .feedback-banner {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.ok {
+      background: var(--success-bg);
+      color: #14532d;
+      border: 1px solid var(--success);
+    }
+
+    .feedback-banner.warn {
+      background: var(--accent-amber-bg);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    /* نافذة عرض ملفات المشروع المحلية (بدون alert) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       شريط التحكم العلوي الثابت للأستاذ (Data Show Toolbar)
+       ======================================================================== -->
+  <header class="control-bar" role="banner">
+    <div class="control-bar-inner">
+      <nav class="stage-pills" aria-label="مراحل الدرس">
+        <button class="stage-pill active" data-stage="0" onclick="goToStage(0)">
+          <span>0. الاستقبال</span>
+          <span class="badge-fr">Accueil</span>
+        </button>
+        <button class="stage-pill" data-stage="1" onclick="goToStage(1)">
+          <span>1. التمهيد</span>
+          <span class="time-tag">20 د</span>
+        </button>
+        <button class="stage-pill" data-stage="2" onclick="goToStage(2)">
+          <span>2. العرض والاستكشاف</span>
+          <span class="time-tag">75 د</span>
+        </button>
+        <button class="stage-pill" data-stage="3" onclick="goToStage(3)">
+          <span>3. التقويم والتلخيص</span>
+          <span class="time-tag">25 د</span>
+        </button>
+      </nav>
+
+      <div class="toolbar-tools">
+        <div class="timer-box" title="مؤقت الحصة الإجمالي: 120 دقيقة (Space للتشغيل/الإيقاف)">
+          <span>⏱</span>
+          <span id="timerDisplay" class="timer-display">120:00</span>
+          <button id="timerToggleBtn" class="tool-btn primary-tool" onclick="toggleTimer()">ابدأ</button>
+          <button class="tool-btn" onclick="resetTimer()">إعادة</button>
+        </div>
+        <button class="tool-btn" onclick="toggleFullscreen()" title="ملء الشاشة للعرض عبر Data Show (اختصار F)">
+          ⛶ ملء الشاشة
+        </button>
+        <button class="tool-btn" onclick="openProjectModal()" title="معلومات الحزمة المحلية">
+          📁 الحزمة
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-label="تقدم الدرس">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================================================================
+         القسم الأول: واجهة الاستقبال والبطاقة البيداغوجية
+         ====================================================================== -->
+    <section id="stage-0" class="pedagogical-section active">
+      <div class="ministry-banner">
+        <div class="republic-title">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div class="ministry-title">وزارة التكوين والتعليم المهنيين — <span class="ltr">Ministère de la Formation et de l'Enseignement Professionnels</span></div>
+        <div class="cfpa-badge">
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+        <div>
+          <span class="badge-fr" style="background:#fff; color:#1e3a8a; font-size:1rem;">MQ 02 – Utilisation du Système d'Exploitation | Leçon N° 04</span>
+        </div>
+        <h1 class="lesson-hero-title">التطور التاريخي لأنظمة التشغيل وتصنيفاتها</h1>
+        <div class="lesson-hero-fr">Évolution historique des systèmes d'exploitation et leurs classifications</div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label"><span>التخصص</span><span class="ltr">Spécialité</span></div>
+          <div class="meta-value">عامل في الميكرو معلوماتية <br><small class="ltr" style="color:var(--primary)">Opérateur en Micro-Informatique</small></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>المقياس ورقم الدرس</span><span class="ltr">Module & Leçon</span></div>
+          <div class="meta-value">MQ 02 : استخدام نظام التشغيل — الدرس رقم 04</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>الأستاذ المكون</span><span class="ltr">Formateur</span></div>
+          <div class="meta-value">الأستاذ: هشام هارون <span class="ltr" style="color:var(--text-muted); font-size:0.95rem;">(Hichem Haroun)</span></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label"><span>المدة الإجمالية وتوزيعها</span><span class="ltr">Durée totale</span></div>
+          <div class="meta-value">120 دقيقة (ساعتان) <br><small style="color:var(--accent)">20د تمهيد + 75د عرض وتطبيق + 25د تقويم</small></div>
+        </div>
+        <div class="meta-item" style="grid-column: 1 / -1;">
+          <div class="meta-label"><span>الغرض الوسيطي</span><span class="ltr">Objectif Pédagogique Intermédiaire</span></div>
+          <div class="meta-value">OPI 2.2 : تقديم بيئة الإعلام الآلي <span class="ltr" style="color:var(--primary)">(Présenter l'environnement informatique)</span></div>
+        </div>
+      </div>
+
+      <div class="objective-box">
+        <h3>🎯 الهدف الإجرائي العملي <span class="badge-fr">Objectif Opérationnel</span></h3>
+        <p class="objective-text">
+          « في نهاية الحصة يصبح المتربص قادرا على أن يصنّف <strong>06 أنظمة تشغيل على الأقل</strong> وفق عائلتها ونمط عملها دون خطأ. »
+        </p>
+      </div>
+
+      <div class="start-cta-wrap">
+        <button class="btn-primary-lg" onclick="goToStage(1)">
+          <span>ابدأ الدرس / Commencer la leçon</span>
+          <span>⬅</span>
+        </button>
+        <p style="margin-top:10px; color:var(--text-muted); font-size:0.9rem;">
+          تلميح للأستاذ: استخدم الأسهم <strong>◀ / ▶</strong> للتنقل بين المراحل، ومفتاح <strong>F</strong> لوضع ملء الشاشة.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الثاني: التمهيد والانطلاق (20 دقيقة)
+         ====================================================================== -->
+    <section id="stage-1" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الأولى: التمهيد والانطلاق</h2>
+            <span class="subtitle-fr">Phase 1 : Mise en situation et découverte (20 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 20 دقيقة</div>
+        </div>
+
+        <div class="opening-question-banner">
+          <span class="tag">السؤال الافتتاحي للنقاش الجماعي | Question d'accroche</span>
+          <h3>« كيف انتقلنا من شاشة سوداء تُكتب فيها الأوامر إلى النوافذ والأيقونات التي نستخدمها اليوم؟ »</h3>
+        </div>
+
+        <!-- مقارنة بصرية SVG بين CLI و GUI -->
+        <div class="cli-gui-compare">
+          <div class="compare-box">
+            <h4>
+              <span>1. واجهة الأوامر النصية القديمة</span>
+              <span class="badge-fr">CLI / MS-DOS</span>
+            </h4>
+            <svg viewBox="0 0 420 210" width="100%" aria-label="واجهة الأوامر النصية MS-DOS">
+              <rect x="6" y="6" width="408" height="198" rx="12" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+              <rect x="6" y="6" width="408" height="28" rx="10" fill="#1e293b"/>
+              <text x="20" y="25" fill="#94a3b8" font-family="monospace" font-size="13" font-weight="bold">MS-DOS Prompt - COMMAND.COM</text>
+              <text x="20" y="58" fill="#4ade80" font-family="monospace" font-size="14">Microsoft(R) MS-DOS(R) Version 6.22</text>
+              <text x="20" y="84" fill="#e2e8f0" font-family="monospace" font-size="14">C:\&gt; DIR /W</text>
+              <text x="20" y="108" fill="#94a3b8" font-family="monospace" font-size="13">[COURS]   [TP_MQ02]   CONFIG.SYS</text>
+              <text x="20" y="134" fill="#e2e8f0" font-family="monospace" font-size="14">C:\&gt; CD TP_MQ02</text>
+              <text x="20" y="160" fill="#38bdf8" font-family="monospace" font-size="14">C:\TP_MQ02&gt; _</text>
+              <text x="20" y="190" fill="#fbbf24" font-family="sans-serif" font-size="12">لوحة المفاتيح فقط • نص أبيض على خلفية سوداء • مهمة واحدة</text>
+            </svg>
+          </div>
+
+          <div class="compare-box">
+            <h4>
+              <span>2. الواجهة الرسومية الحديثة</span>
+              <span class="badge-fr">GUI / Windows - Linux - macOS</span>
+            </h4>
+            <svg viewBox="0 0 420 210" width="100%" aria-label="الواجهة الرسومية الحديثة GUI">
+              <rect x="6" y="6" width="408" height="198" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+              <!-- أيقونات سطح المكتب -->
+              <rect x="22" y="24" width="36" height="30" rx="6" fill="#2563eb"/>
+              <text x="24" y="68" fill="#1e3a8a" font-size="11" font-weight="bold">Poste</text>
+              <rect x="22" y="82" width="36" height="30" rx="6" fill="#f59e0b"/>
+              <text x="20" y="126" fill="#1e3a8a" font-size="11" font-weight="bold">Dossier</text>
+              <!-- نافذة تطبيق -->
+              <rect x="85" y="24" width="305" height="136" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+              <rect x="85" y="24" width="305" height="26" rx="8" fill="#1e40af"/>
+              <circle cx="372" cy="37" r="5" fill="#ef4444"/>
+              <circle cx="356" cy="37" r="5" fill="#fbbf24"/>
+              <circle cx="340" cy="37" r="5" fill="#22c55e"/>
+              <text x="100" y="42" fill="#ffffff" font-size="12" font-weight="bold">Explorateur de fichiers (GUI)</text>
+              <rect x="102" y="64" width="80" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+              <rect x="196" y="64" width="80" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+              <rect x="290" y="64" width="80" height="54" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+              <!-- شريط المهام -->
+              <rect x="6" y="176" width="408" height="28" rx="6" fill="#1e293b"/>
+              <rect x="16" y="181" width="54" height="18" rx="4" fill="#2563eb"/>
+              <text x="24" y="194" fill="#fff" font-size="11" font-weight="bold">Start</text>
+              <text x="95" y="194" fill="#e2e8f0" font-size="11">نوافذ • أيقونات • قوائم • مؤشر الفأرة (WIMP)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="problem-situation">
+          <h3>💼 وضعية مشكلة مهنية <span class="badge-fr">Situation-problème</span></h3>
+          <p style="font-size:1.06rem; font-weight:600;">
+            أثناء تربصك التطبيقي بصفتك <strong>عامل في الميكرو معلوماتية</strong> داخل مصلحة إدارية، لاحظت وجود عدة أجهزة مختلفة:
+            حاسوب مكتبي قديم يعمل بنظام <strong>MS-DOS</strong> لتسيير المخزون، حواسيب الموظفين تعمل بنظامي <strong>Windows 11</strong> و<strong>Ubuntu Linux</strong>،
+            جهاز مصمم الجرافيك يعمل بـ <strong>macOS</strong>، وهواتف مهنية تعمل بـ <strong>Android</strong> و<strong>iOS</strong>.
+            طلب منك المسؤول التقني تصنيف هذه الأنظمة وشرح الفروق بينها من حيث تاريخها، عائلتها، وطريقة عملها.
+          </p>
+        </div>
+
+        <h3 style="margin-bottom:12px; color:var(--primary-dark);">🔍 أسئلة استكشافية موجهة للمتربصين (اضغط لكشف الإجابة تدريجياً):</h3>
+        <div class="exploratory-list">
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">1. لماذا كان استخدام الحاسوب في الثمانينيات (مثل MS-DOS) صعباً على المستعمل العادي؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-1', this)">إظهار الإجابة</button>
+            </div>
+            <div id="ans-1" class="exp-answer">
+              لأنه كان يعتمد على <strong>الواجهة النصية (CLI)</strong> التي تتطلب حفظ وكتابة الأوامر بدقة عبر لوحة المفاتيح دون وجود فأرة أو أيقونات رسومية.
+            </div>
+          </div>
+
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">2. ما هو الدور الأساسي للبرنامج الذي يشتغل فور تشغيل الحاسوب أو الهاتف الذكي؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-2', this)">إظهار الإجابة</button>
+            </div>
+            <div id="ans-2" class="exp-answer">
+              هو <strong>نظام التشغيل (Système d'exploitation - OS)</strong>، ويمثل الوسيط الضروري بين المكونات المادية (Hardware) والمستخدم والتطبيقات.
+            </div>
+          </div>
+
+          <div class="exp-q-card">
+            <div class="exp-q-header">
+              <span class="exp-q-text">3. هل تعمل جميع أنظمة التشغيل بنفس الطريقة (مهمة واحدة أم عدة مهام في نفس الوقت)؟</span>
+              <button class="btn-reveal" onclick="toggleExpAnswer('ans-3', this)">إظهار الإجابة</button>
+            </div>
+            <div id="ans-3" class="exp-answer">
+              لا، فالأنظمة القديمة مثل <strong>MS-DOS</strong> كانت <strong>أحادية المهمة (Monotâche)</strong>، بينما الأنظمة الحديثة مثل <strong>Windows وLinux وmacOS</strong> هي <strong>متعددة المهام (Multitâche)</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(0)">➡ السابق: الاستقبال</button>
+          <button class="nav-btn next" onclick="goToStage(2)">التالي: العرض والاستكشاف (75د) ⬅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الثالث: العرض والتطبيق الجزئي والاستكشاف التفاعلي (75 دقيقة)
+         ====================================================================== -->
+    <section id="stage-2" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الثانية: العرض والتطبيق الجزئي والاستكشاف التفاعلي</h2>
+            <span class="subtitle-fr">Phase 2 : Développement, exploration interactive et application partielle (75 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 75 دقيقة</div>
+        </div>
+
+        <p style="margin-bottom:14px; font-weight:700; color:var(--text-secondary);">
+          🧭 انقر على أي عنصر من العناصر الخمسة (5) للدرس لاستكشاف بطاقته التقنية، الرسم التوضيحي، والتحقق الفوري من الفهم:
+        </p>
+
+        <!-- شريط الاستكشاف التفاعلي للعناصر الخمسة -->
+        <div class="explorer-nav" id="conceptExplorerNav">
+          <button class="explorer-node active" onclick="selectConcept(0)">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="node-num">1</span>
+              <span class="badge-fr">Évolution</span>
+            </div>
+            <div class="node-title-ar">التطور التاريخي: من MS-DOS إلى GUI</div>
+            <div class="node-title-fr">De la ligne de commande (CLI) aux GUI</div>
+          </button>
+
+          <button class="explorer-node" onclick="selectConcept(1)">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="node-num">2</span>
+              <span class="badge-fr">Familles d'OS</span>
+            </div>
+            <div class="node-title-ar">عائلات أنظمة التشغيل الحديثة</div>
+            <div class="node-title-fr">Windows, Linux, macOS, Android/iOS</div>
+          </button>
+
+          <button class="explorer-node" onclick="selectConcept(2)">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="node-num">3</span>
+              <span class="badge-fr">Classification</span>
+            </div>
+            <div class="node-title-ar">تصنيف أنظمة التشغيل</div>
+            <div class="node-title-fr">Mono/Multitâche & Mono/Multi-utilisateur</div>
+          </button>
+
+          <button class="explorer-node" onclick="selectConcept(3)">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="node-num">4</span>
+              <span class="badge-fr">Définition & Rôles</span>
+            </div>
+            <div class="node-title-ar">تعريف نظام التشغيل ومهامه الأساسية</div>
+            <div class="node-title-fr">Système d'exploitation (OS) et fonctions</div>
+          </button>
+
+          <button class="explorer-node" onclick="selectConcept(4)">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="node-num">5</span>
+              <span class="badge-fr">Synthèse & TP</span>
+            </div>
+            <div class="node-title-ar">مراجعة شاملة وتصنيف أمثلة OS</div>
+            <div class="node-title-fr">Classification pratique d'exemples d'OS</div>
+          </button>
+        </div>
+
+        <!-- منطقة عرض البطاقة التعليمية النشطة -->
+        <div id="conceptDetailContainer" class="concept-detail-card"></div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(1)">➡ السابق: التمهيد (20د)</button>
+          <button class="nav-btn next" onclick="goToStage(3)">التالي: التقويم التكويني والتلخيص (25د) ⬅</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         القسم الرابع: التقويم التكويني والتلخيص (25 دقيقة)
+         ====================================================================== -->
+    <section id="stage-3" class="pedagogical-section">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2>المرحلة الثالثة: التقويم التكويني والتلخيص</h2>
+            <span class="subtitle-fr">Phase 3 : Évaluation formative et synthèse générale (25 min)</span>
+          </div>
+          <div class="duration-pill">⏱ المدة: 25 دقيقة</div>
+        </div>
+
+        <div class="eval-tabs">
+          <button class="eval-tab-btn active" onclick="switchEvalTab(0)">النشاط 1: التعرف البصري</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(1)">النشاط 2: الربط بين العناصر الخمسة</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(2)">النشاط 3: اختبار QCM (5 أسئلة)</button>
+          <button class="eval-tab-btn" onclick="switchEvalTab(3)">النشاط 4: الجدول التلخيصي الجماعي</button>
+        </div>
+
+        <!-- النشاط الأول: التعرف البصري على عناصر الدرس -->
+        <div id="eval-panel-0" class="eval-panel active">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">👁 النشاط الأول: التعرف البصري على عناصر التطور التاريخي لأنظمة التشغيل وتصنيفاتها</h3>
+          <p style="margin-bottom:16px; color:var(--text-secondary);">اختر التسمية التقنية الصحيحة التي تناسب كل تمثيل بصري ثم اضغط على «تحقق من التعرف البصري»:</p>
+
+          <div class="visual-id-grid">
+            <div class="visual-id-card">
+              <svg viewBox="0 0 260 120" width="100%">
+                <rect width="260" height="120" rx="10" fill="#0f172a"/>
+                <text x="16" y="34" fill="#4ade80" font-family="monospace" font-size="13">C:\&gt; FORMAT D:</text>
+                <text x="16" y="60" fill="#e2e8f0" font-family="monospace" font-size="12">1981 - MS-DOS (CLI)</text>
+                <text x="16" y="92" fill="#38bdf8" font-family="monospace" font-size="12">Ligne de commande texte</text>
+              </svg>
+              <label style="font-weight:800;">الصورة (أ):</label>
+              <select class="visual-select" data-correct="cli">
+                <option value="">-- اختر الإجابة المناسبة --</option>
+                <option value="cli">واجهة الأوامر النصية (CLI / MS-DOS)</option>
+                <option value="mobile">أنظمة تشغيل الهواتف الذكية (Android/iOS)</option>
+                <option value="kernel">نواة نظام التشغيل والعتاد (OS / Hardware)</option>
+                <option value="multi">تعدد المهام وتعدد المستخدمين (Multitâche)</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 260 120" width="100%">
+                <rect width="260" height="120" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                <rect x="20" y="18" width="65" height="36" rx="8" fill="#2563eb"/>
+                <text x="27" y="41" fill="#fff" font-size="11" font-weight="bold">Windows</text>
+                <rect x="98" y="18" width="65" height="36" rx="8" fill="#ea580c"/>
+                <text x="112" y="41" fill="#fff" font-size="11" font-weight="bold">Linux</text>
+                <rect x="176" y="18" width="65" height="36" rx="8" fill="#334155"/>
+                <text x="187" y="41" fill="#fff" font-size="11" font-weight="bold">macOS</text>
+                <rect x="55" y="68" width="70" height="36" rx="8" fill="#16a34a"/>
+                <text x="67" y="91" fill="#fff" font-size="11" font-weight="bold">Android</text>
+                <rect x="138" y="68" width="70" height="36" rx="8" fill="#0284c7"/>
+                <text x="163" y="91" fill="#fff" font-size="11" font-weight="bold">iOS</text>
+              </svg>
+              <label style="font-weight:800;">الصورة (ب):</label>
+              <select class="visual-select" data-correct="families">
+                <option value="">-- اختر الإجابة المناسبة --</option>
+                <option value="cli">واجهة الأوامر النصية (CLI / MS-DOS)</option>
+                <option value="families">عائلات أنظمة التشغيل الحديثة (PC & Mobile)</option>
+                <option value="kernel">نواة نظام التشغيل والعتاد (OS / Hardware)</option>
+                <option value="mono">نظام أحادي المهمة وأحادي المستخدم</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 260 120" width="100%">
+                <rect width="260" height="120" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="2"/>
+                <rect x="20" y="14" width="220" height="24" rx="6" fill="#38bdf8"/>
+                <text x="72" y="30" fill="#0f172a" font-size="12" font-weight="bold">Applications / المستخدم</text>
+                <rect x="20" y="48" width="220" height="26" rx="6" fill="#1e40af"/>
+                <text x="58" y="65" fill="#ffffff" font-size="12" font-weight="bold">Système d'Exploitation (OS)</text>
+                <rect x="20" y="84" width="220" height="24" rx="6" fill="#334155"/>
+                <text x="64" y="100" fill="#ffffff" font-size="12" font-weight="bold">Matériel (CPU, RAM, Disque)</text>
+              </svg>
+              <label style="font-weight:800;">الصورة (ج):</label>
+              <select class="visual-select" data-correct="kernel">
+                <option value="">-- اختر الإجابة المناسبة --</option>
+                <option value="cli">واجهة الأوامر النصية (CLI / MS-DOS)</option>
+                <option value="families">عائلات أنظمة التشغيل الحديثة (PC & Mobile)</option>
+                <option value="kernel">دور نظام التشغيل كوسيط بين العتاد والتطبيقات</option>
+                <option value="mono">نظام أحادي المهمة وأحادي المستخدم</option>
+              </select>
+            </div>
+
+            <div class="visual-id-card">
+              <svg viewBox="0 0 260 120" width="100%">
+                <rect width="260" height="120" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <text x="24" y="34" fill="#92400e" font-size="13" font-weight="bold">App 1 (Word) + App 2 (Web) + App 3</text>
+                <text x="48" y="64" fill="#1e3a8a" font-size="13" font-weight="bold">➡ المعالج ينفذها بالتوازي</text>
+                <text x="42" y="95" fill="#15803d" font-size="12" font-weight="bold">User A | User B | User C</text>
+              </svg>
+              <label style="font-weight:800;">الصورة (د):</label>
+              <select class="visual-select" data-correct="multi">
+                <option value="">-- اختر الإجابة المناسبة --</option>
+                <option value="cli">واجهة الأوامر النصية (CLI / MS-DOS)</option>
+                <option value="multi">تصنيف: متعدد المهام ومتعدد المستخدمين</option>
+                <option value="kernel">دور نظام التشغيل كوسيط بين العتاد والتطبيقات</option>
+                <option value="mono">نظام أحادي المهمة وأحادي المستخدم</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button class="btn-reveal" onclick="checkVisualActivity()">✔ تحقق من التعرف البصري</button>
+            <div id="visualFeedback" class="feedback-banner"></div>
+          </div>
+        </div>
+
+        <!-- النشاط الثاني: الربط بين العناصر الخمسة ووظائفها -->
+        <div id="eval-panel-1" class="eval-panel">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">🔗 النشاط الثاني: الربط بين العناصر الخمسة (5) للدرس ووظيفتها / تعريفها الصحيح</h3>
+          <p style="margin-bottom:14px; color:var(--text-secondary);">اربط كل عنصر من العمود الأيمن بالعبارة المناسبة له في العمود الأيسر:</p>
+
+          <div class="matching-grid" id="matchingContainer"></div>
+
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-reveal" onclick="checkMatchingActivity()">✔ تصحيح نشاط الربط</button>
+            <button class="nav-btn" style="padding:8px 16px;" onclick="renderMatchingActivity()">🔄 إعادة المحاولة</button>
+          </div>
+          <div id="matchingFeedback" class="feedback-banner"></div>
+        </div>
+
+        <!-- النشاط الثالث: اختبار QCM من 5 أسئلة -->
+        <div id="eval-panel-2" class="eval-panel">
+          <h3 style="color:var(--primary-dark); margin-bottom:8px;">📝 النشاط الثالث: اختبار اختيار من متعدد (QCM - 5 أسئلة)</h3>
+          <p style="margin-bottom:16px; color:var(--text-secondary);">اختر الإجابة الصحيحة لكل سؤال للحصول على التصحيح الفوري والتفسير البيداغوجي واحتساب النقطة:</p>
+
+          <div id="qcmContainer"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#eff6ff; padding:16px; border-radius:12px; border:2px solid var(--primary-bright);">
+            <div style="font-size:1.2rem; font-weight:900; color:var(--primary-dark);">
+              النتيجة المحققة: <span id="qcmScoreDisplay">0 / 5</span> (<span id="qcmScore20">0 / 20</span>)
+            </div>
+            <button class="nav-btn" style="padding:8px 16px;" onclick="renderQcm()">🔄 إعادة الاختبار</button>
+          </div>
+        </div>
+
+        <!-- النشاط الرابع: الجدول التلخيصي الجماعي -->
+        <div id="eval-panel-3" class="eval-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+            <div>
+              <h3 style="color:var(--primary-dark);">📊 النشاط الرابع: الجدول التلخيصي وتطبيق الهدف الإجرائي (08 أنظمة تشغيل)</h3>
+              <p style="color:var(--text-secondary);">الهدف الإجرائي: تصنيف <strong>06 أنظمة تشغيل على الأقل</strong> وفق عائلتها ونمط عملها دون خطأ (اضغط على كل خانة أو استخدم الأزرار للمراجعة الجماعية):</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-reveal" onclick="toggleAllTableAnswers(true)">👁 إظهار جميع الإجابات</button>
+              <button class="nav-btn" style="padding:8px 14px;" onclick="toggleAllTableAnswers(false)">🙈 إخفاء جميع الإجابات</button>
+            </div>
+          </div>
+
+          <!-- ملخص العناصر الخمسة -->
+          <div class="table-wrap" style="margin-bottom:22px;">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th style="width:70px;">الرقم</th>
+                  <th>العنصر البيداغوجي (العربية / Français)</th>
+                  <th>الخلاصة التقنية الأساسية</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01</strong></td>
+                  <td>التطور التاريخي (CLI ➡ GUI)</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">الانتقال من الأوامر النصية (MS-DOS) إلى النوافذ والأيقونات (GUI)</span></td>
+                </tr>
+                <tr>
+                  <td><strong>02</strong></td>
+                  <td>عائلات أنظمة التشغيل الحديثة</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">للحواسيب: Windows, Linux, macOS — للهواتف: Android, iOS</span></td>
+                </tr>
+                <tr>
+                  <td><strong>03</strong></td>
+                  <td>تصنيف الأنظمة حسب نمط العمل</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">أحادي/متعدد المهام (Mono/Multitâche) وأحادي/متعدد المستخدمين</span></td>
+                </tr>
+                <tr>
+                  <td><strong>04</strong></td>
+                  <td>تعريف نظام التشغيل (OS) ومهامه</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">وسيط يدير المعالج، الذاكرة، الملفات، والأجهزة المحيطية</span></td>
+                </tr>
+                <tr>
+                  <td><strong>05</strong></td>
+                  <td>تصنيف أنظمة التشغيل عملياً</td>
+                  <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">تحديد العائلة، نوع الواجهة، ونمط المهام والمستخدمين لكل نظام</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- جدول تصنيف 8 أنظمة تشغيل -->
+          <h4 style="color:var(--primary-dark); margin-bottom:8px;">🖥️ جدول تصنيف 08 أنظمة تشغيل (تحقيق الهدف الإجرائي العملي):</h4>
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>نظام التشغيل <span class="ltr">(OS)</span></th>
+                  <th>العائلة / الشركة المطورة</th>
+                  <th>نوع الواجهة</th>
+                  <th>نمط المهام <span class="ltr">(Tâches)</span></th>
+                  <th>نمط المستخدمين <span class="ltr">(Utilisateurs)</span></th>
+                </tr>
+              </thead>
+              <tbody id="osSummaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bottom-nav-bar">
+          <button class="nav-btn" onclick="goToStage(2)">➡ السابق: العرض والاستكشاف (75د)</button>
+          <button class="nav-btn next" onclick="goToStage(0)">🏠 العودة إلى واجهة الاستقبال</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة معلومات الحزمة المحلية -->
+  <div id="projectModal" class="modal-backdrop" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px;">
+        <h3 style="color:var(--primary-dark);">📁 معلومات التطبيق التعليمي المحلي (Offline Ready)</h3>
+        <button class="nav-btn" style="padding:6px 14px;" onclick="closeProjectModal()">إغلاق ✖</button>
+      </div>
+      <p style="margin-bottom:12px; font-weight:600;">
+        هذا التطبيق مبني بتقنيات الويب القياسية (<strong>HTML5 + CSS3 + Vanilla JavaScript</strong>) بدون أي مكتبات خارجية أو اتصال بالإنترنت، مما يضمن عمله الفوري على جميع متصفحات Windows في قاعات التكوين المهني.
+      </p>
+      <div style="background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; font-family:monospace; direction:ltr; margin-bottom:14px;">
+        mq-02-lecon-04/<br>
+        ├── index.html &nbsp;&nbsp;(التطبيق التفاعلي الكامل والمدمج للتشغيل المباشر)<br>
+        ├── المدة الإجمالية: 120 دقيقة (20د + 75د + 25د)<br>
+        └── الهدف الإجرائي: تصنيف 06 أنظمة تشغيل على الأقل دون خطأ
+      </div>
+      <p style="font-size:0.92rem; color:var(--text-secondary);">
+        <strong>اختصارات لوحة المفاتيح للأستاذ أثناء العرض:</strong><br>
+        • السهم الأيمن / الأيسر: التنقل بين مراحل الدرس.<br>
+        • مفتاح <strong>F</strong>: تفعيل أو إلغاء وضع ملء الشاشة (Fullscreen).<br>
+        • مفتاح <strong>Space</strong>: تشغيل أو إيقاف مؤقت الحصة (120 دقيقة).
+      </p>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. إدارة المراحل البيداغوجية والتنقل ولوحة المفاتيح
+       ========================================================================== */
+    let currentStage = 0;
+    const totalStages = 4;
+
+    function goToStage(index) {
+      if (index < 0 || index >= totalStages) return;
+      currentStage = index;
+
+      document.querySelectorAll('.pedagogical-section').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx === currentStage);
+      });
+
+      document.querySelectorAll('.stage-pill').forEach((pill, idx) => {
+        pill.classList.toggle('active', idx === currentStage);
+      });
+
+      const progressPercent = ((currentStage + 1) / totalStages) * 100;
+      document.getElementById('progressFill').style.width = progressPercent + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === 'ArrowLeft') {
+        if (currentStage < totalStages - 1) goToStage(currentStage + 1);
+      } else if (e.key === 'ArrowRight') {
+        if (currentStage > 0) goToStage(currentStage - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    /* ==========================================================================
+       2. مؤقت الحصة التنازلي (120 دقيقة) ووضع ملء الشاشة
+       ========================================================================== */
+    let totalSeconds = 120 * 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function updateTimerUI() {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const display = document.getElementById('timerDisplay');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      display.classList.remove('warning', 'danger');
+      if (totalSeconds <= 600) {
+        display.classList.add('danger');
+      } else if (totalSeconds <= 1500) {
+        display.classList.add('warning');
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.textContent = 'استئناف';
+      } else {
+        isTimerRunning = true;
+        btn.textContent = 'إيقاف';
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            btn.textContent = 'انتهى';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      totalSeconds = 120 * 60;
+      document.getElementById('timerToggleBtn').textContent = 'ابدأ';
+      updateTimerUI();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function openProjectModal() {
+      document.getElementById('projectModal').classList.add('open');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.remove('open');
+    }
+
+    /* ==========================================================================
+       3. القسم الثاني: كشف الإجابات التدريجي
+       ========================================================================== */
+    function toggleExpAnswer(id, btn) {
+      const el = document.getElementById(id);
+      const shown = el.classList.toggle('visible');
+      btn.textContent = shown ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+    }
+
+    /* ==========================================================================
+       4. القسم الثالث: بيانات العناصر الخمسة (5) للدرس والبطاقات التفاعلية
+       ========================================================================== */
+    const osExamplesData = [
+      { name: "MS-DOS", family: "Microsoft (DOS)", interfaceType: "نصية (CLI)", tasks: "أحادي المهمة (Monotâche)", users: "أحادي المستخدم (Mono-utilisateur)", usage: "أنظمة قديمة / صيانة منخفضة المستوى" },
+      { name: "Windows 11", family: "Microsoft Windows", interfaceType: "رسومية (GUI)", tasks: "متعدد المهام (Multitâche)", users: "متعدد المستخدمين (Multi-utilisateur)", usage: "الحواسيب المكتبية والمحمولة" },
+      { name: "Ubuntu Linux", family: "Linux (Open Source)", interfaceType: "رسومية + طرفية (GUI & CLI)", tasks: "متعدد المهام (Multitâche)", users: "متعدد المستخدمين (Multi-utilisateur)", usage: "الخوادم، البرمجة، والحواسيب" },
+      { name: "macOS Sonoma", family: "Apple (Unix-based)", interfaceType: "رسومية (GUI)", tasks: "متعدد المهام (Multitâche)", users: "متعدد المستخدمين (Multi-utilisateur)", usage: "حواسيب Apple Mac والتصميم" },
+      { name: "Android", family: "Google (نواة Linux)", interfaceType: "رسومية لمسية (GUI Tactile)", tasks: "متعدد المهام (Multitâche)", users: "متعدد المستخدمين (Multi-utilisateur)", usage: "الهواتف الذكية والأجهزة اللوحية" },
+      { name: "iOS", family: "Apple (Mobile)", interfaceType: "رسومية لمسية (GUI Tactile)", tasks: "متعدد المهام (Multitâche)", users: "أحادي المستخدم (Mono-utilisateur)", usage: "هواتف iPhone" },
+      { name: "Windows Server", family: "Microsoft Windows", interfaceType: "رسومية + أوامر (GUI/CLI)", tasks: "متعدد المهام (Multitâche)", users: "متعدد المستخدمين (Multi-utilisateur)", usage: "إدارة الشبكات والخوادم المؤسساتية" },
+      { name: "FreeDOS", family: "مفتوح المصدر (DOS)", interfaceType: "نصية (CLI)", tasks: "أحادي المهمة (Monotâche)", users: "أحادي المستخدم (Mono-utilisateur)", usage: "تشغيل البرامج القديمة وتحديث BIOS" }
+    ];
+
+    const conceptsData = [
+      {
+        num: 1,
+        titleAr: "التطور التاريخي: من أنظمة الأوامر النصية (MS-DOS) إلى الواجهات الرسومية (GUI)",
+        titleFr: "Évolution historique : de la ligne de commande (CLI) aux interfaces graphiques (GUI)",
+        explanation: "في بداية الثمانينيات (1981)، ظهرت أنظمة التشغيل المعتمدة على واجهة الأوامر النصية (CLI - Command Line Interface) مثل نظام MS-DOS، حيث يكتب المستخدم الأوامر بلوحة المفاتيح. ومع تطور العتاد وظهور الفأرة، ظهرت الواجهات الرسومية (GUI - Graphical User Interface) التي تعتمد على النوافذ والأيقونات والقوائم والمؤشر (مبدأ WIMP).",
+        importance: "يساعد عامل الميكرو معلوماتية على فهم جذور سطر الأوامر (CMD / Terminal) الذي لا يزال يُستخدم اليوم في الصيانة وإصلاح الأعطال، مع إتقان العمل اليومي على الواجهات الرسومية الحديثة.",
+        svg: `
+          <svg viewBox="0 0 420 250" width="100%">
+            <rect width="420" height="250" rx="12" fill="#ffffff"/>
+            <line x1="40" y1="125" x2="380" y2="125" stroke="#2563eb" stroke-width="4"/>
+            <circle cx="80" cy="125" r="14" fill="#0f172a"/>
+            <text x="45" y="95" fill="#0f172a" font-size="13" font-weight="bold">1981: MS-DOS</text>
+            <text x="42" y="160" fill="#334155" font-size="11">شاشة نصية (CLI)</text>
+            <circle cx="210" cy="125" r="14" fill="#0284c7"/>
+            <text x="165" y="95" fill="#0284c7" font-size="13" font-weight="bold">1984-1995: GUI</text>
+            <text x="155" y="160" fill="#334155" font-size="11">Mac OS &amp; Windows 95</text>
+            <circle cx="340" cy="125" r="14" fill="#16a34a"/>
+            <text x="295" y="95" fill="#15803d" font-size="13" font-weight="bold">2007-اليوم</text>
+            <text x="285" y="160" fill="#334155" font-size="11">أنظمة سحابية ولمسية</text>
+            <rect x="35" y="190" width="350" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="68" y="215" fill="#1e3a8a" font-size="13" font-weight="bold">CLI (أوامر نصية)  ➡  GUI (نوافذ وأيقونات وفأرة)</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: ماذا يعني الاختصار التقني GUI في أنظمة التشغيل؟",
+        options: [
+          { text: "واجهة مستخدم رسومية (Graphical User Interface)", correct: true },
+          { text: "واجهة أوامر نصية فقط (Command Line)", correct: false },
+          { text: "وحدة المعالجة المركزية (CPU)", correct: false }
+        ]
+      },
+      {
+        num: 2,
+        titleAr: "عائلات أنظمة التشغيل الحديثة: Windows، Linux، macOS، وأنظمة الهواتف (Android/iOS)",
+        titleFr: "Les familles de systèmes d'exploitation modernes (PC & Mobile)",
+        explanation: "تنقسم أنظمة التشغيل الحديثة إلى عائلات كبرى حسب الأجهزة الموجهة لها ونوع الرخصة: للحواسيب نجد عائلة Microsoft Windows (الأكثر انتشاراً في المكاتب)، عائلة Linux (مفتوح المصدر ومجاني مثل Ubuntu)، وعائلة Apple macOS (خاص بحواسيب Mac). وللهواتف الذكية والأجهزة اللوحية نجد Android (من Google) وiOS (من Apple).",
+        importance: "يسمح للعامل في الميكرو معلوماتية باختيار النظام المناسب لعتاد المؤسسة، معرفة توافق البرامج، والتعامل باحترافية مع بيئات العمل المختلفة.",
+        svg: `
+          <svg viewBox="0 0 420 250" width="100%">
+            <rect width="420" height="250" rx="12" fill="#ffffff"/>
+            <rect x="130" y="12" width="160" height="32" rx="8" fill="#1e3a8a"/>
+            <text x="155" y="33" fill="#fff" font-size="13" font-weight="bold">عائلات أنظمة التشغيل</text>
+            <line x1="120" y1="44" x2="120" y2="70" stroke="#64748b" stroke-width="2"/>
+            <line x1="310" y1="44" x2="310" y2="70" stroke="#64748b" stroke-width="2"/>
+            <rect x="20" y="70" width="195" height="162" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+            <text x="58" y="92" fill="#1e40af" font-size="13" font-weight="bold">حواسيب (Ordinateurs)</text>
+            <rect x="35" y="104" width="165" height="32" rx="6" fill="#2563eb"/>
+            <text x="68" y="125" fill="#fff" font-size="12" font-weight="bold">Windows (تجاري)</text>
+            <rect x="35" y="144" width="165" height="32" rx="6" fill="#ea580c"/>
+            <text x="58" y="165" fill="#fff" font-size="12" font-weight="bold">Linux (مفتوح المصدر)</text>
+            <rect x="35" y="184" width="165" height="32" rx="6" fill="#334155"/>
+            <text x="68" y="205" fill="#fff" font-size="12" font-weight="bold">macOS (Apple)</text>
+            <rect x="230" y="70" width="170" height="162" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
+            <text x="258" y="92" fill="#15803d" font-size="13" font-weight="bold">هواتف (Mobiles)</text>
+            <rect x="245" y="114" width="140" height="40" rx="6" fill="#16a34a"/>
+            <text x="275" y="139" fill="#fff" font-size="13" font-weight="bold">Android (Google)</text>
+            <rect x="245" y="168" width="140" height="40" rx="6" fill="#0284c7"/>
+            <text x="282" y="193" fill="#fff" font-size="13" font-weight="bold">iOS (Apple)</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: أي عائلة من أنظمة التشغيل التالية تُعد مفتوحة المصدر (Open Source) ومجانية؟",
+        options: [
+          { text: "Linux (مثل توزيعات Ubuntu و Debian)", correct: true },
+          { text: "Microsoft Windows 11", correct: false },
+          { text: "Apple iOS", correct: false }
+        ]
+      },
+      {
+        num: 3,
+        titleAr: "تصنيف الأنظمة: أحادية/متعددة المهام، أحادية/متعددة المستخدمين",
+        titleFr: "Classification : Mono/Multitâche et Mono/Multi-utilisateur",
+        explanation: "يُصنّف نظام التشغيل وفق معيارين أساسيين: 1) حسب عدد المهام (Tâches): نظام أحادي المهمة (Monotâche) ينفذ برنامجاً واحداً فقط في اللحظة مثل MS-DOS، ونظام متعدد المهام (Multitâche) يشغل عدة برامج في آن واحد مثل Windows وLinux. 2) حسب عدد المستخدمين (Utilisateurs): أحادي المستخدم (Mono-utilisateur) أو متعدد المستخدمين (Multi-utilisateur) حيث يملك كل مستخدم حسابه وملفاته الخاصة.",
+        importance: "يُمكّن التقني من إدارة حسابات المستخدمين وصلاحياتهم في الشبكة المحلية، وفهم استهلاك الذاكرة عند تشغيل عدة تطبيقات متزامنة.",
+        svg: `
+          <svg viewBox="0 0 420 250" width="100%">
+            <rect width="420" height="250" rx="12" fill="#ffffff"/>
+            <rect x="16" y="16" width="186" height="100" rx="10" fill="#fee2e2" stroke="#dc2626"/>
+            <text x="45" y="42" fill="#991b1b" font-size="13" font-weight="bold">أحادي المهمة (Monotâche)</text>
+            <text x="34" y="68" fill="#7f1d1d" font-size="12">برنامج واحد فقط في الذاكرة</text>
+            <text x="65" y="96" fill="#991b1b" font-size="12" font-weight="bold">مثال: MS-DOS</text>
+
+            <rect x="218" y="16" width="186" height="100" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+            <text x="236" y="42" fill="#14532d" font-size="13" font-weight="bold">متعدد المهام (Multitâche)</text>
+            <text x="234" y="68" fill="#166534" font-size="12">تصفح + طباعة + كتابة معاً</text>
+            <text x="234" y="96" fill="#14532d" font-size="12" font-weight="bold">مثال: Windows, Linux</text>
+
+            <rect x="16" y="132" width="186" height="100" rx="10" fill="#fef3c7" stroke="#d97706"/>
+            <text x="26" y="158" fill="#92400e" font-size="13" font-weight="bold">أحادي المستخدم</text>
+            <text x="34" y="184" fill="#78350f" font-size="12">حساب واحد فقط على الجهاز</text>
+            <text x="52" y="212" fill="#92400e" font-size="12" font-weight="bold">مثال: MS-DOS / iOS</text>
+
+            <rect x="218" y="132" width="186" height="100" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+            <text x="234" y="158" fill="#1e3a8a" font-size="13" font-weight="bold">متعدد المستخدمين</text>
+            <text x="230" y="184" fill="#1e40af" font-size="12">عدة حسابات بصلاحيات مستقلة</text>
+            <text x="232" y="212" fill="#1e3a8a" font-size="12" font-weight="bold">مثال: Windows, Linux</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: كيف نصنف نظام MS-DOS من حيث المهام والمستخدمين؟",
+        options: [
+          { text: "أحادي المهمة وأحادي المستخدم (Monotâche / Mono-utilisateur)", correct: true },
+          { text: "متعدد المهام ومتعدد المستخدمين", correct: false },
+          { text: "متعدد المهام وأحادي المستخدم", correct: false }
+        ]
+      },
+      {
+        num: 4,
+        titleAr: "تعريف نظام التشغيل (Système d'exploitation - OS) ومهامه الأساسية",
+        titleFr: "Définition du Système d'Exploitation (OS) et ses fonctions principales",
+        explanation: "نظام التشغيل (OS - Operating System) هو مجموعة البرامج الأساسية التي تُشغّل الحاسوب وتُدير موارده المادية والبرمجية، ويعمل كوسيط (Interface) بين المستخدم والتطبيقات من جهة، والعتاد (Hardware) من جهة أخرى. أهم مهامه: إدارة المعالج (CPU)، إدارة الذاكرة الحية (RAM)، إدارة الملفات والمجلدات، إدارة الأجهزة المحيطية (Pilotes/Drivers)، وتوفير الحماية.",
+        importance: "يمثل جوهر مهنة عامل في الميكرو معلوماتية: تثبيت النظام، تعريف الأجهزة المحيطية (الطابعة، الماسح)، وتنظيم الملفات وحمايتها.",
+        svg: `
+          <svg viewBox="0 0 420 250" width="100%">
+            <rect width="420" height="250" rx="12" fill="#ffffff"/>
+            <rect x="40" y="14" width="340" height="42" rx="10" fill="#38bdf8"/>
+            <text x="95" y="40" fill="#0f172a" font-size="14" font-weight="bold">المستخدم والتطبيقات (Utilisateurs &amp; Apps)</text>
+            <path d="M210 56 L210 76" stroke="#1e40af" stroke-width="3"/>
+            <rect x="25" y="76" width="370" height="96" rx="12" fill="#1e40af"/>
+            <text x="115" y="102" fill="#ffffff" font-size="14" font-weight="bold">نظام التشغيل (Système d'Exploitation - OS)</text>
+            <rect x="38" y="114" width="80" height="44" rx="6" fill="#2563eb" stroke="#93c5fd"/>
+            <text x="48" y="140" fill="#fff" font-size="11" font-weight="bold">إدارة المعالج</text>
+            <rect x="126" y="114" width="80" height="44" rx="6" fill="#2563eb" stroke="#93c5fd"/>
+            <text x="136" y="140" fill="#fff" font-size="11" font-weight="bold">إدارة الذاكرة</text>
+            <rect x="214" y="114" width="80" height="44" rx="6" fill="#2563eb" stroke="#93c5fd"/>
+            <text x="224" y="140" fill="#fff" font-size="11" font-weight="bold">إدارة الملفات</text>
+            <rect x="302" y="114" width="80" height="44" rx="6" fill="#2563eb" stroke="#93c5fd"/>
+            <text x="310" y="140" fill="#fff" font-size="11" font-weight="bold">المحيطيات</text>
+            <path d="M210 172 L210 192" stroke="#1e40af" stroke-width="3"/>
+            <rect x="40" y="192" width="340" height="44" rx="10" fill="#334155"/>
+            <text x="95" y="219" fill="#ffffff" font-size="14" font-weight="bold">المكونات المادية (Matériel : CPU, RAM, HDD)</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: بدون وجود نظام تشغيل مثبت على الحاسوب، هل يمكن تشغيل برامج المكتبية؟",
+        options: [
+          { text: "لا، لأن نظام التشغيل هو الوسيط الأساسي الذي يشغل البرامج ويدير العتاد", correct: true },
+          { text: "نعم، يمكن تشغيل البرامج مباشرة من القرص الصلب", correct: false },
+          { text: "نعم، يكفي توصيل الفأرة ولوحة المفاتيح", correct: false }
+        ]
+      },
+      {
+        num: 5,
+        titleAr: "مراجعة شاملة وتصنيف أمثلة لأنظمة التشغيل (مختبر التصنيف العملي)",
+        titleFr: "Synthèse et classification pratique d'exemples de systèmes d'exploitation",
+        explanation: "لتحقيق الهدف الإجرائي للدرس، يجب على المتربص أن يميز بدقة بين أمثلة أنظمة التشغيل الشائعة في سوق العمل (MS-DOS, Windows 11, Ubuntu Linux, macOS, Android, iOS, Windows Server, FreeDOS) ويصنف كل نظام حسب: العائلة، نوع الواجهة، نمط المهام، ونمط المستخدمين.",
+        importance: "يُعد هذا التصنيف مهارة قاعدية قبل الانتقال إلى الدروس التطبيقية لتثبيت أنظمة التشغيل وإدارة الملفات والمستخدمين.",
+        svg: `
+          <svg viewBox="0 0 420 250" width="100%">
+            <rect width="420" height="250" rx="12" fill="#ffffff"/>
+            <text x="95" y="28" fill="#1e3a8a" font-size="14" font-weight="bold">معايير بطاقة هوية نظام التشغيل</text>
+            <rect x="24" y="46" width="175" height="82" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="48" y="74" fill="#1e40af" font-size="13" font-weight="bold">1. العائلة (Famille)</text>
+            <text x="36" y="102" fill="#334155" font-size="11">Windows / Linux / Apple / Google</text>
+            <rect x="220" y="46" width="175" height="82" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+            <text x="246" y="74" fill="#15803d" font-size="13" font-weight="bold">2. الواجهة (Interface)</text>
+            <text x="244" y="102" fill="#334155" font-size="11">نصية (CLI) أو رسومية (GUI)</text>
+            <rect x="24" y="144" width="175" height="82" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="46" y="172" fill="#92400e" font-size="13" font-weight="bold">3. المهام (Tâches)</text>
+            <text x="42" y="200" fill="#334155" font-size="11">أحادي أو متعدد المهام</text>
+            <rect x="220" y="144" width="175" height="82" rx="10" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+            <text x="234" y="172" fill="#6b21a8" font-size="13" font-weight="bold">4. المستخدمون (Users)</text>
+            <text x="238" y="200" fill="#334155" font-size="11">أحادي أو متعدد المستخدمين</text>
+          </svg>
+        `,
+        question: "سؤال التحقق: ما هي العائلة التي ينتمي إليها نظام التشغيل Android؟",
+        options: [
+          { text: "عائلة أنظمة الهواتف الذكية (مبني على نواة Linux ومطور من Google)", correct: true },
+          { text: "عائلة Microsoft Windows", correct: false },
+          { text: "عائلة MS-DOS النصية", correct: false }
+        ]
+      }
+    ];
+
+    let selectedOsLabIndex = 0;
+
+    function selectConcept(index) {
+      document.querySelectorAll('.explorer-node').forEach((node, idx) => {
+        node.classList.toggle('active', idx === index);
+      });
+
+      const item = conceptsData[index];
+      const container = document.getElementById('conceptDetailContainer');
+
+      let labHtml = '';
+      if (index === 4) {
+        const osButtons = osExamplesData.map((os, i) => `
+          <button class="os-chip ${i === selectedOsLabIndex ? 'active' : ''}" onclick="selectOsLab(${i})">${os.name}</button>
+        `).join('');
+
+        const activeOs = osExamplesData[selectedOsLabIndex];
+        labHtml = `
+          <div class="os-classifier-lab">
+            <h4 style="color:var(--primary-dark); margin-bottom:10px;">🔬 مختبر التصنيف التفاعلي (انقر على اسم النظام لعرض بطاقته):</h4>
+            <div class="os-chips">${osButtons}</div>
+            <div class="os-specs-panel">
+              <div class="spec-pill"><small>نظام التشغيل</small><strong class="ltr">${activeOs.name}</strong></div>
+              <div class="spec-pill"><small>العائلة / المطور</small><strong>${activeOs.family}</strong></div>
+              <div class="spec-pill"><small>نوع الواجهة</small><strong>${activeOs.interfaceType}</strong></div>
+              <div class="spec-pill"><small>نمط المهام</small><strong>${activeOs.tasks}</strong></div>
+              <div class="spec-pill"><small>نمط المستخدمين</small><strong>${activeOs.users}</strong></div>
+              <div class="spec-pill"><small>مجال الاستخدام</small><strong>${activeOs.usage}</strong></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const optionsHtml = item.options.map((opt, oIdx) => `
+        <button class="mini-opt-btn" onclick="checkMiniConcept(${index}, ${oIdx}, this)">${opt.text}</button>
+      `).join('');
+
+      container.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+          <div>
+            <span class="badge-fr" style="margin-bottom:6px;">Élément ${item.num} / 5</span>
+            <h3 style="font-size:1.4rem; color:var(--primary-dark);">${item.titleAr}</h3>
+            <div class="ltr" style="color:var(--accent); font-weight:700; font-size:1rem;">${item.titleFr}</div>
+          </div>
+        </div>
+
+        <div class="concept-grid">
+          <div>
+            <div class="concept-info-block">
+              <h4>📘 الشرح البيداغوجي المبسط:</h4>
+              <p style="font-size:1.05rem;">${item.explanation}</p>
+            </div>
+            <div class="concept-info-block" style="border-right:4px solid var(--success);">
+              <h4>🛠 الوظيفة الأساسية وأهميتها لعامل الميكرو معلوماتية:</h4>
+              <p style="font-size:1.02rem;">${item.importance}</p>
+            </div>
+            ${labHtml}
+          </div>
+
+          <div>
+            <div class="svg-stage">
+              ${item.svg}
+            </div>
+            <div class="mini-check-box">
+              <strong style="color:var(--primary-dark);">⚡ ${item.question}</strong>
+              <div class="mini-check-options">${optionsHtml}</div>
+              <div id="miniFeedback-${index}" style="margin-top:8px; font-weight:800; font-size:0.95rem;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectOsLab(osIdx) {
+      selectedOsLabIndex = osIdx;
+      selectConcept(4);
+    }
+
+    function checkMiniConcept(cIdx, oIdx, btnEl) {
+      const item = conceptsData[cIdx];
+      const isCorrect = item.options[oIdx].correct;
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.mini-opt-btn').forEach(b => {
+        b.classList.remove('correct', 'wrong');
+      });
+
+      const fb = document.getElementById(`miniFeedback-${cIdx}`);
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        fb.style.color = 'var(--success)';
+        fb.textContent = '✔ إجابة صحيحة! أحسنت.';
+      } else {
+        btnEl.classList.add('wrong');
+        fb.style.color = 'var(--danger)';
+        fb.textContent = '✖ إجابة غير صحيحة، حاول مرة أخرى.';
+      }
+    }
+
+    /* ==========================================================================
+       5. القسم الرابع: أنشطة التقويم التكويني والتلخيص (25 دقيقة)
+       ========================================================================== */
+    function switchEvalTab(tabIdx) {
+      document.querySelectorAll('.eval-tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === tabIdx);
+      });
+      document.querySelectorAll('.eval-panel').forEach((panel, idx) => {
+        panel.classList.toggle('active', idx === tabIdx);
+      });
+    }
+
+    // النشاط 1: التعرف البصري
+    function checkVisualActivity() {
+      const selects = document.querySelectorAll('.visual-select');
+      let correctCount = 0;
+      selects.forEach(sel => {
+        if (sel.value === sel.dataset.correct) {
+          correctCount++;
+          sel.style.borderColor = 'var(--success)';
+          sel.style.background = 'var(--success-bg)';
+        } else {
+          sel.style.borderColor = 'var(--danger)';
+          sel.style.background = 'var(--danger-bg)';
+        }
+      });
+
+      const fb = document.getElementById('visualFeedback');
+      fb.className = 'feedback-banner show ' + (correctCount === selects.length ? 'ok' : 'warn');
+      fb.textContent = `النتيجة: تعرفت بشكل صحيح على ${correctCount} من أصل ${selects.length} عناصر بصرية.`;
+    }
+
+    // النشاط 2: الربط بين العناصر الخمسة ووظائفها
+    const matchingPairs = [
+      { id: "m1", term: "1. التطور التاريخي (CLI ➡ GUI)", def: "الانتقال من كتابة الأوامر النصية (MS-DOS) إلى استخدام النوافذ والأيقونات والفأرة" },
+      { id: "m2", term: "2. عائلات أنظمة التشغيل الحديثة", def: "تصنيف الأنظمة حسب البيئة والشركة المطورة مثل Windows وLinux وmacOS وAndroid وiOS" },
+      { id: "m3", term: "3. تصنيف الأنظمة (المهام والمستخدمون)", def: "التمييز بين النظام أحادي/متعدد المهام وأحادي/متعدد المستخدمين" },
+      { id: "m4", term: "4. نظام التشغيل (Système d'exploitation)", def: "الوسيط الأساسي الذي يدير المعالج والذاكرة والملفات والأجهزة المحيطية" },
+      { id: "m5", term: "5. التصنيف العملي لأمثلة الأنظمة", def: "تحديد هوية 06 أنظمة تشغيل على الأقل وفق عائلتها ونمط عملها دون خطأ" }
+    ];
+
+    function renderMatchingActivity() {
+      const container = document.getElementById('matchingContainer');
+      const shuffledDefs = [...matchingPairs].sort(() => Math.random() - 0.5);
+
+      container.innerHTML = matchingPairs.map(pair => `
+        <div class="match-row">
+          <div class="match-term">${pair.term}</div>
+          <div>
+            <select class="visual-select match-select" data-answer="${pair.id}">
+              <option value="">-- اختر الوظيفة أو التعريف المناسب --</option>
+              ${shuffledDefs.map(d => `<option value="${d.id}">${d.def}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+
+      const fb = document.getElementById('matchingFeedback');
+      fb.className = 'feedback-banner';
+    }
+
+    function checkMatchingActivity() {
+      const selects = document.querySelectorAll('.match-select');
+      let score = 0;
+      selects.forEach(sel => {
+        if (sel.value === sel.dataset.answer) {
+          score++;
+          sel.style.borderColor = 'var(--success)';
+          sel.style.background = 'var(--success-bg)';
+        } else {
+          sel.style.borderColor = 'var(--danger)';
+          sel.style.background = 'var(--danger-bg)';
+        }
+      });
+
+      const fb = document.getElementById('matchingFeedback');
+      fb.className = 'feedback-banner show ' + (score === matchingPairs.length ? 'ok' : 'warn');
+      fb.textContent = `نتيجة الربط: ${score} / ${matchingPairs.length} إجابات صحيحة.`;
+    }
+
+    // النشاط 3: QCM (5 أسئلة)
+    const qcmQuestions = [
+      {
+        q: "1. ما هو نظام التشغيل الذي يمثل حقبة الواجهة النصية (CLI) وأحادي المهمة في بداية الثمانينيات؟",
+        options: ["MS-DOS", "Windows 11", "macOS Sonoma", "Android"],
+        correct: 0,
+        explanation: "نظام MS-DOS (1981) هو أشهر نظام تشغيل يعتمد على سطر الأوامر النصي (CLI) وهو أحادي المهمة وأحادي المستخدم."
+      },
+      {
+        q: "2. ما هو الدور الرئيسي لنظام التشغيل (Système d'Exploitation) في الحاسوب؟",
+        options: [
+          "تبريد المعالج وتغذية الحاسوب بالكهرباء",
+          "العمل كوسيط لإدارة الموارد المادية (Hardware) وتشغيل التطبيقات",
+          "كتابة النصوص وتصميم الجداول فقط",
+          "تصفح الإنترنت دون الحاجة إلى عتاد"
+        ],
+        correct: 1,
+        explanation: "نظام التشغيل هو البرنامج القاعدي الوسيط بين المكونات المادية (CPU, RAM, Disque) والمستخدم والتطبيقات."
+      },
+      {
+        q: "3. أي من الأنظمة التالية ينتمي إلى عائلة الأنظمة مفتوحة المصدر (Open Source) ويُستخدم بكثرة في الخوادم والحواسيب؟",
+        options: ["Ubuntu Linux", "iOS", "Windows 10", "macOS"],
+        correct: 0,
+        explanation: "توزيعة Ubuntu تنتمي إلى عائلة Linux مفتوحة المصدر والمجانية، وهي متعددة المهام ومتعددة المستخدمين."
+      },
+      {
+        q: "4. ماذا يعني أن نظام التشغيل «متعدد المهام» (Multitâche)؟",
+        options: [
+          "يستعمله شخص واحد فقط في اليوم",
+          "يسمح بتشغيل وتنفيذ عدة برامج وتطبيقات في نفس الوقت",
+          "يعمل بدون ذاكرة حية (RAM)",
+          "لا يدعم الواجهات الرسومية"
+        ],
+        correct: 1,
+        explanation: "النظام متعدد المهام (Multitâche) يوزع وقت المعالج والذاكرة لتشغيل عدة برامج في آن واحد (مثل الكتابة والاستماع للصوت والتصفح)."
+      },
+      {
+        q: "5. أي ثنائي يمثل أنظمة التشغيل الأكثر انتشاراً في الهواتف الذكية (Smartphones)؟",
+        options: [
+          "MS-DOS و FreeDOS",
+          "Android و iOS",
+          "Windows Server و Ubuntu Server",
+          "BIOS و UEFI"
+        ],
+        correct: 1,
+        explanation: "نظام Android (من Google) ونظام iOS (من Apple) هما النظامان الرئيسيان للهواتف الذكية والأجهزة اللوحية."
+      }
+    ];
+
+    let qcmAnswersState = [];
+
+    function renderQcm() {
+      qcmAnswersState = new Array(qcmQuestions.length).fill(null);
+      const container = document.getElementById('qcmContainer');
+
+      container.innerHTML = qcmQuestions.map((item, qIdx) => `
+        <div class="qcm-item" id="qcm-card-${qIdx}">
+          <h4>${item.q}</h4>
+          <div class="qcm-options">
+            ${item.options.map((opt, oIdx) => `
+              <button class="qcm-opt" onclick="answerQcm(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="qcm-explanation" id="qcm-exp-${qIdx}">
+            💡 <strong>التفسير البيداغوجي:</strong> ${item.explanation}
+          </div>
+        </div>
+      `).join('');
+
+      updateQcmScore();
+    }
+
+    function answerQcm(qIdx, oIdx, btnEl) {
+      const card = document.getElementById(`qcm-card-${qIdx}`);
+      const buttons = card.querySelectorAll('.qcm-opt');
+      const isCorrect = oIdx === qcmQuestions[qIdx].correct;
+
+      buttons.forEach((b, idx) => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+        if (idx === qcmQuestions[qIdx].correct) {
+          b.classList.add('selected-correct');
+        }
+      });
+
+      if (!isCorrect) {
+        btnEl.classList.add('selected-wrong');
+      }
+
+      qcmAnswersState[qIdx] = isCorrect;
+      document.getElementById(`qcm-exp-${qIdx}`).classList.add('show');
+      updateQcmScore();
+    }
+
+    function updateQcmScore() {
+      const score = qcmAnswersState.filter(v => v === true).length;
+      document.getElementById('qcmScoreDisplay').textContent = `${score} / ${qcmQuestions.length}`;
+      document.getElementById('qcmScore20').textContent = `${score * 4} / 20`;
+    }
+
+    // النشاط 4: الجدول التلخيصي لـ 8 أنظمة تشغيل
+    function renderOsSummaryTable() {
+      const tbody = document.getElementById('osSummaryTableBody');
+      tbody.innerHTML = osExamplesData.map((os, idx) => `
+        <tr>
+          <td><strong>0${idx + 1}</strong></td>
+          <td class="ltr" style="font-weight:900; color:var(--primary-dark);">${os.name}</td>
+          <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">${os.family}</span></td>
+          <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">${os.interfaceType}</span></td>
+          <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">${os.tasks}</span></td>
+          <td><span class="masked-cell" onclick="this.classList.toggle('revealed')">${os.users}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleAllTableAnswers(reveal) {
+      document.querySelectorAll('.masked-cell').forEach(cell => {
+        cell.classList.toggle('revealed', reveal);
+      });
+    }
+
+    /* ==========================================================================
+       6. التهيئة الأولية عند تحميل الصفحة
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerUI();
+      selectConcept(0);
+      renderMatchingActivity();
+      renderQcm();
+      renderOsSummaryTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

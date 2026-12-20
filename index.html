@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة الدروس التفاعلية – عامل في الميكرو معلوماتية</title>
+<link rel="stylesheet" href="assets/css/portal.css">
+</head>
+<body>
+<a class="skip" href="#viewer">تخطَّ إلى الدرس</a>
+<header class="top">
+  <div class="brand"><h1 id="siteTitle">بوابة الدروس التفاعلية</h1><p id="siteSub"></p></div>
+  <div class="prog" role="progressbar" aria-label="تقدّم المتربص" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span id="progTxt">0٪</span><i><b id="progBar"></b></i>
+  </div>
+  <div class="tools">
+    <button id="menuBtn" type="button" aria-controls="side" aria-expanded="false">☰ الدروس</button>
+    <button id="themeBtn" type="button" title="تبديل السمة: تلقائي / نهاري / ليلي / تباين عالٍ"></button>
+    <button id="genBtn" type="button">+ درس جديد</button>
+    <button id="resetBtn" type="button">تصفير التقدم</button>
+  </div>
+</header>
+<div class="layout">
+  <aside id="side">
+    <input type="search" id="q" placeholder="ابحث عن درس…  ( / )" aria-label="بحث في الدروس" autocomplete="off">
+    <div id="chips" role="group" aria-label="تصفية حسب المقياس"></div>
+    <nav id="list" aria-label="فهرس الدروس"></nav>
+  </aside>
+  <main id="viewer" tabindex="-1">
+    <div id="bar" role="toolbar" aria-label="أدوات الدرس" hidden>
+      <strong id="curTitle"></strong>
+      <span class="grow"></span>
+      <button id="prevBtn" type="button" title="الدرس السابق ( [ )">▶ السابق</button>
+      <button id="nextBtn" type="button" title="الدرس التالي ( ] )">التالي ◀</button>
+      <button id="doneBtn" type="button" aria-pressed="false" title="إتمام الدرس ( c )">☐ أتممت الدرس</button>
+      <button id="fsBtn" type="button" title="ملء الشاشة ( f )">⛶ ملء الشاشة</button>
+      <button id="printBtn" type="button" title="طباعة A4">🖨 طباعة</button>
+      <a id="openBtn" class="btn" target="_blank" rel="noopener">↗ فتح مستقل</a>
+    </div>
+    <div id="stage"><div class="msg"><h2>اختر درساً من الفهرس</h2><p>يُحفظ تقدّمك في هذا المتصفح تلقائياً. اختصارات: <kbd>/</kbd> بحث، <kbd>[</kbd> <kbd>]</kbd> تنقّل، <kbd>f</kbd> ملء الشاشة، <kbd>c</kbd> إتمام.</p></div></div>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="gf" method="dialog">
+    <h2 id="dlgT">توليد JSON لدرس جديد</h2>
+    <label>المقياس <select name="module"></select></label>
+    <label>المعرّف (لاتيني بلا فراغات) <input name="id" required pattern="[a-z0-9\-]+" placeholder="mq01-bios-setup"></label>
+    <label>العنوان بالعربية <input name="title" required></label>
+    <label>العنوان بالفرنسية <input name="titleFr"></label>
+    <label>مسار الملف <input name="file" required dir="ltr" placeholder="lessons/mq01/07-bios.html"></label>
+    <label>الترتيب <input name="seq" type="number" min="1"></label>
+    <label>الهدف الوسيط (OPI) <input name="opi" dir="ltr" placeholder="OPI 2"></label>
+    <label>المدة <input name="duration" placeholder="120 د"></label>
+    <label>كلمات مفتاحية (بفاصلة) <input name="tags"></label>
+    <label>الحالة <select name="status"><option value="ready">جاهز</option><option value="draft">قيد الإعداد</option></select></label>
+    <p id="hint" class="hint"></p>
+    <textarea id="out" readonly rows="10" dir="ltr" aria-label="ناتج JSON"></textarea>
+    <div class="row"><button type="button" id="copyBtn">نسخ إلى الحافظة</button><button value="close">إغلاق</button></div>
+  </form>
+</dialog>
+<script src="assets/js/portal.js"></script>
+</body>
+</html>

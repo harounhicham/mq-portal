@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MQ 0X – عنوان الدرس</title>
+<style>
+:root{--ink:#12303f;--bg:#f4f6f3;--card:#fff;--line:#cfd8d3;--acc:#0b7a68;--on:#fff;--bad:#a42626;--f:Cairo,"Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:400 1.05rem/1.8 var(--f);background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body>header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;padding:.6rem 1.2rem;background:var(--ink);color:#fff}
+body>header h1{margin:0;font-size:1.1rem;flex:1}
+.tabs{display:flex;gap:.3rem}
+button{font:inherit;padding:.35rem .9rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+main{max-width:64rem;margin:0 auto;padding:1.2rem}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.2rem;margin:1rem 0}
+svg{width:100%;height:auto;max-height:22rem}
+.hot{cursor:pointer;fill:#dcebe6;stroke:var(--acc);stroke-width:2}
+.hot:hover,.hot:focus,.hot[aria-pressed=true]{fill:var(--acc)}
+.opt{display:block;width:100%;text-align:start;margin:.4rem 0}
+.opt.ok{background:var(--acc);color:var(--on)}.opt.no{border-color:var(--bad);color:var(--bad)}
+@media(max-width:40rem){body>header{position:static}}
+</style>
+<link rel="stylesheet" href="../assets/css/lesson-common.css">
+</head>
+<body>
+<header>
+  <h1>عنوان الدرس <small>· MQ 0X</small></h1>
+  <nav class="tabs" role="tablist" aria-label="مراحل الدرس">
+    <button role="tab" id="t0" aria-controls="p0" aria-selected="true">1. الانطلاق</button>
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">2. الاستكشاف</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">3. التقويم</button>
+  </nav>
+</header>
+<main>
+  <section id="p0" role="tabpanel" aria-labelledby="t0">
+    <div class="card"><h2>الهدف الإجرائي</h2><p>أن يتمكن المتربص من … في مدة … دون أخطاء.</p></div>
+  </section>
+  <section id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <div class="card">
+      <svg viewBox="0 0 400 180" role="group" aria-label="مخطط تفاعلي">
+        <rect x="10" y="10" width="380" height="160" rx="10" fill="none" stroke="#12303f" stroke-width="2"/>
+        <rect class="hot" tabindex="0" role="button" aria-pressed="false" data-i="0" x="30" y="30" width="150" height="120" rx="6"/>
+        <rect class="hot" tabindex="0" role="button" aria-pressed="false" data-i="1" x="220" y="30" width="150" height="120" rx="6"/>
+      </svg>
+      <p id="info" aria-live="polite">اختر منطقة من المخطط لعرض شرحها.</p>
+    </div>
+  </section>
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="card"><h2>سؤال تقويمي</h2><p id="qs"></p><div id="opts"></div><p id="fb" aria-live="polite"></p></div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const tabs = $$('[role=tab]');
+  function go(i) {
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; $('#p' + k).hidden = k !== i; });
+    tabs[i].focus();
+  }
+  tabs.forEach((t, i) => {
+    t.onclick = () => go(i);
+    t.onkeydown = e => { const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d) go((i + d + tabs.length) % tabs.length); };
+  });
+  const INFO = ['شرح المنطقة الأولى.', 'شرح المنطقة الثانية.'];
+  $$('.hot').forEach(h => {
+    const show = () => { $$('.hot').forEach(x => x.setAttribute('aria-pressed', x === h)); $('#info').textContent = INFO[+h.dataset.i]; };
+    h.onclick = show; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } };
+  });
+  const Q = { q: 'نص السؤال؟', o: ['خيار صحيح', 'خيار خاطئ ١', 'خيار خاطئ ٢'], a: 0 };
+  $('#qs').textContent = Q.q;
+  Q.o.forEach((t, i) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.textContent = t;
+    b.onclick = () => { $$('.opt').forEach(x => x.classList.remove('ok', 'no')); b.classList.add(i === Q.a ? 'ok' : 'no'); $('#fb').textContent = i === Q.a ? 'إجابة صحيحة ✓' : 'حاول مرة أخرى.'; };
+    $('#opts').appendChild(b);
+  });
+})();
+</script>
+<script src="../assets/js/lesson-common.js"></script>
+</body>
+</html>

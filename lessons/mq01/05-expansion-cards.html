@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 01 – الدرس 06 | تركيب بطاقات التوسعة والموصلات الداخلية للوحة الأم</title>
+  <style>
+    /* ==========================================================================
+       1. المتغيرات اللونية والتصميم العام (تباين عالٍ مريح للعرض على Data Show)
+       ========================================================================== */
+    :root {
+      --blue-deep: #0F4C81;
+      --blue-mid: #1D6FA5;
+      --blue-dark: #0A3256;
+      --blue-soft: #E6F1FA;
+      --bg-page: #F4F7FA;
+      --white: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow-sm: 0 2px 8px rgba(15, 76, 129, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 76, 129, 0.12);
+      --shadow-lg: 0 16px 36px rgba(15, 76, 129, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .fr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #F59E0B;
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. الشريط العلوي الثابت (مؤشر المرحلة، المؤقت، ملء الشاشة، شريط التقدم)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-dark));
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      border-bottom: 3px solid #38BDF8;
+    }
+
+    .topbar-row {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      background: #F59E0B;
+      color: #0F172A;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .step-indicator {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .timer-display {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      min-width: 78px;
+      text-align: center;
+      color: #FDE047;
+      direction: ltr;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .btn-tool:hover {
+      background: var(--blue-mid);
+      transform: translateY(-1px);
+    }
+
+    .nav-tabs {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 4px 20px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: var(--white);
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--blue-deep);
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38BDF8, #FDE047);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. الحاوية الرئيسية والأقسام
+       ========================================================================== */
+    .container {
+      max-width: 1380px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--blue-soft);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--blue-deep);
+    }
+
+    .duration-pill {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      border: 1px solid #93C5FD;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       4. الأزرار وصناديق الإجابات
+       ========================================================================== */
+    .btn-primary {
+      background: var(--blue-mid);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-deep);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--blue-deep);
+      border: 2px solid var(--blue-deep);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-soft);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .reveal-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: var(--green-soft);
+      border: 1px solid #86EFAC;
+      border-right: 5px solid var(--green);
+      border-radius: var(--radius-sm);
+      color: #14532D;
+      font-weight: 700;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .reveal-box.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. القسم الأول: واجهة الاستقبال
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 2px solid #93C5FD;
+      text-align: center;
+      padding: 40px 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .institution-banner {
+      display: inline-block;
+      background: var(--blue-deep);
+      color: var(--white);
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      background: var(--blue-mid);
+      color: var(--white);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .hero-badge.outline {
+      background: var(--white);
+      color: var(--blue-deep);
+      border: 2px solid var(--blue-deep);
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 900;
+      color: var(--blue-deep);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      text-align: right;
+      margin-bottom: 32px;
+    }
+
+    .meta-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--blue-mid);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--blue-mid), var(--blue-deep));
+      color: var(--white);
+      border-radius: 999px;
+      padding: 16px 40px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(15, 76, 129, 0.32);
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(15, 76, 129, 0.42);
+    }
+
+    /* ==========================================================================
+       6. القسم الثاني: التمهيد والانطلاق (30 دقيقة)
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .opening-box {
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+      color: var(--white);
+      padding: 22px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .problem-box {
+      background: var(--amber-soft);
+      border: 1px solid #FCD34D;
+      border-right: 6px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .svg-frame {
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .q-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .q-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       7. القسم الثالث: العرض والاستكشاف التفاعلي (75 دقيقة)
+       ========================================================================== */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subtab-btn {
+      flex: 1 1 220px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--blue-deep);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .subtab-btn.active {
+      background: var(--blue-deep);
+      color: var(--white);
+      border-color: var(--blue-deep);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subpanel {
+      display: none;
+    }
+
+    .subpanel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .element-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .el-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .el-pill.active {
+      background: var(--blue-mid);
+      color: var(--white);
+      border-color: var(--blue-mid);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      background: var(--white);
+      border: 2px solid #93C5FD;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      align-items: start;
+    }
+
+    .info-block {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .info-block h4 {
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    /* Interactive Motherboard Explorer */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .hotspot {
+      cursor: pointer;
+    }
+
+    .hotspot rect.hs-area {
+      fill: transparent;
+      stroke: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .hotspot:hover rect.hs-area,
+    .hotspot.active rect.hs-area {
+      stroke: #F59E0B;
+      stroke-width: 3;
+      fill: rgba(245, 158, 11, 0.2);
+    }
+
+    .hotspot circle.hs-dot {
+      fill: #F59E0B;
+      stroke: #FFFFFF;
+      stroke-width: 2;
+    }
+
+    .hotspot.active circle.hs-dot {
+      fill: #15803D;
+    }
+
+    .explorer-info {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-mid);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      min-height: 320px;
+    }
+
+    /* ==========================================================================
+       8. القسم الرابع: التقويم التكويني والتلخيص (15 دقيقة)
+       ========================================================================== */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .vis-card {
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .vis-card select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      background: var(--white);
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .fb-ok {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .fb-err {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-item {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .match-item:hover {
+      border-color: var(--blue-mid);
+      background: var(--blue-soft);
+    }
+
+    .match-item.selected {
+      border-color: var(--blue-mid);
+      background: #DBEAFE;
+      box-shadow: 0 0 0 3px rgba(29, 111, 165, 0.25);
+    }
+
+    .match-item.matched {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #14532D;
+      cursor: default;
+    }
+
+    .match-item.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .quiz-score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--blue-deep);
+      color: var(--white);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .quiz-q {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-opt {
+      text-align: right;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--blue-mid);
+      background: var(--blue-soft);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #14532D;
+    }
+
+    .quiz-opt.incorrect {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .quiz-exp {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--blue-soft);
+      border-right: 4px solid var(--blue-mid);
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    .quiz-exp.show {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-deep);
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .blur-cell {
+      cursor: pointer;
+      transition: filter 0.3s ease;
+    }
+
+    .blur-cell.hidden-ans {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    .section-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-2,
+      .detail-grid,
+      .explorer-grid,
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       الشريط العلوي الثابت
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-badge fr">MQ 01 • درس 06</span>
+        <span>تركيب بطاقات التوسعة والموصلات الداخلية للوحة الأم</span>
+      </div>
+
+      <div class="step-indicator" id="stepIndicator">المرحلة 1 / 4 : واجهة الاستقبال</div>
+
+      <div class="toolbar-controls">
+        <div class="timer-box" title="المؤقت التنازلي للحصة (120 دقيقة)">
+          <span class="timer-display" id="timerDisplay">120:00</span>
+          <button class="btn-tool" id="timerToggleBtn" onclick="toggleTimer()">▶ تشغيل</button>
+          <button class="btn-tool" onclick="resetTimer()">↺ إعادة</button>
+        </div>
+        <button class="btn-tool" onclick="toggleFullscreen()" title="وضع ملء الشاشة لجهاز العرض Data Show">⛶ ملء الشاشة</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="أقسام الدرس">
+      <button class="nav-tab active" onclick="goToSection(0)">1. الاستقبال</button>
+      <button class="nav-tab" onclick="goToSection(1)">2. التمهيد والانطلاق (30 د)</button>
+      <button class="nav-tab" onclick="goToSection(2)">3. العرض والاستكشاف (75 د)</button>
+      <button class="nav-tab" onclick="goToSection(3)">4. التقويم والتلخيص (15 د)</button>
+    </nav>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ====================================================================
+         القسم 1: واجهة الاستقبال
+         ==================================================================== -->
+    <section class="section active" id="sec-0">
+      <div class="card hero-card">
+        <div class="institution-banner">
+          الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين<br />
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+
+        <div class="hero-badges">
+          <span class="hero-badge">المقياس: MQ 01 – تثبيت وتهيئة عتاد الإعلام الآلي</span>
+          <span class="hero-badge outline">رقم الدرس: 06</span>
+        </div>
+
+        <h1 class="hero-title">تركيب بطاقات التوسعة والموصلات الداخلية للوحة الأم</h1>
+        <p class="hero-subtitle fr">Installation des cartes d'extension (PCIe) et connecteurs internes de la carte mère</p>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">التخصص</div>
+            <div class="meta-value">عامل في الميكرو معلوماتية</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">المقياس</div>
+            <div class="meta-value"><span class="fr">MQ 01</span> – تثبيت وتهيئة عتاد الإعلام الآلي</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الغرض الوسيطي</div>
+            <div class="meta-value"><span class="fr">OPI 1.5</span> : تجميع المكونات المادية للوحدة المركزية لحاسوب مكتبي</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الهدف الإجرائي العملي</div>
+            <div class="meta-value">[غير محدد]</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الأستاذ المكوّن</div>
+            <div class="meta-value">هشام هارون</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">المدة الإجمالية وتوزيعها</div>
+            <div class="meta-value">120 دقيقة (30د تمهيد + 75د عرض + 15د تقويم)</div>
+          </div>
+        </div>
+
+        <button class="btn-cta" onclick="goToSection(1)">
+          <span>ابدأ الدرس</span>
+          <span>←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم 2: التمهيد والانطلاق (30 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-1">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">التمهيد والانطلاق (<span class="fr">Introduction</span>)</h2>
+          <span class="duration-pill">المدة: 30 دقيقة</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="opening-box">
+              <div style="font-size:0.95rem; opacity:0.9; margin-bottom:6px;">❓ السؤال الافتتاحي</div>
+              <p style="font-size:1.28rem; font-weight:800; line-height:1.55;">
+                كيف نختار شق التوسعة المناسب لبطاقة الشاشة (<span class="fr">GPU</span>) مقارنة ببطاقة الشبكة (<span class="fr">NIC</span>) على اللوحة الأم؟
+              </p>
+            </div>
+
+            <div class="problem-box">
+              <h3 style="color:var(--amber); margin-bottom:8px;">⚠️ وضعية مشكلة</h3>
+              <p>
+                بعد تثبيت اللوحة الأم والمعالج والذاكرة الحية داخل العلبة، طُلب من متربص تركيب بطاقة شاشة قوية (<span class="fr">GPU</span>) وبطاقة شبكة إضافية (<span class="fr">NIC</span>)، ثم توصيل منافذ <span class="fr">USB</span> والصوت في واجهة العلبة الأمامية. لاحظ المتربص وجود عدة شقوق بأطوال مختلفة وموصلات صغيرة متعددة الحواف في أسفل اللوحة الأم.
+                <br /><strong>كيف يميز بينها لضمان تركيب صحيح وآمن دون إتلاف الدبابيس (<span class="fr">Pins</span>)؟</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="svg-frame" aria-label="رسم توضيحي للوحة الأم وشقوق PCIe والموصلات الداخلية">
+            <svg viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg">
+              <rect width="460" height="320" rx="12" fill="#F1F5F9"/>
+              <text x="230" y="24" text-anchor="middle" fill="#0F4C81" font-size="14" font-weight="bold">مخطط اللوحة الأم: شقوق PCIe والموصلات الداخلية</text>
+              <!-- Motherboard PCB -->
+              <rect x="30" y="38" width="400" height="255" rx="10" fill="#0F4C81" stroke="#0A3256" stroke-width="3"/>
+              <!-- CPU & RAM -->
+              <rect x="120" y="55" width="90" height="80" rx="6" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+              <text x="165" y="100" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="bold">CPU</text>
+              <rect x="260" y="55" width="12" height="90" fill="#38BDF8"/>
+              <rect x="280" y="55" width="12" height="90" fill="#38BDF8"/>
+              <rect x="300" y="55" width="12" height="90" fill="#38BDF8"/>
+              <rect x="320" y="55" width="12" height="90" fill="#38BDF8"/>
+              <!-- PCIe Slots -->
+              <rect x="65" y="168" width="195" height="16" rx="3" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+              <text x="272" y="181" fill="#FDE047" font-size="11" font-weight="bold">PCIe x16 (GPU)</text>
+              <rect x="65" y="200" width="90" height="12" rx="2" fill="#94A3B8"/>
+              <text x="166" y="210" fill="#E2E8F0" font-size="11" font-weight="bold">PCIe x4</text>
+              <rect x="65" y="226" width="46" height="12" rx="2" fill="#CBD5E1"/>
+              <text x="122" y="236" fill="#E2E8F0" font-size="11" font-weight="bold">PCIe x1 (NIC / Audio)</text>
+              <!-- Internal Connectors Bottom -->
+              <rect x="65" y="262" width="46" height="16" rx="2" fill="#15803D"/>
+              <text x="88" y="308" text-anchor="middle" fill="#0F4C81" font-size="10" font-weight="bold">HD Audio</text>
+              <rect x="135" y="262" width="52" height="16" rx="2" fill="#1D6FA5"/>
+              <text x="161" y="308" text-anchor="middle" fill="#0F4C81" font-size="10" font-weight="bold">USB 2.0</text>
+              <rect x="215" y="262" width="66" height="16" rx="2" fill="#2563EB"/>
+              <text x="248" y="308" text-anchor="middle" fill="#0F4C81" font-size="10" font-weight="bold">USB 3.0</text>
+              <rect x="315" y="262" width="48" height="16" rx="2" fill="#B45309"/>
+              <text x="339" y="308" text-anchor="middle" fill="#0F4C81" font-size="10" font-weight="bold">SYS_FAN</text>
+            </svg>
+          </div>
+        </div>
+
+        <h3 style="color:var(--blue-deep); margin:18px 0 12px;">أسئلة استكشافية موجهة للمتربصين</h3>
+
+        <div class="q-item">
+          <div class="q-title">1. لماذا يُعد شق <span class="fr">PCIe x16</span> هو الأطول بين شقوق التوسعة على اللوحة الأم؟</div>
+          <button class="btn-primary" onclick="toggleReveal('intro-r1')">إظهار الإجابة</button>
+          <div class="reveal-box" id="intro-r1">
+            لأنه يضم 16 مساراً لنقل البيانات (<span class="fr">16 lignes PCIe</span>) لتوفير عرض نطاق ترددي عالٍ جداً تحتاجه بطاقة الشاشة (<span class="fr">GPU</span>) لمعالجة الرسوميات بسرعة.
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-title">2. ما الفرق بين موصل <span class="fr">USB 2.0</span> وموصل <span class="fr">USB 3.0</span> الداخليين على اللوحة الأم؟</div>
+          <button class="btn-primary" onclick="toggleReveal('intro-r2')">إظهار الإجابة</button>
+          <div class="reveal-box" id="intro-r2">
+            موصل <span class="fr">USB 2.0</span> أصغر ويحتوي على 9 دبابيس، أما موصل <span class="fr">USB 3.0</span> فأكبر حجماً (19 دبوساً) وغالباً ما يكون باللون الأزرق ويمتلك غلافاً بلاستيكياً مع دليل توجيه (<span class="fr">Détrompeur</span>).
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-title">3. ماذا يحدث إذا لم نوصل كابل التغذية الإضافي <span class="fr">PCIe Power</span> ببطاقة الشاشة الحديثة؟</div>
+          <button class="btn-primary" onclick="toggleReveal('intro-r3')">إظهار الإجابة</button>
+          <div class="reveal-box" id="intro-r3">
+            لن تحصل البطاقة على الطاقة الكافية للتشغيل (الشق يعطي فقط 75W كحد أقصى)، وبالتالي لن تظهر الصورة على الشاشة أو تظهر رسالة خطأ تطلب توصيل كابل الطاقة.
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(0)">→ السابق: واجهة الاستقبال</button>
+          <button class="btn-primary" onclick="goToSection(2)">التالي: العرض والاستكشاف التفاعلي (75 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم 3: العرض والتطبيق الجزئي (75 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-2">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">العرض والتطبيق الجزئي (<span class="fr">Présentation & Exploration</span>)</h2>
+          <span class="duration-pill">المدة: 75 دقيقة</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="sub-btn-cards" onclick="switchSec3('cards')">
+            أولاً: البطاقات التعليمية التفاعلية (5 عناصر)
+          </button>
+          <button class="subtab-btn" id="sub-btn-explorer" onclick="switchSec3('explorer')">
+            ثانياً: الاستكشاف التفاعلي للوحة الأم
+          </button>
+        </div>
+
+        <!-- البطاقات الخمس -->
+        <div class="subpanel active" id="sec3-cards">
+          <div class="element-pills" id="elementPills"></div>
+          <div class="detail-grid" id="elementDetail"></div>
+        </div>
+
+        <!-- منطقة الاستكشاف التفاعلي -->
+        <div class="subpanel" id="sec3-explorer">
+          <p style="font-weight:800; color:var(--blue-deep); margin-bottom:14px;">
+            انقر على أي منطقة ملوّنة أو نقطة مرقمة داخل مخطط اللوحة الأم لعرض البطاقة التقنية للمكوّن:
+          </p>
+          <div class="explorer-grid">
+            <div class="svg-frame" style="padding:10px;">
+              <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="20" width="560" height="380" rx="14" fill="#0F4C81" stroke="#0A3256" stroke-width="4"/>
+                <!-- Rear IO -->
+                <rect x="20" y="45" width="38" height="170" fill="#64748B"/>
+                <!-- CPU -->
+                <rect x="135" y="65" width="120" height="110" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
+                <text x="195" y="125" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="bold">CPU</text>
+                <!-- RAM -->
+                <rect x="330" y="55" width="16" height="145" fill="#38BDF8"/>
+                <rect x="355" y="55" width="16" height="145" fill="#38BDF8"/>
+                <rect x="380" y="55" width="16" height="145" fill="#38BDF8"/>
+                <rect x="405" y="55" width="16" height="145" fill="#38BDF8"/>
+                <!-- ATX 24-pin Power (Right) -->
+                <g class="hotspot" data-hid="power" onclick="selectHotspot('power')">
+                  <rect class="hs-area" x="495" y="65" width="42" height="130" rx="4"/>
+                  <rect x="502" y="72" width="28" height="116" rx="3" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+                  <circle class="hs-dot" cx="516" cy="130" r="11"/>
+                  <text x="516" y="135" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">P</text>
+                </g>
+                <!-- PCIe x16 -->
+                <g class="hotspot active" data-hid="pcie16" onclick="selectHotspot('pcie16')">
+                  <rect class="hs-area" x="95" y="218" width="275" height="32" rx="4"/>
+                  <rect x="102" y="224" width="260" height="20" rx="3" fill="#F59E0B" stroke="#fff" stroke-width="1.5"/>
+                  <circle class="hs-dot" cx="348" cy="234" r="11"/>
+                  <text x="348" y="239" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">1</text>
+                  <text x="215" y="238" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="bold">PCIe x16 (GPU)</text>
+                </g>
+                <!-- PCIe x1 -->
+                <g class="hotspot" data-hid="pcie1" onclick="selectHotspot('pcie1')">
+                  <rect class="hs-area" x="95" y="270" width="120" height="28" rx="4"/>
+                  <rect x="102" y="276" width="85" height="16" rx="3" fill="#CBD5E1"/>
+                  <circle class="hs-dot" cx="200" cy="284" r="11"/>
+                  <text x="200" y="289" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">2</text>
+                  <text x="144" y="288" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="bold">PCIe x1</text>
+                </g>
+                <!-- HD Audio -->
+                <g class="hotspot" data-hid="audio" onclick="selectHotspot('audio')">
+                  <rect class="hs-area" x="55" y="340" width="90" height="36" rx="4"/>
+                  <rect x="62" y="348" width="76" height="22" rx="3" fill="#15803D"/>
+                  <text x="100" y="363" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HD Audio</text>
+                </g>
+                <!-- USB 2.0 -->
+                <g class="hotspot" data-hid="usb2" onclick="selectHotspot('usb2')">
+                  <rect class="hs-area" x="165" y="340" width="90" height="36" rx="4"/>
+                  <rect x="172" y="348" width="76" height="22" rx="3" fill="#0284C7"/>
+                  <text x="210" y="363" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">USB 2.0</text>
+                </g>
+                <!-- USB 3.0 -->
+                <g class="hotspot" data-hid="usb3" onclick="selectHotspot('usb3')">
+                  <rect class="hs-area" x="280" y="340" width="110" height="36" rx="4"/>
+                  <rect x="288" y="348" width="94" height="22" rx="3" fill="#2563EB"/>
+                  <text x="335" y="363" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">USB 3.0</text>
+                </g>
+                <!-- SYS_FAN -->
+                <g class="hotspot" data-hid="fan" onclick="selectHotspot('fan')">
+                  <rect class="hs-area" x="425" y="340" width="100" height="36" rx="4"/>
+                  <rect x="433" y="348" width="84" height="22" rx="3" fill="#B45309"/>
+                  <text x="475" y="363" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">SYS_FAN</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="explorer-info" id="explorerInfo"></div>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(1)">→ السابق: التمهيد والانطلاق (30 د)</button>
+          <button class="btn-primary" onclick="goToSection(3)">التالي: التقويم التكويني والتلخيص (15 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم 4: التقويم التكويني والتلخيص (15 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-3">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">التقويم التكويني والتلخيص (<span class="fr">Évaluation & Synthèse</span>)</h2>
+          <span class="duration-pill">المدة: 15 دقيقة</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="ev-btn-1" onclick="switchEval(1)">1. التعرف البصري</button>
+          <button class="subtab-btn" id="ev-btn-2" onclick="switchEval(2)">2. الربط بين العنصر ووظيفته</button>
+          <button class="subtab-btn" id="ev-btn-3" onclick="switchEval(3)">3. اختبار QCM (5 أسئلة)</button>
+          <button class="subtab-btn" id="ev-btn-4" onclick="switchEval(4)">4. الجدول التلخيصي</button>
+        </div>
+
+        <!-- النشاط 1: التعرف البصري -->
+        <div class="subpanel active" id="ev-panel-1">
+          <p style="font-weight:800; color:var(--blue-deep); margin-bottom:14px;">
+            اختر الاسم الصحيح لكل رسم توضيحي من القائمة للحصول على تصحيح فوري:
+          </p>
+          <div class="visual-grid" id="visualGrid"></div>
+        </div>
+
+        <!-- النشاط 2: الربط -->
+        <div class="subpanel" id="ev-panel-2">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <p style="font-weight:800; color:var(--blue-deep);">
+              انقر على عنصر من العمود الأيمن ثم انقر على وظيفته الصحيحة من العمود الأيسر:
+            </p>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <strong id="matchScore" style="color:var(--blue-mid);">النتيجة: 0 / 5</strong>
+              <button class="btn-secondary" onclick="initMatching()">↺ إعادة النشاط</button>
+            </div>
+          </div>
+          <div class="match-grid">
+            <div class="match-col" id="matchRight"></div>
+            <div class="match-col" id="matchLeft"></div>
+          </div>
+        </div>
+
+        <!-- النشاط 3: QCM -->
+        <div class="subpanel" id="ev-panel-3">
+          <div class="quiz-score-bar">
+            <span id="quizScore">النتيجة الحالية: 0 / 5</span>
+            <button class="btn-primary" style="background:#F59E0B; color:#0F172A;" onclick="initQuiz()">↺ إعادة الاختبار</button>
+          </div>
+          <div id="quizContainer"></div>
+        </div>
+
+        <!-- النشاط 4: الجدول التلخيصي -->
+        <div class="subpanel" id="ev-panel-4">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <p style="font-weight:800; color:var(--blue-deep);">
+              انقر على أي خلية مظللة لإظهارها، أو استخدم الزر لإظهار/إخفاء جميع الإجابات للمراجعة الجماعية:
+            </p>
+            <button class="btn-primary" onclick="toggleTableAnswers()">إظهار / إخفاء الإجابات</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العنصر (العربية)</th>
+                  <th class="fr">Terme technique (FR)</th>
+                  <th>الوظيفة الأساسية</th>
+                  <th>أهم قاعدة عملية</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(2)">→ السابق: العرض والاستكشاف التفاعلي (75 د)</button>
+          <button class="btn-success" onclick="goToSection(0)">↺ العودة إلى واجهة الاستقبال</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       بيانات العناصر الخمسة (مع رسوم SVG مخصصة)
+       ======================================================================== */
+    const LESSON_ELEMENTS = [
+      {
+        num: 1,
+        titleAr: "شقوق PCI Express (PCIe x16, PCIe x4, PCIe x1) وعرض النطاق",
+        titleFr: "Slots PCIe et bande passante",
+        explanation: "تُستخدم شقوق PCI Express لتركيب بطاقات التوسعة على اللوحة الأم. كلما زاد طول الشق زاد عدد مسارات البيانات (x1 ثم x4 ثم x16) وبالتالي يزداد عرض النطاق الترددي والسرعة.",
+        importance: "يُخصص الشق الأطول PCIe x16 لبطاقة الشاشة (GPU) لأنها تحتاج أكبر سرعة نقل، بينما تكفي الشقوق الأصغر (x1 أو x4) لبطاقات الشبكة والصوت.",
+        tip: "يمكن أحياناً تركيب بطاقة قصيرة (x1) داخل شق طويل (x16) وتعمل بشكل سليم، لكن العكس غير ممكن.",
+        checkQ: "أي شق PCIe يمتلك أكبر عرض نطاق ترددي لنقل البيانات؟",
+        checkA: "شق PCIe x16 لأنه يحتوي على 16 مساراً لنقل البيانات.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0F4C81" font-size="13" font-weight="bold">Comparaison des slots PCI Express</text>
+            <g transform="translate(35, 50)">
+              <rect x="0" y="0" width="275" height="26" rx="4" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+              <text x="325" y="18" fill="#0F172A" font-size="13" font-weight="bold">PCIe x16</text>
+            </g>
+            <g transform="translate(35, 98)">
+              <rect x="0" y="0" width="125" height="22" rx="4" fill="#1D6FA5" stroke="#0F4C81" stroke-width="2"/>
+              <text x="175" y="16" fill="#0F172A" font-size="13" font-weight="bold">PCIe x4</text>
+            </g>
+            <g transform="translate(35, 142)">
+              <rect x="0" y="0" width="60" height="22" rx="4" fill="#64748B" stroke="#334155" stroke-width="2"/>
+              <text x="115" y="16" fill="#0F172A" font-size="13" font-weight="bold">PCIe x1</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        num: 2,
+        titleAr: "أنواع بطاقات التوسعة (بطاقة الشاشة GPU، بطاقة الشبكة NIC، بطاقة الصوت)",
+        titleFr: "Cartes d'extension (GPU, NIC, Audio)",
+        explanation: "تُضاف بطاقات التوسعة لتعزيز قدرات الحاسوب أو إضافة منافذ جديدة غير متوفرة أو معطلة في اللوحة الأم.",
+        importance: "تعالج بطاقة الشاشة (GPU) الصور والألعاب والتصميم، وتوفر بطاقة الشبكة (NIC) اتصال Ethernet أو Wi-Fi، وتحسّن بطاقة الصوت جودة الإخراج الصوتي.",
+        tip: "تأكد دائماً من توافق البطاقة مع حجم العلبة (طول البطاقة) وقدرة مزود الطاقة.",
+        checkQ: "ما دور بطاقة التوسعة المسماة NIC؟",
+        checkA: "توفير اتصال الشبكة (Ethernet سلكي أو Wi-Fi لاسلكي).",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0F4C81" font-size="13" font-weight="bold">أنواع بطاقات التوسعة الأساسية</text>
+            <!-- GPU -->
+            <rect x="25" y="50" width="165" height="90" rx="8" fill="#0F4C81"/>
+            <circle cx="72" cy="95" r="24" fill="#334155" stroke="#38BDF8" stroke-width="2"/>
+            <circle cx="142" cy="95" r="24" fill="#334155" stroke="#38BDF8" stroke-width="2"/>
+            <text x="107" y="160" text-anchor="middle" fill="#0F4C81" font-size="12" font-weight="bold">GPU (بطاقة الشاشة)</text>
+            <!-- NIC -->
+            <rect x="215" y="65" width="85" height="62" rx="6" fill="#15803D"/>
+            <text x="257" y="100" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">NIC</text>
+            <text x="257" y="160" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">بطاقة الشبكة</text>
+            <!-- Audio -->
+            <rect x="315" y="65" width="80" height="62" rx="6" fill="#B45309"/>
+            <text x="355" y="100" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Audio</text>
+            <text x="355" y="160" text-anchor="middle" fill="#B45309" font-size="11" font-weight="bold">بطاقة الصوت</text>
+          </svg>
+        `
+      },
+      {
+        num: 3,
+        titleAr: "تركيب بطاقات التوسعة وتثبيتها بالبراغي وتوصيل تغذية PCIe الإضافية",
+        titleFr: "Montage, fixation et alimentation PCIe",
+        explanation: "يُفتح الغطاء المعدني الخلفي للعلبة المقابل للشق، وتُدخل البطاقة عمودياً برفق حتى يُغلق القفل البلاستيكي (Loquet)، ثم تُثبت ببرغي في هيكل العلبة.",
+        importance: "البطاقات القوية (خاصة GPU) تحتاج كابل طاقة إضافي 6-Pin أو 8-Pin من مزود الطاقة لتعمل باستقرار تام.",
+        tip: "لا تنسَ الضغط على قفل الشق (Loquet) عند فك بطاقة الشاشة لتفادي كسر الشق.",
+        checkQ: "ما أثر عدم ربط بطاقة الشاشة بالبرغي على هيكل العلبة؟",
+        checkA: "انحناء البطاقة بمرور الوقت بسبب وزنها مما يضر بشق PCIe x16.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0F4C81" font-size="13" font-weight="bold">التثبيت بالبرغي + كابل تغذية PCIe 8-Pin</text>
+            <!-- GPU card -->
+            <rect x="70" y="70" width="270" height="65" rx="6" fill="#0F4C81"/>
+            <text x="205" y="108" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">Carte Graphique (GPU)</text>
+            <!-- Metal bracket & screw -->
+            <rect x="58" y="60" width="12" height="90" fill="#64748B"/>
+            <circle cx="64" cy="70" r="6" fill="#F59E0B" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="64" y="48" text-anchor="middle" fill="#B45309" font-size="11" font-weight="bold">برغي التثبيت</text>
+            <!-- 8-pin power cable -->
+            <rect x="275" y="42" width="46" height="28" rx="4" fill="#1E293B"/>
+            <text x="298" y="60" text-anchor="middle" fill="#FDE047" font-size="10" font-weight="bold">8-Pin</text>
+            <!-- PCIe Slot -->
+            <rect x="85" y="142" width="240" height="18" rx="3" fill="#F59E0B"/>
+          </svg>
+        `
+      },
+      {
+        num: 4,
+        titleAr: "موصلات USB 2.0 و USB 3.0 الأمامية ودلائل التوجيه",
+        titleFr: "Connecteurs USB internes et détrompeurs",
+        explanation: "تُربط منافذ USB الموجودة في واجهة العلبة الأمامية باللوحة الأم عبر موصلات داخلية تحتوي على دبابيس دقيقة ودليل توجيه (Détrompeur) يمنع التركيب الخاطئ.",
+        importance: "يمكّن الموصل USB 3.0 (19 دبوساً، غالباً باللون الأزرق) من سرعات نقل عالية جداً مقارنة بـ USB 2.0 (9 دبابيس).",
+        tip: "وجّه دليل التوجيه (البروز البلاستيكي أو الثقب المغلق) بدقة قبل الضغط حتى لا تنثني الدبابيس الذهبية.",
+        checkQ: "ما فائدة دليل التوجيه (Détrompeur) في موصلات USB الداخلية؟",
+        checkA: "منع تركيب الموصل بشكل معكوس وحماية الدبابيس من الانثناء والتماس.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0F4C81" font-size="13" font-weight="bold">مقارنة موصل USB 2.0 وموصل USB 3.0</text>
+            <!-- USB 2.0 -->
+            <g transform="translate(50, 65)">
+              <rect x="0" y="0" width="120" height="58" rx="6" fill="#0284C7"/>
+              <circle cx="24" cy="20" r="4" fill="#FDE047"/>
+              <circle cx="44" cy="20" r="4" fill="#FDE047"/>
+              <circle cx="64" cy="20" r="4" fill="#FDE047"/>
+              <circle cx="84" cy="20" r="4" fill="#FDE047"/>
+              <circle cx="104" cy="20" r="4" fill="#FDE047"/>
+              <circle cx="24" cy="38" r="4" fill="#FDE047"/>
+              <circle cx="44" cy="38" r="4" fill="#FDE047"/>
+              <circle cx="64" cy="38" r="4" fill="#FDE047"/>
+              <circle cx="84" cy="38" r="4" fill="#FDE047"/>
+              <text x="60" y="84" text-anchor="middle" fill="#0F4C81" font-size="12" font-weight="bold">USB 2.0 (9 Pins)</text>
+            </g>
+            <!-- USB 3.0 -->
+            <g transform="translate(220, 65)">
+              <rect x="0" y="0" width="150" height="58" rx="6" fill="#2563EB" stroke="#1E3A8A" stroke-width="3"/>
+              <rect x="64" y="-6" width="22" height="10" fill="#F59E0B"/>
+              <text x="75" y="34" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">USB 3.0 (19 Pins)</text>
+              <text x="75" y="84" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="bold">دليل التوجيه (Encoche)</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        num: 5,
+        titleAr: "موصل الصوت الأمامي HD Audio ومراوح العلبة SYS_FAN",
+        titleFr: "Connecteurs HD Audio et ventilateurs SYS_FAN",
+        explanation: "يُوصل كابل HD Audio في أقصى يسار أسفل اللوحة الأم لتشغيل مقبس السماعات والميكروفون الأمامي، بينما تُوصل مراوح التبريد بمنافذ SYS_FAN (ذات 3 أو 4 دبابيس).",
+        importance: "دون توصيل HD Audio لن تعمل السماعات الأمامية للعلبة، ودون توصيل SYS_FAN لن تعمل مراوح التهوية مما يسبب ارتفاع درجة حرارة الحاسوب.",
+        tip: "يوجد في موصل HD Audio ثقب مغلق (Pin 8) يوافق الدبوس المفقود على اللوحة الأم لمنع التركيب الخاطئ.",
+        checkQ: "أين نوصّل مراوح تهوية العلبة على اللوحة الأم؟",
+        checkA: "في موصلات SYS_FAN أو CHA_FAN.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0F4C81" font-size="13" font-weight="bold">موصلات HD Audio و SYS_FAN</text>
+            <!-- HD Audio -->
+            <g transform="translate(45, 65)">
+              <rect x="0" y="0" width="145" height="60" rx="6" fill="#15803D"/>
+              <text x="72" y="34" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">HD Audio</text>
+              <text x="72" y="86" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">السماعات والميكروفون الأمامي</text>
+            </g>
+            <!-- SYS_FAN -->
+            <g transform="translate(230, 65)">
+              <rect x="0" y="0" width="145" height="60" rx="6" fill="#B45309"/>
+              <text x="72" y="34" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">SYS_FAN (4-Pin)</text>
+              <text x="72" y="86" text-anchor="middle" fill="#B45309" font-size="11" font-weight="bold">مراوح تبريد العلبة</text>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    const HOTSPOT_INFO = {
+      pcie16: {
+        title: "شق PCI Express x16",
+        fr: "Slot PCIe x16",
+        desc: "الشق الأطول والأسرع على اللوحة الأم (16 مساراً). مخصص لتركيب بطاقة الشاشة (GPU) ويحتوي على قفل تثبيت بلاستيكي في طرفه."
+      },
+      pcie1: {
+        title: "شق PCI Express x1",
+        fr: "Slot PCIe x1",
+        desc: "شق صغير (مسار واحد) يُستخدم لبطاقات التوسعة الخفيفة مثل بطاقة الشبكة (NIC) أو Wi-Fi أو بطاقة الصوت."
+      },
+      power: {
+        title: "موصل التغذية الرئيسي للوحة الأم",
+        fr: "Connecteur ATX 24-Pin",
+        desc: "يزود اللوحة الأم بالطاقة الكهربائية اللازمة من مزود الطاقة (PSU)، أما بطاقات الشاشة القوية فلها كابل تغذية PCIe مستقل (6/8-Pin)."
+      },
+      audio: {
+        title: "موصل الصوت الأمامي",
+        fr: "Connecteur HD Audio",
+        desc: "يقع في أسفل اللوحة الأم ويشغّل مقابس السماعة والميكروفون الموجودة في واجهة العلبة الأمامية."
+      },
+      usb2: {
+        title: "موصل USB 2.0 الداخلي",
+        fr: "Connecteur interne USB 2.0 (9 Pins)",
+        desc: "يربط منافذ USB 2.0 الأمامية باللوحة الأم مع وجود دبوس مفقود كدليل توجيه."
+      },
+      usb3: {
+        title: "موصل USB 3.0 الداخلي",
+        fr: "Connecteur interne USB 3.0 (19 Pins)",
+        desc: "موصل عريض (أزرق غالباً) يوفر سرعة نقل عالية لمنافذ USB 3.0 الأمامية وله دليل توجيه بارز."
+      },
+      fan: {
+        title: "موصل مراوح العلبة",
+        fr: "Connecteur SYS_FAN / CHA_FAN",
+        desc: "يشغل مراوح التبريد الأمامية والخلفية للعلبة ويتحكم في سرعتها (PWM 4-Pin)."
+      }
+    };
+
+    /* ========================================================================
+       التنقل، المؤقت، وملء الشاشة
+       ======================================================================== */
+    const STEP_NAMES = [
+      "المرحلة 1 / 4 : واجهة الاستقبال",
+      "المرحلة 2 / 4 : التمهيد والانطلاق (30 د)",
+      "المرحلة 3 / 4 : العرض والاستكشاف التفاعلي (75 د)",
+      "المرحلة 4 / 4 : التقويم التكويني والتلخيص (15 د)"
+    ];
+    let currentSection = 0;
+
+    function goToSection(idx) {
+      if (idx < 0 || idx > 3) return;
+      currentSection = idx;
+      document.querySelectorAll(".section").forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.querySelectorAll(".nav-tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+      document.getElementById("stepIndicator").textContent = STEP_NAMES[idx];
+      document.getElementById("progressFill").style.width = ((idx + 1) * 25) + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === "ArrowLeft") goToSection(Math.min(currentSection + 1, 3));
+      if (e.key === "ArrowRight") goToSection(Math.max(currentSection - 1, 0));
+    });
+
+    let totalSeconds = 120 * 60;
+    let timerId = null;
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = "▶ تشغيل";
+      } else {
+        btn.textContent = "❚❚ إيقاف";
+        timerId = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            document.getElementById("timerDisplay").textContent = formatTime(totalSeconds);
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = "انتهى";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      totalSeconds = 120 * 60;
+      document.getElementById("timerDisplay").textContent = formatTime(totalSeconds);
+      document.getElementById("timerToggleBtn").textContent = "▶ تشغيل";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleReveal(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    /* ========================================================================
+       القسم 3: البطاقات التعليمية والاستكشاف التفاعلي
+       ======================================================================== */
+    function switchSec3(view) {
+      document.getElementById("sub-btn-cards").classList.toggle("active", view === "cards");
+      document.getElementById("sub-btn-explorer").classList.toggle("active", view === "explorer");
+      document.getElementById("sec3-cards").classList.toggle("active", view === "cards");
+      document.getElementById("sec3-explorer").classList.toggle("active", view === "explorer");
+    }
+
+    function selectElement(idx) {
+      document.getElementById("elementPills").innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <button class="el-pill ${i === idx ? "active" : ""}" onclick="selectElement(${i})">
+          ${el.num}. ${el.titleAr.split("(")[0].trim()}
+        </button>
+      `).join("");
+
+      const el = LESSON_ELEMENTS[idx];
+      document.getElementById("elementDetail").innerHTML = `
+        <div>
+          <span class="duration-pill" style="display:inline-block; margin-bottom:10px;">العنصر ${el.num} / 5</span>
+          <h3 style="color:var(--blue-deep); font-size:1.35rem; margin-bottom:4px;">${el.titleAr}</h3>
+          <p class="fr" style="color:var(--blue-mid); margin-bottom:14px;">${el.titleFr}</p>
+
+          <div class="info-block">
+            <h4>📖 شرح مبسط للمبتدئين</h4>
+            <p>${el.explanation}</p>
+          </div>
+          <div class="info-block">
+            <h4>⚙️ الوظيفة الأساسية والأهمية العملية</h4>
+            <p>${el.importance}</p>
+          </div>
+          <div class="info-block" style="background:var(--amber-soft); border-color:#FCD34D;">
+            <h4 style="color:var(--amber);">💡 سؤال للتحقق من الفهم</h4>
+            <p style="margin-bottom:8px;"><strong>${el.checkQ}</strong></p>
+            <button class="btn-primary" onclick="toggleReveal('el-ans-${idx}')">كشف الإجابة</button>
+            <div class="reveal-box" id="el-ans-${idx}">${el.checkA}</div>
+          </div>
+        </div>
+        <div class="svg-frame">
+          ${el.svg}
+          <p style="margin-top:8px; font-weight:700; color:var(--text-muted); font-size:0.9rem;">${el.tip}</p>
+        </div>
+      `;
+    }
+
+    function selectHotspot(key) {
+      document.querySelectorAll(".hotspot").forEach(g => {
+        g.classList.toggle("active", g.getAttribute("data-hid") === key);
+      });
+      const info = HOTSPOT_INFO[key];
+      document.getElementById("explorerInfo").innerHTML = `
+        <span class="brand-badge" style="display:inline-block; margin-bottom:12px;">بطاقة تقنية</span>
+        <h3 style="color:var(--blue-deep); font-size:1.35rem; margin-bottom:4px;">${info.title}</h3>
+        <p class="fr" style="color:var(--blue-mid); margin-bottom:14px;">${info.fr}</p>
+        <p style="font-size:1.05rem;">${info.desc}</p>
+      `;
+    }
+
+    /* ========================================================================
+       القسم 4: التقويم التكويني والتلخيص
+       ======================================================================== */
+    function switchEval(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`ev-btn-${i}`).classList.toggle("active", i === n);
+        document.getElementById(`ev-panel-${i}`).classList.toggle("active", i === n);
+      }
+    }
+
+    /* النشاط 1: التعرف البصري */
+    function initVisualId() {
+      const opts = LESSON_ELEMENTS.map((e, i) => `<option value="${i}">${e.titleAr}</option>`).join("");
+      document.getElementById("visualGrid").innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <div class="vis-card">
+          <div style="font-weight:800; color:var(--blue-deep); margin-bottom:8px;">الشكل التوضيحي #${i + 1}</div>
+          <div class="svg-frame" style="padding:6px; background:#fff;">${el.svg}</div>
+          <select id="vis-${i}" onchange="checkVisual(${i})">
+            <option value="">-- اختر الاسم الصحيح --</option>
+            ${opts}
+          </select>
+          <div id="vis-fb-${i}"></div>
+        </div>
+      `).join("");
+    }
+
+    function checkVisual(i) {
+      const v = document.getElementById(`vis-${i}`).value;
+      const fb = document.getElementById(`vis-fb-${i}`);
+      if (v === "") { fb.innerHTML = ""; return; }
+      fb.innerHTML = parseInt(v) === i
+        ? `<span class="feedback-tag fb-ok">✓ إجابة صحيحة!</span>`
+        : `<span class="feedback-tag fb-err">✗ حاول مرة أخرى</span>`;
+    }
+
+    /* النشاط 2: الربط */
+    const MATCH_FUNCS = [
+      { id: 0, text: "توفير عرض نطاق ترددي متناسب مع نوع بطاقة التوسعة" },
+      { id: 1, text: "تعزيز قدرات الحاسوب (رسوميات، شبكة، أو صوت)" },
+      { id: 2, text: "ضمان ثبات البطاقة وتزويدها بالطاقة الكافية للاستقرار" },
+      { id: 3, text: "توصيل منافذ USB الأمامية بأمان دون انثناء الدبابيس" },
+      { id: 4, text: "تشغيل الصوت الأمامي ومراوح تبريد العلبة" }
+    ];
+    let pickedRight = null;
+    let matchedCount = 0;
+
+    function initMatching() {
+      pickedRight = null;
+      matchedCount = 0;
+      document.getElementById("matchScore").textContent = "النتيجة: 0 / 5";
+
+      document.getElementById("matchRight").innerHTML = LESSON_ELEMENTS.map((el, i) => `
+        <button class="match-item" id="mr-${i}" onclick="pickMatchRight(${i})">${el.num}. ${el.titleAr}</button>
+      `).join("");
+
+      const shuffled = [...MATCH_FUNCS].sort(() => Math.random() - 0.5);
+      document.getElementById("matchLeft").innerHTML = shuffled.map(f => `
+        <button class="match-item" id="ml-${f.id}" onclick="pickMatchLeft(${f.id})">${f.text}</button>
+      `).join("");
+    }
+
+    function pickMatchRight(id) {
+      const b = document.getElementById(`mr-${id}`);
+      if (b.classList.contains("matched")) return;
+      document.querySelectorAll("#matchRight .match-item").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      pickedRight = id;
+    }
+
+    function pickMatchLeft(id) {
+      if (pickedRight === null) return;
+      const l = document.getElementById(`ml-${id}`);
+      const r = document.getElementById(`mr-${pickedRight}`);
+      if (l.classList.contains("matched")) return;
+
+      if (pickedRight === id) {
+        r.classList.remove("selected");
+        r.classList.add("matched");
+        l.classList.add("matched");
+        matchedCount++;
+        pickedRight = null;
+        document.getElementById("matchScore").textContent =
+          matchedCount === 5 ? "🎉 أحسنت! جميع المطابقات صحيحة (5 / 5)" : `النتيجة: ${matchedCount} / 5`;
+      } else {
+        l.classList.add("wrong");
+        setTimeout(() => l.classList.remove("wrong"), 500);
+      }
+    }
+
+    /* النشاط 3: QCM */
+    const QUIZ = [
+      {
+        q: "1. ما الشق المخصص لتركيب بطاقة الشاشة (GPU) على اللوحة الأم؟",
+        opts: ["PCIe x1", "PCIe x4", "PCIe x16"],
+        ans: 2,
+        exp: "يمتلك شق PCIe x16 أكبر عرض نطاق ترددي (16 مساراً) وهو مخصص لبطاقة الشاشة."
+      },
+      {
+        q: "2. ما الغرض من كابل التغذية الإضافي PCIe (6-Pin أو 8-Pin)؟",
+        opts: ["نقل الصوت إلى الشاشة", "تزويد بطاقة الشاشة القوية بطاقة كهربائية إضافية", "توصيل الإنترنت"],
+        ans: 1,
+        exp: "الشق وحده يعطي 75W كحد أقصى، لذا تحتاج البطاقات القوية كابل تغذية مباشرة من مزود الطاقة."
+      },
+      {
+        q: "3. كم دبوساً يحتوي موصل USB 3.0 الداخلي على اللوحة الأم غالباً؟",
+        opts: ["9 دبابيس", "19 دبوساً", "4 دبابيس"],
+        ans: 1,
+        exp: "يمتلك USB 3.0 الداخلي 19 دبوساً ويكون غالباً باللون الأزرق مع دليل توجيه واضح."
+      },
+      {
+        q: "4. ما وظيفة موصل HD Audio الداخلي؟",
+        opts: ["تشغيل مروحة المعالج", "تشغيل منافذ السماعات والميكروفون في واجهة العلبة الأمامية", "توصيل القرص الصلب"],
+        ans: 1,
+        exp: "يربط HD Audio مقابس الصوت الأمامية للعلبة ببطاقة الصوت المدمجة في اللوحة الأم."
+      },
+      {
+        q: "5. أين نُركب كابل مراوح تهوية العلبة؟",
+        opts: ["في منفذ SYS_FAN", "في منفذ USB 2.0", "في شق PCIe x1"],
+        ans: 0,
+        exp: "منافذ SYS_FAN أو CHA_FAN مخصصة لتغذية والتحكم في سرعة مراوح تبريد العلبة."
+      }
+    ];
+    let quizScore = 0;
+
+    function initQuiz() {
+      quizScore = 0;
+      document.getElementById("quizScore").textContent = "النتيجة الحالية: 0 / 5";
+      document.getElementById("quizContainer").innerHTML = QUIZ.map((item, qi) => `
+        <div class="quiz-q" id="q-${qi}">
+          <div style="font-weight:800; color:var(--blue-deep); font-size:1.05rem;">${item.q}</div>
+          <div class="quiz-options">
+            ${item.opts.map((opt, oi) => `
+              <button class="quiz-opt" id="qo-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="quiz-exp" id="qexp-${qi}"><strong>التفسير:</strong> ${item.exp}</div>
+        </div>
+      `).join("");
+    }
+
+    function answerQuiz(qi, oi) {
+      const q = QUIZ[qi];
+      document.querySelectorAll(`#q-${qi} .quiz-opt`).forEach(b => b.disabled = true);
+      if (oi === q.ans) {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("correct");
+        quizScore++;
+      } else {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("incorrect");
+        document.getElementById(`qo-${qi}-${q.ans}`).classList.add("correct");
+      }
+      document.getElementById(`qexp-${qi}`).classList.add("show");
+      document.getElementById("quizScore").textContent = `النتيجة الحالية: ${quizScore} / 5`;
+    }
+
+    /* النشاط 4: الجدول التلخيصي */
+    let tableHidden = true;
+
+    function initSummaryTable() {
+      document.getElementById("summaryTableBody").innerHTML = LESSON_ELEMENTS.map(el => `
+        <tr>
+          <td style="font-weight:900; color:var(--blue-deep);">${el.num}</td>
+          <td style="font-weight:700;">${el.titleAr}</td>
+          <td class="fr" style="color:var(--blue-mid);">${el.titleFr}</td>
+          <td class="blur-cell hidden-ans" onclick="this.classList.toggle('hidden-ans')">${el.importance}</td>
+          <td class="blur-cell hidden-ans" onclick="this.classList.toggle('hidden-ans')">${el.tip}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleTableAnswers() {
+      tableHidden = !tableHidden;
+      document.querySelectorAll("#summaryTableBody .blur-cell").forEach(td => {
+        td.classList.toggle("hidden-ans", tableHidden);
+      });
+    }
+
+    /* التشغيل عند تحميل الصفحة */
+    window.addEventListener("DOMContentLoaded", () => {
+      selectElement(0);
+      selectHotspot("pcie16");
+      initVisualId();
+      initMatching();
+      initQuiz();
+      initSummaryTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

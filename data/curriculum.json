@@ -1,0 +1,36 @@
+{
+  "title": "بوابة الدروس التفاعلية",
+  "institution": {
+    "center": "مركز التكوين المهني والتمهين سعودي محمد بن العربي – نقرين",
+    "specialty": "عامل في الميكرو معلوماتية (INT1202)"
+  },
+  "modules": [
+    {
+      "id": "mq01", "code": "MQ 01", "titleAr": "تثبيت وتهيئة عتاد الإعلام الآلي",
+      "titleFr": "Installation et configuration du matériel informatique", "hours": 85,
+      "lessons": [
+        { "id": "mq01-psu-case", "seq": 1, "title": "التعرف على مكونات الحاسوب المكتبي وبنية علبة التغذية والعلبة", "titleFr": "Composants PC, Boîtier & Alimentation (PSU)", "opi": "OPI 1", "duration": "120 د", "file": "lessons/mq01/01-psu-case.html", "status": "ready", "tags": ["PSU", "boîtier", "التغذية", "العلبة"] },
+        { "id": "mq01-cpu-cooling", "seq": 2, "title": "دراسة وتركيب المعالج الدقيق ونظام التبريد", "titleFr": "Microprocesseur (CPU) & Système de refroidissement", "opi": "OPI 1", "duration": "120 د", "file": "lessons/mq01/02-cpu-cooling.html", "status": "ready", "tags": ["CPU", "socket", "ventirad", "التبريد"] },
+        { "id": "mq01-ram-motherboard", "seq": 3, "title": "دراسة وتركيب الذاكرة الحية (RAM) وتثبيت اللوحة الأم", "titleFr": "Mémoire vive (RAM) & Carte mère", "opi": "OPI 1", "duration": "120 د", "file": "lessons/mq01/03-ram-motherboard.html", "status": "ready", "tags": ["RAM", "DDR", "carte mère", "اللوحة الأم"] },
+        { "id": "mq01-storage", "seq": 4, "title": "تركيب وحدات التخزين (HDD, SSD, NVMe) وقارئات الأقراص", "titleFr": "Unités de stockage (HDD, SSD, NVMe)", "opi": "OPI 1", "duration": "120 د", "file": "lessons/mq01/04-storage.html", "status": "ready", "tags": ["HDD", "SSD", "NVMe", "SATA", "التخزين"] },
+        { "id": "mq01-expansion", "seq": 5, "title": "تركيب بطاقات التوسعة والموصلات الداخلية للوحة الأم", "titleFr": "Cartes d'extension & connecteurs internes", "opi": "OPI 1", "duration": "120 د", "file": "lessons/mq01/05-expansion-cards.html", "status": "ready", "tags": ["PCIe", "بطاقات التوسعة", "connecteurs"] },
+        { "id": "mq01-ports", "seq": 6, "title": "دراسة منافذ توصيل الملحقات الخارجية (USB, Série, HDMI…)", "titleFr": "Ports des périphériques externes", "opi": "OPI 2", "duration": "120 د", "file": "lessons/mq01/06-external-ports.html", "status": "ready", "tags": ["USB", "HDMI", "منافذ", "الملحقات"] }
+      ]
+    },
+    {
+      "id": "mq02", "code": "MQ 02", "titleAr": "استخدام نظام التشغيل",
+      "titleFr": "Utilisation d'un système d'exploitation", "hours": 68,
+      "lessons": [
+        { "id": "mq02-os-history", "seq": 1, "title": "التطور التاريخي لأنظمة التشغيل وتصنيفاتها", "file": "lessons/mq02/os-history.html", "status": "ready", "tags": ["Windows", "Linux", "نظام التشغيل"] },
+        { "id": "mq02-network", "seq": 2, "title": "التعرف على جوار الشبكة (Network) ومشاركة الموارد", "file": "lessons/mq02/network-neighborhood.html", "status": "ready", "tags": ["réseau", "الشبكة", "المشاركة"] }
+      ]
+    },
+    {
+      "id": "mq03", "code": "MQ 03", "titleAr": "استخدام برمجية معالجة النصوص",
+      "titleFr": "Utilisation d'un logiciel de traitement de texte", "hours": 85,
+      "lessons": [
+        { "id": "mq03-paragraph", "seq": 1, "title": "تنسيق الفقرات (المحاذاة واتجاه النص)", "titleFr": "Mise en forme des paragraphes", "file": "lessons/mq03/paragraph-format.html", "status": "ready", "tags": ["Word", "الفقرات", "المحاذاة"] }
+      ]
+    }
+  ]
+}

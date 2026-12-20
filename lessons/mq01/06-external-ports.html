@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 01 – الدرس 09 | دراسة منافذ توصيل الملحقات الخارجية (USB, Série, HDMI...)</title>
+  <style>
+    /* ==========================================================================
+       1. المتغيرات اللونية والتصميم العام (تباين عالٍ مريح لجهاز العرض Data Show)
+       ========================================================================== */
+    :root {
+      --blue-primary: #0B4F8A;
+      --blue-accent: #1565C0;
+      --blue-dark: #073359;
+      --blue-soft: #E8F2FC;
+      --bg-page: #F4F7FA;
+      --white: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow-sm: 0 2px 8px rgba(11, 79, 138, 0.08);
+      --shadow-md: 0 8px 24px rgba(11, 79, 138, 0.12);
+      --shadow-lg: 0 16px 36px rgba(11, 79, 138, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .fr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #F59E0B;
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. الشريط العلوي الثابت (Header / Controls)
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-primary), var(--blue-dark));
+      color: var(--white);
+      box-shadow: var(--shadow-md);
+      border-bottom: 3px solid #38BDF8;
+    }
+
+    .topbar-row {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      background: #F59E0B;
+      color: #0F172A;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .step-indicator {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .timer-display {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      min-width: 78px;
+      text-align: center;
+      color: #FDE047;
+      direction: ltr;
+    }
+
+    .btn-tool {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .btn-tool:hover {
+      background: var(--blue-accent);
+      transform: translateY(-1px);
+    }
+
+    .nav-tabs {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 4px 20px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.24);
+      color: var(--white);
+    }
+
+    .nav-tab.active {
+      background: var(--white);
+      color: var(--blue-primary);
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38BDF8, #FDE047);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. الحاوية والأقسام والبطاقات العامة
+       ========================================================================== */
+    .container {
+      max-width: 1380px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid var(--blue-soft);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--blue-primary);
+    }
+
+    .duration-pill {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+      border: 1px solid #93C5FD;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       4. الأزرار وصناديق كشف الإجابة
+       ========================================================================== */
+    .btn-primary {
+      background: var(--blue-accent);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-primary);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--blue-primary);
+      border: 2px solid var(--blue-primary);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-soft);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .reveal-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 18px;
+      background: var(--green-soft);
+      border: 1px solid #86EFAC;
+      border-right: 5px solid var(--green);
+      border-radius: var(--radius-sm);
+      color: #14532D;
+      font-weight: 700;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .reveal-box.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. القسم الأول: واجهة الاستقبال
+       ========================================================================== */
+    .hero-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 2px solid #93C5FD;
+      text-align: center;
+      padding: 40px 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .institution-banner {
+      display: inline-block;
+      background: var(--blue-primary);
+      color: var(--white);
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hero-badge {
+      background: var(--blue-accent);
+      color: var(--white);
+      padding: 6px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .hero-badge.outline {
+      background: var(--white);
+      color: var(--blue-primary);
+      border: 2px solid var(--blue-primary);
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      font-weight: 900;
+      color: var(--blue-primary);
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      text-align: right;
+      margin-bottom: 26px;
+    }
+
+    .meta-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+    }
+
+    .timeline-summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: var(--blue-soft);
+      border: 1px solid #93C5FD;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 28px;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .timeline-chip {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--blue-accent), var(--blue-primary));
+      color: var(--white);
+      border-radius: 999px;
+      padding: 16px 42px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(11, 79, 138, 0.35);
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(11, 79, 138, 0.45);
+    }
+
+    /* ==========================================================================
+       6. القسم الثاني: التمهيد والانطلاق (40 دقيقة)
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .opening-box {
+      background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+      color: var(--white);
+      padding: 22px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .problem-box {
+      background: var(--amber-soft);
+      border: 1px solid #FCD34D;
+      border-right: 6px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .svg-frame {
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .q-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .q-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--blue-primary);
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       7. القسم الثالث: العرض والتطبيق الجزئي (45 دقيقة)
+       ========================================================================== */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subtab-btn {
+      flex: 1 1 220px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--blue-primary);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .subtab-btn.active {
+      background: var(--blue-primary);
+      color: var(--white);
+      border-color: var(--blue-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subpanel {
+      display: none;
+    }
+
+    .subpanel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .element-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .el-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .el-pill.active {
+      background: var(--blue-accent);
+      color: var(--white);
+      border-color: var(--blue-accent);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      background: var(--white);
+      border: 2px solid #93C5FD;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      align-items: start;
+    }
+
+    .info-block {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .info-block h4 {
+      color: var(--blue-primary);
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    /* Interactive Back Panel Explorer */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .bp-hotspot {
+      cursor: pointer;
+    }
+
+    .bp-hotspot .hit {
+      transition: all 0.2s ease;
+    }
+
+    .bp-hotspot:hover .hit,
+    .bp-hotspot.active .hit {
+      stroke: #FDE047;
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.8));
+    }
+
+    .explorer-info {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      min-height: 310px;
+    }
+
+    /* ==========================================================================
+       8. القسم الرابع: التقويم التكويني والتلخيص (35 دقيقة)
+       ========================================================================== */
+    .visual-quiz-card {
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .visual-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-item {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .match-item:hover {
+      border-color: var(--blue-accent);
+      background: var(--blue-soft);
+    }
+
+    .match-item.selected {
+      border-color: var(--blue-accent);
+      background: #DBEAFE;
+      box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.25);
+    }
+
+    .match-item.matched {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #14532D;
+      cursor: default;
+    }
+
+    .match-item.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .quiz-score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--blue-primary);
+      color: var(--white);
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .quiz-q {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-opt {
+      text-align: right;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--blue-accent);
+      background: var(--blue-soft);
+    }
+
+    .quiz-opt.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #14532D;
+    }
+
+    .quiz-opt.incorrect {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .fb-ok { background: var(--green-soft); color: var(--green); }
+    .fb-err { background: var(--red-soft); color: var(--red); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: var(--white);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-primary);
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .blur-cell {
+      cursor: pointer;
+      transition: filter 0.3s ease;
+    }
+
+    .blur-cell.hidden-ans {
+      filter: blur(7px);
+      user-select: none;
+    }
+
+    .section-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .detail-grid, .explorer-grid, .match-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       الشريط العلوي الثابت
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-badge">MQ 01 • درس 09</span>
+        <span>دراسة منافذ توصيل الملحقات الخارجية</span>
+      </div>
+
+      <div class="step-indicator" id="stepIndicator">المرحلة 1 / 4 : واجهة الاستقبال</div>
+
+      <div class="toolbar-controls">
+        <div class="timer-box" title="المؤقت التنازلي للحصة (120 دقيقة)">
+          <span class="timer-display" id="timerDisplay">120:00</span>
+          <button class="btn-tool" id="timerToggleBtn" onclick="toggleTimer()">▶ تشغيل</button>
+          <button class="btn-tool" onclick="resetTimer()">↺ إعادة ضبط</button>
+        </div>
+        <button class="btn-tool" onclick="toggleFullscreen()" title="وضع ملء الشاشة لجهاز العرض Data Show">⛶ ملء الشاشة</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="أقسام الدرس">
+      <button class="nav-tab active" onclick="goToSection(0)">1. الاستقبال</button>
+      <button class="nav-tab" onclick="goToSection(1)">2. التمهيد والانطلاق (40 د)</button>
+      <button class="nav-tab" onclick="goToSection(2)">3. العرض والاستكشاف (45 د)</button>
+      <button class="nav-tab" onclick="goToSection(3)">4. التقويم والتلخيص (35 د)</button>
+    </nav>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ====================================================================
+         القسم الأول: واجهة الاستقبال (Accueil)
+         ==================================================================== -->
+    <section class="section active" id="sec-0">
+      <div class="card hero-card">
+        <div class="institution-banner">
+          الجمهورية الجزائرية الديمقراطية الشعبية — وزارة التكوين والتعليم المهنيين<br />
+          مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر
+        </div>
+
+        <div class="hero-badges">
+          <span class="hero-badge">المقياس: MQ 01 – تثبيت وتهيئة عتاد الإعلام الآلي</span>
+          <span class="hero-badge outline">رقم الدرس: 09</span>
+        </div>
+
+        <h1 class="hero-title">دراسة منافذ توصيل الملحقات الخارجية (USB, Série, HDMI...)</h1>
+        <p class="hero-subtitle fr">Étude des ports de connexion des périphériques externes (Back Panel & Front Panel)</p>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">المؤسسة</div>
+            <div class="meta-value">مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">التخصص</div>
+            <div class="meta-value">عامل في الميكرو معلوماتية</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">المقياس</div>
+            <div class="meta-value"><span class="fr">MQ 01</span> – تثبيت وتهيئة عتاد الإعلام الآلي</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الغرض الوسيطي</div>
+            <div class="meta-value"><span class="fr">OPI 2.1</span> : توصيل الملحقات الخارجية</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">الهدف الإجرائي العملي</div>
+            <div class="meta-value">[غير محدد]</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">اسم الأستاذ والمدة الإجمالية</div>
+            <div class="meta-value">هشام هارون • ساعتان (120 دقيقة)</div>
+          </div>
+        </div>
+
+        <div class="timeline-summary">
+          <span>ملخص توزيع الحصة:</span>
+          <span class="timeline-chip">⏱ التمهيد والانطلاق: 40 د</span>
+          <span class="timeline-chip">⏱ العرض والاستكشاف التفاعلي: 45 د</span>
+          <span class="timeline-chip">⏱ التقويم والتلخيص: 35 د</span>
+          <span class="timeline-chip" style="background:var(--blue-primary); color:#fff; border-color:var(--blue-primary);">المجموع = 120 دقيقة</span>
+        </div>
+
+        <button class="btn-cta" onclick="goToSection(1)">
+          <span>ابدأ الدرس</span>
+          <span>←</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم الثاني: التمهيد والانطلاق (40 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-1">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">التمهيد والانطلاق (<span class="fr">Introduction</span>)</h2>
+          <span class="duration-pill">المدة: 40 دقيقة</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="opening-box">
+              <div style="font-size:0.95rem; opacity:0.9; margin-bottom:6px;">❓ السؤال الافتتاحي</div>
+              <p style="font-size:1.28rem; font-weight:800; line-height:1.55; margin-bottom:12px;">
+                ما الفرق الجوهري بين الإشارة المنقولة عبر منفذ <span class="fr">VGA</span> وتلك المنقولة عبر منفذي <span class="fr">HDMI</span> و <span class="fr">DisplayPort</span>؟
+              </p>
+              <button class="btn-tool" style="background:#F59E0B; color:#0F172A; font-size:0.95rem; padding:8px 16px;" onclick="toggleReveal('opening-ans')">
+                كشف الإجابة النموذجية
+              </button>
+              <div class="reveal-box" id="opening-ans" style="color:#14532D;">
+                ينقل منفذ <span class="fr">VGA</span> إشارة <strong>تماثلية (<span class="fr">Analogique</span>)</strong> للفيديو فقط، بينما ينقل منفذا <span class="fr">HDMI</span> و <span class="fr">DisplayPort</span> إشارة <strong>رقمية (<span class="fr">Numérique</span>)</strong> عالية الدقة تجمع بين الفيديو والصوت معاً في كابل واحد.
+              </div>
+            </div>
+
+            <div class="problem-box">
+              <h3 style="color:var(--amber); margin-bottom:8px;">⚠️ وضعية مشكلة واقعية</h3>
+              <p>
+                بعد إتمام تجميع حاسوب مكتبي، حاول متربص توصيل شاشة حديثة وكابل صوت وقرص تخزين خارجي سريع: فقام بتوصيل كابل السماعات في المنفذ <strong>الوردي</strong> بدل <strong>الأخضر</strong>، ووضع القرص الخارجي في منفذ <span class="fr">USB 2.0</span> الأسود بدل <span class="fr">USB 3.0</span> الأزرق، ثم احتار بين منفذي <span class="fr">VGA</span> و <span class="fr">HDMI</span> للشاشة الحديثة.
+                <br /><strong>كيف نميّز بين جميع منافذ اللوحة الخلفية (<span class="fr">Back Panel</span>) والأمامية (<span class="fr">Front Panel</span>) لضمان توصيل صحيح وسريع؟</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="svg-frame" aria-label="رسم توضيحي للوحة المنافذ الخلفية والأمامية">
+            <svg viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
+              <rect width="500" height="280" rx="12" fill="#F1F5F9"/>
+              <text x="250" y="24" text-anchor="middle" fill="#0B4F8A" font-size="14" font-weight="bold">لوحة المنافذ الخلفية (Back Panel) والأمامية (Front Panel)</text>
+              <!-- Back Panel -->
+              <rect x="20" y="42" width="290" height="215" rx="10" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+              <text x="165" y="65" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="bold">Back Panel (الواجهة الخلفية)</text>
+              <circle cx="58" cy="100" r="14" fill="#9333EA" stroke="#fff" stroke-width="2"/>
+              <circle cx="58" cy="134" r="14" fill="#16A34A" stroke="#fff" stroke-width="2"/>
+              <rect x="92" y="88" width="46" height="18" rx="2" fill="#0F172A"/>
+              <rect x="92" y="116" width="46" height="18" rx="2" fill="#0F172A"/>
+              <rect x="155" y="88" width="46" height="18" rx="2" fill="#2563EB"/>
+              <rect x="155" y="116" width="46" height="18" rx="2" fill="#2563EB"/>
+              <rect x="220" y="88" width="60" height="36" rx="4" fill="#EAB308"/>
+              <text x="250" y="110" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="bold">RJ45</text>
+              <rect x="46" y="172" width="66" height="28" rx="4" fill="#1D4ED8"/>
+              <text x="79" y="190" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">VGA</text>
+              <rect x="128" y="172" width="66" height="28" rx="4" fill="#0F172A" stroke="#38BDF8" stroke-width="1.5"/>
+              <text x="161" y="190" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">HDMI</text>
+              <circle cx="222" cy="186" r="11" fill="#22C55E" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="252" cy="186" r="11" fill="#EC4899" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="282" cy="186" r="11" fill="#3B82F6" stroke="#fff" stroke-width="1.5"/>
+              <text x="165" y="236" text-anchor="middle" fill="#E2E8F0" font-size="11">مثبتة مباشرة على اللوحة الأم (I/O Shield)</text>
+
+              <!-- Front Panel -->
+              <rect x="330" y="42" width="150" height="215" rx="10" fill="#475569" stroke="#0F172A" stroke-width="3"/>
+              <text x="405" y="65" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="bold">Front Panel (الأمامية)</text>
+              <circle cx="405" cy="108" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+              <text x="405" y="112" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">PWR</text>
+              <rect x="355" y="148" width="42" height="16" rx="2" fill="#2563EB"/>
+              <rect x="412" y="148" width="42" height="16" rx="2" fill="#0F172A"/>
+              <circle cx="382" cy="194" r="11" fill="#22C55E" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="428" cy="194" r="11" fill="#EC4899" stroke="#fff" stroke-width="1.5"/>
+              <text x="405" y="236" text-anchor="middle" fill="#E2E8F0" font-size="11">وصول سريع على واجهة العلبة</text>
+            </svg>
+          </div>
+        </div>
+
+        <h3 style="color:var(--blue-primary); margin:18px 0 12px;">أسئلة استكشافية موجهة للمتربصين</h3>
+
+        <div class="q-item">
+          <div class="q-title">1. كيف نميّز بصرياً وبسرعة بين منفذ <span class="fr">USB 2.0</span> ومنفذ <span class="fr">USB 3.0</span> و <span class="fr">USB 3.2</span>؟</div>
+          <button class="btn-primary" onclick="toggleReveal('i-a1')">كشف الإجابة</button>
+          <div class="reveal-box" id="i-a1">
+            من خلال اللون الداخلي للمنفذ: <strong>الأسود أو الأبيض</strong> لـ <span class="fr">USB 2.0</span>، <strong>الأزرق</strong> لـ <span class="fr">USB 3.0</span>، و<strong>الأحمر أو السماوي</strong> لـ <span class="fr">USB 3.2</span>.
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-title">2. ما الفرق بين منافذ الصوت الثلاثة <span class="fr">Jack 3.5mm</span> (الأخضر، الوردي، الأزرق)؟</div>
+          <button class="btn-primary" onclick="toggleReveal('i-a2')">كشف الإجابة</button>
+          <div class="reveal-box" id="i-a2">
+            <strong>الأخضر (<span class="fr">Line-Out</span>)</strong> لمكبرات الصوت والسماعات، <strong>الوردي (<span class="fr">Mic-In</span>)</strong> للميكروفون، و<strong>الأزرق (<span class="fr">Line-In</span>)</strong> لإدخال صوت خارجي.
+          </div>
+        </div>
+
+        <div class="q-item">
+          <div class="q-title">3. لماذا يفضَّل استخدام منفذ <span class="fr">HDMI</span> أو <span class="fr">DisplayPort</span> مع الشاشات الحديثة بدلاً من <span class="fr">VGA</span>؟</div>
+          <button class="btn-primary" onclick="toggleReveal('i-a3')">كشف الإجابة</button>
+          <div class="reveal-box" id="i-a3">
+            لأنهما ينقلان إشارة رقمية نقية بدقات عالية (<span class="fr">Full HD / 4K</span>) بالإضافة إلى الصوت في كابل واحد، بخلاف <span class="fr">VGA</span> التماثلي المحدود.
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(0)">→ السابق: واجهة الاستقبال</button>
+          <button class="btn-primary" onclick="goToSection(2)">التالي: العرض والاستكشاف التفاعلي (45 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم الثالث: العرض والتطبيق الجزئي (45 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-2">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">العرض والتطبيق الجزئي (<span class="fr">Présentation & Exploration</span>)</h2>
+          <span class="duration-pill">المدة: 45 دقيقة</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="sub-btn-cards" onclick="switchSec3('cards')">
+            أولاً: البطاقات التعليمية التفاعلية (5 عناصر)
+          </button>
+          <button class="subtab-btn" id="sub-btn-explorer" onclick="switchSec3('explorer')">
+            ثانياً: الاستكشاف التفاعلي لمنافذ التوصيل (<span class="fr">Back Panel</span>)
+          </button>
+        </div>
+
+        <!-- البطاقات الخمس -->
+        <div class="subpanel active" id="sec3-cards">
+          <div class="element-pills" id="elementPills"></div>
+          <div class="detail-grid" id="elementDetail"></div>
+        </div>
+
+        <!-- الاستكشاف التفاعلي -->
+        <div class="subpanel" id="sec3-explorer">
+          <p style="font-weight:800; color:var(--blue-primary); margin-bottom:14px;">
+            انقر على أي منفذ داخل مخطط اللوحة الخلفية (<span class="fr">Back Panel</span>) لعرض بطاقته التقنية ونصيحة تطبيقية:
+          </p>
+          <div class="explorer-grid">
+            <div class="svg-frame" style="padding:10px;">
+              <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="14" width="572" height="292" rx="14" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+                <text x="300" y="42" text-anchor="middle" fill="#FDE047" font-size="14" font-weight="bold">Back Panel (I/O Shield) — انقر على أي منفذ</text>
+
+                <!-- PS/2 -->
+                <g class="bp-hotspot active" data-bp="ps2" onclick="selectBackPanel('ps2')">
+                  <circle class="hit" cx="65" cy="95" r="24" fill="#9333EA" stroke="#fff" stroke-width="2"/>
+                  <text x="65" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">PS/2</text>
+                  <circle class="hit" cx="65" cy="155" r="24" fill="#16A34A" stroke="#fff" stroke-width="2"/>
+                  <text x="65" y="160" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">PS/2</text>
+                </g>
+
+                <!-- USB 2.0 -->
+                <g class="bp-hotspot" data-bp="usb2" onclick="selectBackPanel('usb2')">
+                  <rect class="hit" x="115" y="72" width="76" height="36" rx="4" fill="#0F172A" stroke="#fff" stroke-width="2"/>
+                  <text x="153" y="95" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 2.0</text>
+                  <rect class="hit" x="115" y="122" width="76" height="36" rx="4" fill="#0F172A" stroke="#fff" stroke-width="2"/>
+                  <text x="153" y="145" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 2.0</text>
+                </g>
+
+                <!-- USB 3.0 -->
+                <g class="bp-hotspot" data-bp="usb3" onclick="selectBackPanel('usb3')">
+                  <rect class="hit" x="215" y="72" width="84" height="36" rx="4" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+                  <text x="257" y="95" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 3.0</text>
+                  <rect class="hit" x="215" y="122" width="84" height="36" rx="4" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+                  <text x="257" y="145" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 3.0</text>
+                </g>
+
+                <!-- RJ45 Ethernet -->
+                <g class="bp-hotspot" data-bp="rj45" onclick="selectBackPanel('rj45')">
+                  <rect class="hit" x="325" y="72" width="90" height="86" rx="6" fill="#EAB308" stroke="#fff" stroke-width="2"/>
+                  <rect x="344" y="90" width="52" height="44" rx="3" fill="#0F172A"/>
+                  <text x="370" y="150" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="bold">RJ45</text>
+                </g>
+
+                <!-- Audio Jacks -->
+                <g class="bp-hotspot" data-bp="audio" onclick="selectBackPanel('audio')">
+                  <circle class="hit" cx="465" cy="95" r="20" fill="#3B82F6" stroke="#fff" stroke-width="2"/>
+                  <text x="465" y="99" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">أزرق</text>
+                  <circle class="hit" cx="520" cy="95" r="20" fill="#22C55E" stroke="#fff" stroke-width="2"/>
+                  <text x="520" y="99" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">أخضر</text>
+                  <circle class="hit" cx="492" cy="145" r="20" fill="#EC4899" stroke="#fff" stroke-width="2"/>
+                  <text x="492" y="149" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">وردي</text>
+                </g>
+
+                <!-- DB9 Série -->
+                <g class="bp-hotspot" data-bp="db9" onclick="selectBackPanel('db9')">
+                  <rect class="hit" x="45" y="205" width="120" height="58" rx="6" fill="#0284C7" stroke="#fff" stroke-width="2"/>
+                  <text x="105" y="239" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">DB9 (Série)</text>
+                </g>
+
+                <!-- VGA -->
+                <g class="bp-hotspot" data-bp="vga" onclick="selectBackPanel('vga')">
+                  <rect class="hit" x="190" y="205" width="115" height="58" rx="6" fill="#1D4ED8" stroke="#fff" stroke-width="2"/>
+                  <text x="247" y="239" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">VGA</text>
+                </g>
+
+                <!-- HDMI -->
+                <g class="bp-hotspot" data-bp="hdmi" onclick="selectBackPanel('hdmi')">
+                  <rect class="hit" x="330" y="205" width="110" height="58" rx="6" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="385" y="239" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">HDMI</text>
+                </g>
+
+                <!-- DisplayPort -->
+                <g class="bp-hotspot" data-bp="dp" onclick="selectBackPanel('dp')">
+                  <rect class="hit" x="462" y="205" width="102" height="58" rx="6" fill="#1E293B" stroke="#FDE047" stroke-width="2"/>
+                  <text x="513" y="239" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="bold">DP</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="explorer-info" id="explorerInfo"></div>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(1)">→ السابق: التمهيد والانطلاق (40 د)</button>
+          <button class="btn-primary" onclick="goToSection(3)">التالي: التقويم التكويني والتلخيص (35 د) ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         القسم الرابع: التقويم التكويني والتلخيص (35 دقيقة)
+         ==================================================================== -->
+    <section class="section" id="sec-3">
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">التقويم التكويني والتلخيص (<span class="fr">Évaluation & Synthèse</span>)</h2>
+          <span class="duration-pill">المدة: 35 دقيقة</span>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" id="ev-btn-1" onclick="switchEval(1)">1. التعرف البصري (5 منافذ)</button>
+          <button class="subtab-btn" id="ev-btn-2" onclick="switchEval(2)">2. الربط التفاعلي</button>
+          <button class="subtab-btn" id="ev-btn-3" onclick="switchEval(3)">3. اختبار QCM (5 أسئلة)</button>
+          <button class="subtab-btn" id="ev-btn-4" onclick="switchEval(4)">4. الجدول التلخيصي</button>
+        </div>
+
+        <!-- النشاط الأول: التعرف البصري مع زر تنقل بين 5 منافذ -->
+        <div class="subpanel active" id="ev-panel-1">
+          <div class="visual-quiz-card" id="visualQuizCard"></div>
+        </div>
+
+        <!-- النشاط الثاني: الربط التفاعلي -->
+        <div class="subpanel" id="ev-panel-2">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <p style="font-weight:800; color:var(--blue-primary);">
+              انقر على عنصر من العمود الأيمن ثم انقر على الوظيفة الصحيحة التي تناسبه في العمود الأيسر:
+            </p>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <strong id="matchScore" style="color:var(--blue-accent);">النتيجة: 0 / 5</strong>
+              <button class="btn-secondary" onclick="initMatching()">↺ إعادة المحاولة</button>
+            </div>
+          </div>
+          <div class="match-grid">
+            <div class="match-col" id="matchRight"></div>
+            <div class="match-col" id="matchLeft"></div>
+          </div>
+        </div>
+
+        <!-- النشاط الثالث: اختبار QCM -->
+        <div class="subpanel" id="ev-panel-3">
+          <div class="quiz-score-bar">
+            <span id="quizScore">النتيجة الحالية: 0 / 5</span>
+            <button class="btn-primary" style="background:#F59E0B; color:#0F172A;" onclick="initQuiz()">↺ إعادة الاختبار</button>
+          </div>
+          <div id="quizContainer"></div>
+        </div>
+
+        <!-- النشاط الرابع: الجدول التلخيصي -->
+        <div class="subpanel" id="ev-panel-4">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+            <p style="font-weight:800; color:var(--blue-primary);">
+              جدول تلخيصي للعناصر الخمسة (انقر على أي خلية مظللة أو استخدم الزر لإظهار/إخفاء الإجابات):
+            </p>
+            <button class="btn-primary" onclick="toggleTableAnswers()">إظهار / إخفاء الإجابات</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>العنصر</th>
+                  <th class="fr">المصطلح الفرنسي</th>
+                  <th>نوع الإشارة / الألوان</th>
+                  <th>الوظيفة الأساسية</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-footer-nav">
+          <button class="btn-secondary" onclick="goToSection(2)">→ السابق: العرض والاستكشاف التفاعلي (45 د)</button>
+          <button class="btn-success" onclick="goToSection(0)">↺ العودة إلى واجهة الاستقبال</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       بيانات العناصر الخمسة ورسوم SVG الواقعية
+       ======================================================================== */
+    const ELEMENTS = [
+      {
+        num: 1,
+        titleAr: "أجيال ومقاسات USB ورموزها اللونية",
+        titleFr: "USB (Type-A, Type-B, Type-C / 2.0, 3.0, 3.2)",
+        signal: "رقمية (بيانات + طاقة) | أسود، أزرق، أحمر/سماوي",
+        explanation: "يُعد الناقل التسلسلي العالمي (USB) المعيار الأساسي لتوصيل لوحة المفاتيح والفأرة ومفاتيح التخزين والأقراص الخارجية. تساعد الألوان على معرفة السرعة: الأسود أو الأبيض (USB 2.0)، الأزرق (USB 3.0)، والأحمر أو السماوي (USB 3.2).",
+        importance: "يوفر نقل البيانات وتغذية الملحقات بالطاقة الكهربائية ويدعم ميزة التوصيل والتشغيل المباشر (Plug & Play).",
+        checkQ: "أي مقاس من منافذ USB يتميز بأنه قابل للتركيب في الاتجاهين؟",
+        checkA: "منفذ USB Type-C لأنه تصميم متماثل وعكسي (Réversible).",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0B4F8A" font-size="13" font-weight="bold">مقاسات USB والرموز اللونية</text>
+            <rect x="28" y="52" width="102" height="38" rx="4" fill="#0F172A"/>
+            <text x="79" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 2.0 (أسود)</text>
+            <rect x="152" y="52" width="102" height="38" rx="4" fill="#2563EB"/>
+            <text x="203" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 3.0 (أزرق)</text>
+            <rect x="276" y="52" width="116" height="38" rx="4" fill="#DC2626"/>
+            <text x="334" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">USB 3.2 (أحمر)</text>
+            <rect x="85" y="122" width="84" height="44" rx="6" fill="#475569"/>
+            <text x="127" y="149" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Type-B</text>
+            <rect x="230" y="128" width="98" height="32" rx="16" fill="#0B4F8A"/>
+            <text x="279" y="149" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Type-C</text>
+          </svg>
+        `
+      },
+      {
+        num: 2,
+        titleAr: "المنافذ التسلسلية والقديمة (Port Série DB9, PS/2)",
+        titleFr: "Port Série DB9 & Ports PS/2",
+        explanation: "يُستخدم المنفذ التسلسلي DB9 (ذو 9 دبابيس بشكل شبه منحرف) في إعداد أجهزة الشبكات مثل الموجهات (Console) أو الآلات الصناعية. أما منافذ PS/2 الدائرية فتُستعمل للوحة المفاتيح القديمة (بنفسجي) والفأرة (أخضر).",
+        importance: "مهمة في صيانة الأجهزة القديمة وفي إدارة الشبكات (كابل RS-232).",
+        signal: "تسلسلية قديمة | PS/2: بنفسجي (لوحة مفاتيح) وأخضر (فأرة)",
+        checkQ: "ما اللون المخصص للوحة المفاتيح في منافذ PS/2 الدائرية؟",
+        checkA: "اللون البنفسجي (Violet)، بينما اللون الأخضر مخصص للفأرة.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0B4F8A" font-size="13" font-weight="bold">المنفذ التسلسلي DB9 ومنافذ PS/2</text>
+            <rect x="35" y="65" width="155" height="72" rx="10" fill="#0284C7" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="112" y="106" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">DB9 (9 Pins)</text>
+            <circle cx="268" cy="100" r="32" fill="#9333EA" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="268" y="105" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">لوحة مفاتيح</text>
+            <circle cx="352" cy="100" r="32" fill="#16A34A" stroke="#0F172A" stroke-width="2.5"/>
+            <text x="352" y="105" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">فأرة</text>
+          </svg>
+        `
+      },
+      {
+        num: 3,
+        titleAr: "منافذ الفيديو الرقمية والتماثلية (HDMI, DisplayPort, DVI, VGA)",
+        titleFr: "Ports vidéo (HDMI, DisplayPort, DVI, VGA)",
+        explanation: "منفذ VGA (أزرق، 15 دبوساً) ينقل إشارة تماثلية للفيديو فقط، بينما DVI رقمي للفيديو فقط. أما منفذا HDMI و DisplayPort فهما رقميان بالكامل وينقلان الفيديو عالي الدقة والصوت معاً.",
+        importance: "تمكّن التقني من ربط الحاسوب بالشاشة أو جهاز العرض (Data Show) بأعلى جودة ممكنة.",
+        signal: "VGA تماثلي (أزرق) | HDMI/DP رقمي (فيديو + صوت)",
+        checkQ: "ما المنفذ الذي ينقل إشارة تماثلية فقط ولا ينقل الصوت؟",
+        checkA: "منفذ VGA الأزرق ذو الـ 15 دبوساً.",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0B4F8A" font-size="13" font-weight="bold">منافذ الفيديو: التماثلي مقابل الرقمي</text>
+            <rect x="28" y="65" width="84" height="50" rx="6" fill="#1D4ED8"/>
+            <text x="70" y="95" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">VGA</text>
+            <rect x="126" y="65" width="84" height="50" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+            <text x="168" y="95" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="bold">DVI</text>
+            <rect x="224" y="65" width="84" height="50" rx="6" fill="#0F172A"/>
+            <text x="266" y="95" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="bold">HDMI</text>
+            <rect x="322" y="65" width="74" height="50" rx="6" fill="#1E293B"/>
+            <text x="359" y="95" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="bold">DP</text>
+            <text x="70" y="142" text-anchor="middle" fill="#475569" font-size="11" font-weight="bold">تماثلي فقط</text>
+            <text x="285" y="142" text-anchor="middle" fill="#15803D" font-size="11" font-weight="bold">رقمي (فيديو + صوت)</text>
+          </svg>
+        `
+      },
+      {
+        num: 4,
+        titleAr: "منافذ الصوت (Jack 3.5mm) وألوانها القياسية",
+        titleFr: "Ports audio Jack 3.5mm",
+        explanation: "تعتمد منافذ الصوت التماثلية Jack 3.5mm على ألوان قياسية عالمية لتجنب الخطأ أثناء التوصيل: الأخضر لإخراج الصوت (السماعات)، الوردي لإدخال الميكروفون، والأزرق لإدخال خط صوتي خارجي.",
+        importance: "تضمن التوصيل الصحيح لأجهزة الصوت والميكروفون دون تجربة عشوائية.",
+        signal: "صوت تماثلي | أخضر (خروج)، وردي (ميكروفون)، أزرق (دخول)",
+        checkQ: "في أي منفذ لوني نوصل الميكروفون؟",
+        checkA: "في المنفذ الوردي (Mic-In).",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0B4F8A" font-size="13" font-weight="bold">الألوان القياسية لمنافذ Jack 3.5mm</text>
+            <circle cx="95" cy="96" r="34" fill="#22C55E" stroke="#0F172A" stroke-width="3"/>
+            <circle cx="95" cy="96" r="12" fill="#0F172A"/>
+            <text x="95" y="156" text-anchor="middle" fill="#15803D" font-size="12" font-weight="bold">أخضر: سماعات</text>
+            <circle cx="210" cy="96" r="34" fill="#EC4899" stroke="#0F172A" stroke-width="3"/>
+            <circle cx="210" cy="96" r="12" fill="#0F172A"/>
+            <text x="210" y="156" text-anchor="middle" fill="#BE185D" font-size="12" font-weight="bold">وردي: ميكروفون</text>
+            <circle cx="325" cy="96" r="34" fill="#3B82F6" stroke="#0F172A" stroke-width="3"/>
+            <circle cx="325" cy="96" r="12" fill="#0F172A"/>
+            <text x="325" y="156" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="bold">أزرق: Line-In</text>
+          </svg>
+        `
+      },
+      {
+        num: 5,
+        titleAr: "منفذ الشبكة السلكية (RJ45 Ethernet)",
+        titleFr: "Port réseau RJ45 (Ethernet)",
+        explanation: "يُستخدم منفذ RJ45 لربط الحاسوب بالشبكة المحلية (LAN) أو بالموجه (Router) عبر كابل شبكي ذي أزواج مجدولة. يحتوي على مصباحين صغيرين (LED) لبيان حالة الاتصال ونشاط البيانات.",
+        importance: "يوفر اتصالاً سريعاً وأكثر استقراراً وأماناً من الاتصال اللاسلكي Wi-Fi.",
+        signal: "إشارة رقمية شبكية | مصباحا LED (الرابط / النشاط)",
+        checkQ: "ماذا يعني إضاءة مصباح LED الأخضر بجانب منفذ RJ45؟",
+        checkA: "يدل على وجود اتصال شبكي نشط وسليم (Lien actif).",
+        svg: `
+          <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="200" rx="10" fill="#F1F5F9"/>
+            <text x="210" y="24" text-anchor="middle" fill="#0B4F8A" font-size="13" font-weight="bold">منفذ الشبكة السلكية RJ45</text>
+            <rect x="135" y="48" width="150" height="114" rx="10" fill="#EAB308" stroke="#0F172A" stroke-width="3"/>
+            <rect x="165" y="74" width="90" height="60" rx="4" fill="#0F172A"/>
+            <rect x="190" y="126" width="40" height="16" fill="#0F172A"/>
+            <circle cx="155" cy="64" r="6" fill="#22C55E"/>
+            <circle cx="265" cy="64" r="6" fill="#F97316"/>
+            <text x="210" y="185" text-anchor="middle" fill="#0B4F8A" font-size="12" font-weight="bold">LED خضراء (الاتصال) • LED برتقالية (البيانات)</text>
+          </svg>
+        `
+      }
+    ];
+
+    const BACK_PANEL_DATA = {
+      ps2: { title: "منافذ PS/2", fr: "Ports PS/2", type: "إشارة تسلسلية قديمة", role: "البنفسجي للوحة المفاتيح والأخضر للفأرة.", tip: "تأكد من عدم ثني الدبابيس الداخلية وتجنب توصيلها والحاسوب قيد التشغيل." },
+      usb2: { title: "منافذ USB 2.0", fr: "Ports USB 2.0 (Noir/Blanc)", type: "رقمية (480 Mbps)", role: "مناسبة للوحة المفاتيح والفأرة والطابعات.", tip: "استخدمها للملحقات البسيطة واترك المنافذ الزرقاء لأقراص التخزين السريعة." },
+      usb3: { title: "منافذ USB 3.0", fr: "Ports USB 3.0 (Bleu)", type: "رقمية سريعة (5 Gbps)", role: "توصيل مفاتيح USB والأقراص الخارجية عالية السرعة.", tip: "يميزها اللون الأزرق داخل المنفذ." },
+      rj45: { title: "منفذ الشبكة RJ45", fr: "Port Ethernet RJ45", type: "رقمية شبكية (LAN)", role: "ربط الحاسوب بالموجه أو المبدل (Switch).", tip: "تأكد من سماع صوت طقة القفل البلاستيكي عند تركيب الكابل." },
+      audio: { title: "منافذ الصوت Jack 3.5mm", fr: "Ports Audio Jack 3.5mm", type: "صوت تماثلي", role: "الأخضر للسماعات، الوردي للميكروفون، الأزرق للدخول الصوتي.", tip: "اتبع الألوان القياسية لتفادي انقطاع الصوت." },
+      db9: { title: "المنفذ التسلسلي DB9", fr: "Port Série DB9 (RS-232)", type: "تسلسلية (9 دبابيس)", role: "إعداد أجهزة الشبكات (Console) والمعدات الصناعية.", tip: "يحتوي على برغيين جانبيين لتثبيت الكابل بإحكام." },
+      vga: { title: "منفذ الفيديو VGA", fr: "Port VGA (Analogique)", type: "تماثلية (فيديو فقط)", role: "توصيل الشاشات وأجهزة العرض القديمة.", tip: "اربط البرغيين الجانبيين لمنع انقطاع الصورة." },
+      hdmi: { title: "منفذ HDMI", fr: "Port HDMI (Numérique)", type: "رقمية (فيديو + صوت)", role: "توصيل الشاشات والتلفاز وأجهزة العرض الحديثة.", tip: "لا يحتاج إلى كابل صوت إضافي مع الشاشة." },
+      dp: { title: "منفذ DisplayPort", fr: "DisplayPort (DP)", type: "رقمية عالية الأداء", role: "ممتاز للشاشات الاحترافية ذات الدقة ومعدل التحديث العالي.", tip: "اضغط على زر التحرير في قابس DP قبل سحبه." }
+    };
+
+    /* ========================================================================
+       التنقل، المؤقت، وملء الشاشة
+       ======================================================================== */
+    const STEP_NAMES = [
+      "المرحلة 1 / 4 : واجهة الاستقبال",
+      "المرحلة 2 / 4 : التمهيد والانطلاق (40 د)",
+      "المرحلة 3 / 4 : العرض والاستكشاف التفاعلي (45 د)",
+      "المرحلة 4 / 4 : التقويم التكويني والتلخيص (35 د)"
+    ];
+    let currentSection = 0;
+
+    function goToSection(idx) {
+      if (idx < 0 || idx > 3) return;
+      currentSection = idx;
+      document.querySelectorAll(".section").forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.querySelectorAll(".nav-tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+      document.getElementById("stepIndicator").textContent = STEP_NAMES[idx];
+      document.getElementById("progressFill").style.width = ((idx + 1) * 25) + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.key === "ArrowLeft") goToSection(Math.min(currentSection + 1, 3));
+      if (e.key === "ArrowRight") goToSection(Math.max(currentSection - 1, 0));
+    });
+
+    let totalSeconds = 120 * 60;
+    let timerId = null;
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = "▶ تشغيل";
+      } else {
+        btn.textContent = "❚❚ إيقاف مؤقت";
+        timerId = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            document.getElementById("timerDisplay").textContent = formatTime(totalSeconds);
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            btn.textContent = "انتهى الوقت";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      totalSeconds = 120 * 60;
+      document.getElementById("timerDisplay").textContent = formatTime(totalSeconds);
+      document.getElementById("timerToggleBtn").textContent = "▶ تشغيل";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleReveal(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    /* ========================================================================
+       القسم الثالث: البطاقات التعليمية والاستكشاف التفاعلي
+       ======================================================================== */
+    function switchSec3(view) {
+      document.getElementById("sub-btn-cards").classList.toggle("active", view === "cards");
+      document.getElementById("sub-btn-explorer").classList.toggle("active", view === "explorer");
+      document.getElementById("sec3-cards").classList.toggle("active", view === "cards");
+      document.getElementById("sec3-explorer").classList.toggle("active", view === "explorer");
+    }
+
+    function selectElement(idx) {
+      document.getElementById("elementPills").innerHTML = ELEMENTS.map((el, i) => `
+        <button class="el-pill ${i === idx ? "active" : ""}" onclick="selectElement(${i})">
+          ${el.num}. ${el.titleAr.split("(")[0].trim()}
+        </button>
+      `).join("");
+
+      const el = ELEMENTS[idx];
+      document.getElementById("elementDetail").innerHTML = `
+        <div>
+          <span class="duration-pill" style="display:inline-block; margin-bottom:10px;">العنصر ${el.num} / 5</span>
+          <h3 style="color:var(--blue-primary); font-size:1.35rem; margin-bottom:4px;">${el.titleAr}</h3>
+          <p class="fr" style="color:var(--blue-accent); margin-bottom:14px;">${el.titleFr}</p>
+
+          <div class="info-block">
+            <h4>📖 شرح مبسط للمبتدئين</h4>
+            <p>${el.explanation}</p>
+          </div>
+          <div class="info-block">
+            <h4>⚙️ الوظيفة الأساسية والأهمية التطبيقية</h4>
+            <p>${el.importance}</p>
+          </div>
+          <div class="info-block" style="background:var(--amber-soft); border-color:#FCD34D;">
+            <h4 style="color:var(--amber);">💡 سؤال للتحقق من الفهم</h4>
+            <p style="margin-bottom:8px;"><strong>${el.checkQ}</strong></p>
+            <button class="btn-primary" onclick="toggleReveal('el-ans-${idx}')">كشف الإجابة</button>
+            <div class="reveal-box" id="el-ans-${idx}">${el.checkA}</div>
+          </div>
+        </div>
+        <div class="svg-frame">
+          ${el.svg}
+          <p style="margin-top:10px; font-weight:700; color:var(--text-muted); font-size:0.9rem;">${el.signal}</p>
+        </div>
+      `;
+    }
+
+    function selectBackPanel(key) {
+      document.querySelectorAll(".bp-hotspot").forEach(g => {
+        g.classList.toggle("active", g.getAttribute("data-bp") === key);
+      });
+      const info = BACK_PANEL_DATA[key];
+      document.getElementById("explorerInfo").innerHTML = `
+        <span class="brand-badge" style="display:inline-block; margin-bottom:12px;">بطاقة تقنية تفاعلية</span>
+        <h3 style="color:var(--blue-primary); font-size:1.35rem; margin-bottom:4px;">${info.title}</h3>
+        <p class="fr" style="color:var(--blue-accent); margin-bottom:12px;">${info.fr}</p>
+        <p style="margin-bottom:10px;"><strong>نوع الإشارة / السرعة:</strong> ${info.type}</p>
+        <p style="margin-bottom:12px;"><strong>الدور الأساسي:</strong> ${info.role}</p>
+        <div style="background:var(--green-soft); border-right:4px solid var(--green); padding:10px 12px; border-radius:6px;">
+          <strong>نصيحة تطبيقية للمتربص:</strong> ${info.tip}
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       القسم الرابع: التقويم التكويني والتلخيص
+       ======================================================================== */
+    function switchEval(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`ev-btn-${i}`).classList.toggle("active", i === n);
+        document.getElementById(`ev-panel-${i}`).classList.toggle("active", i === n);
+      }
+    }
+
+    /* النشاط الأول: التعرف البصري مع التنقل بين 5 منافذ */
+    let currentVisIdx = 0;
+
+    function renderVisualQuiz() {
+      const el = ELEMENTS[currentVisIdx];
+      document.getElementById("visualQuizCard").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span class="duration-pill">المنفذ ${currentVisIdx + 1} من 5</span>
+          <span style="font-weight:800; color:var(--blue-primary);">تعرّف على المنفذ من الرسم</span>
+        </div>
+        <div class="svg-frame" style="background:#fff; margin-bottom:14px;">${el.svg}</div>
+        <div class="visual-options">
+          ${ELEMENTS.map((opt, oi) => `
+            <button class="quiz-opt" style="text-align:center;" onclick="checkVisualQuiz(${oi})">${opt.titleAr}</button>
+          `).join("")}
+        </div>
+        <div id="visQuizFb"></div>
+        <div class="section-footer-nav" style="margin-top:18px;">
+          <button class="btn-secondary" onclick="navVisualQuiz(-1)" ${currentVisIdx === 0 ? "disabled" : ""}>→ المنفذ السابق</button>
+          <button class="btn-primary" onclick="navVisualQuiz(1)" ${currentVisIdx === 4 ? "disabled" : ""}>المنفذ التالي ←</button>
+        </div>
+      `;
+    }
+
+    function checkVisualQuiz(chosen) {
+      const fb = document.getElementById("visQuizFb");
+      if (chosen === currentVisIdx) {
+        fb.innerHTML = `<div class="feedback-tag fb-ok">✓ إجابة صحيحة! هذا هو: ${ELEMENTS[currentVisIdx].titleAr}</div>`;
+      } else {
+        fb.innerHTML = `<div class="feedback-tag fb-err">✗ غير صحيح، حاول مرة أخرى!</div>`;
+      }
+    }
+
+    function navVisualQuiz(delta) {
+      currentVisIdx = Math.max(0, Math.min(4, currentVisIdx + delta));
+      renderVisualQuiz();
+    }
+
+    /* النشاط الثاني: الربط التفاعلي */
+    const MATCH_FUNCS = [
+      { id: 0, text: "توصيل الملحقات الخارجية بسرعة Plug & Play وتمييزها بالألوان" },
+      { id: 1, text: "إعداد أجهزة الشبكات (Console) وربط لوحة المفاتيح والفأرة القديمة" },
+      { id: 2, text: "نقل إشارة العرض للشاشة (تماثلية في VGA ورقمية مع صوت في HDMI/DP)" },
+      { id: 3, text: "ربط السماعات (أخضر) والميكروفون (وردي) وإدخال الصوت (أزرق)" },
+      { id: 4, text: "تأمين اتصال سلكي ثابت وسريع بالشبكة المحلية (LAN)" }
+    ];
+    let pickedRight = null;
+    let matchedCount = 0;
+
+    function initMatching() {
+      pickedRight = null;
+      matchedCount = 0;
+      document.getElementById("matchScore").textContent = "النتيجة: 0 / 5";
+
+      document.getElementById("matchRight").innerHTML = ELEMENTS.map((el, i) => `
+        <button class="match-item" id="mr-${i}" onclick="pickMatchRight(${i})">${el.num}. ${el.titleAr}</button>
+      `).join("");
+
+      const shuffled = [...MATCH_FUNCS].sort(() => Math.random() - 0.5);
+      document.getElementById("matchLeft").innerHTML = shuffled.map(f => `
+        <button class="match-item" id="ml-${f.id}" onclick="pickMatchLeft(${f.id})">${f.text}</button>
+      `).join("");
+    }
+
+    function pickMatchRight(id) {
+      const b = document.getElementById(`mr-${id}`);
+      if (b.classList.contains("matched")) return;
+      document.querySelectorAll("#matchRight .match-item").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      pickedRight = id;
+    }
+
+    function pickMatchLeft(id) {
+      if (pickedRight === null) return;
+      const l = document.getElementById(`ml-${id}`);
+      const r = document.getElementById(`mr-${pickedRight}`);
+      if (l.classList.contains("matched")) return;
+
+      if (pickedRight === id) {
+        r.classList.remove("selected");
+        r.classList.add("matched");
+        l.classList.add("matched");
+        matchedCount++;
+        pickedRight = null;
+        document.getElementById("matchScore").textContent =
+          matchedCount === 5 ? "🎉 أحسنت! أتممت جميع المطابقات (5 / 5)" : `النتيجة: ${matchedCount} / 5`;
+      } else {
+        l.classList.add("wrong");
+        setTimeout(() => l.classList.remove("wrong"), 500);
+      }
+    }
+
+    /* النشاط الثالث: اختبار QCM */
+    const QUIZ = [
+      {
+        q: "1. ما اللون القياسي الذي يميّز منفذ USB 3.0 عن منفذ USB 2.0؟",
+        opts: ["الأسود أو الأبيض", "الأزرق", "الوردي"],
+        ans: 1,
+        exp: "يتميز منفذ USB 3.0 باللون الأزرق ويوفر سرعة نقل أعلى بكثير من USB 2.0."
+      },
+      {
+        q: "2. ما الفرق الجوهري بين منفذ VGA ومنفذ HDMI؟",
+        opts: [
+          "VGA ينقل الصوت والفيديو بينما HDMI ينقل الفيديو فقط",
+          "VGA تماثلي (فيديو فقط) بينما HDMI رقمي (فيديو + صوت)",
+          "لا يوجد أي فرق بينهما"
+        ],
+        ans: 1,
+        exp: "VGA قديم وتماثلي للفيديو فقط، أما HDMI فرقـمي عالي الدقة وينقل الفيديو والصوت معاً."
+      },
+      {
+        q: "3. أي لون من منافذ الصوت Jack 3.5mm مخصص لتوصيل الميكروفون؟",
+        opts: ["الأخضر (Line-Out)", "الأزرق (Line-In)", "الوردي (Mic-In)"],
+        ans: 2,
+        exp: "المنفذ الوردي مخصص دائماً للميكروفون، والأخضر للسماعات."
+      },
+      {
+        q: "4. ما الوظيفة الأساسية لمنفذ RJ45 في اللوحة الخلفية للحاسوب؟",
+        opts: ["توصيل كابل الشبكة السلكية Ethernet (LAN)", "توصيل شاشة العرض", "توصيل الطابعة القديمة"],
+        ans: 0,
+        exp: "يُستخدم منفذ RJ45 للربط بالشبكة المحلية والموجهات عبر كابل Ethernet."
+      },
+      {
+        q: "5. أي منفذ قديم ما يزال يُستخدم في إعداد الموجهات وأجهزة الشبكات (كابل Console)؟",
+        opts: ["منفذ PS/2 الأخضر", "المنفذ التسلسلي DB9 (RS-232)", "منفذ Jack 3.5mm"],
+        ans: 1,
+        exp: "المنفذ التسلسلي DB9 ذو الـ 9 دبابيس مستخدم في إعدادات الشبكات والأجهزة الصناعية."
+      }
+    ];
+    let quizScore = 0;
+
+    function initQuiz() {
+      quizScore = 0;
+      document.getElementById("quizScore").textContent = "النتيجة الحالية: 0 / 5";
+      document.getElementById("quizContainer").innerHTML = QUIZ.map((item, qi) => `
+        <div class="quiz-q" id="q-${qi}">
+          <div style="font-weight:800; color:var(--blue-primary); font-size:1.05rem;">${item.q}</div>
+          <div class="quiz-options">
+            ${item.opts.map((opt, oi) => `
+              <button class="quiz-opt" id="qo-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="reveal-box" id="qexp-${qi}" style="margin-top:10px;"><strong>التفسير:</strong> ${item.exp}</div>
+        </div>
+      `).join("");
+    }
+
+    function answerQuiz(qi, oi) {
+      const q = QUIZ[qi];
+      document.querySelectorAll(`#q-${qi} .quiz-opt`).forEach(b => b.disabled = true);
+      if (oi === q.ans) {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("correct");
+        quizScore++;
+      } else {
+        document.getElementById(`qo-${qi}-${oi}`).classList.add("incorrect");
+        document.getElementById(`qo-${qi}-${q.ans}`).classList.add("correct");
+      }
+      document.getElementById(`qexp-${qi}`).classList.add("open");
+      document.getElementById("quizScore").textContent = `النتيجة الحالية: ${quizScore} / 5`;
+    }
+
+    /* النشاط الرابع: الجدول التلخيصي */
+    let tableHidden = true;
+
+    function initSummaryTable() {
+      document.getElementById("summaryTableBody").innerHTML = ELEMENTS.map(el => `
+        <tr>
+          <td style="font-weight:900; color:var(--blue-primary);">${el.num}</td>
+          <td style="font-weight:700;">${el.titleAr}</td>
+          <td class="fr" style="color:var(--blue-accent);">${el.titleFr}</td>
+          <td class="blur-cell hidden-ans" onclick="this.classList.toggle('hidden-ans')">${el.signal}</td>
+          <td class="blur-cell hidden-ans" onclick="this.classList.toggle('hidden-ans')">${el.importance}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleTableAnswers() {
+      tableHidden = !tableHidden;
+      document.querySelectorAll("#summaryTableBody .blur-cell").forEach(td => {
+        td.classList.toggle("hidden-ans", tableHidden);
+      });
+    }
+
+    /* التهيئة عند تحميل الصفحة */
+    window.addEventListener("DOMContentLoaded", () => {
+      selectElement(0);
+      selectBackPanel("ps2");
+      renderVisualQuiz();
+      initMatching();
+      initQuiz();
+      initSummaryTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>

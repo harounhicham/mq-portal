@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ 01 – Leçon 03 : Microprocesseur (CPU) & Système de Refroidissement</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DATA SHOW HIGH-CONTRAST PALETTE (100% OFFLINE CSS3)
+       ========================================================================== */
+    :root {
+      --blue-deep: #0a365c;
+      --blue-pedago: #0f4c81;
+      --blue-accent: #1d6fa5;
+      --blue-bright: #2563eb;
+      --blue-soft: #e0f2fe;
+      --blue-tint: #f0f7ff;
+      --bg-canvas: #f4f7fa;
+      --bg-surface: #ffffff;
+      --slate-border: #cbd5e1;
+      --slate-light: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --crimson: #dc2626;
+      --crimson-bg: #fee2e2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.14);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Bilingual RTL/LTR Typography Utilities */
+    .ar {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-weight: 600;
+    }
+
+    .bilingual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       2. PERSISTENT TOP DATA SHOW HUD BAR
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-pedago) 65%, var(--blue-accent) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      padding: 0.65rem 1.25rem;
+    }
+
+    .hud-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-identity {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-lesson-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .hud-sub {
+      font-size: 0.75rem;
+      color: #bae6fd;
+    }
+
+    /* Stepper Navigation */
+    .phase-stepper {
+      display: flex;
+      gap: 0.35rem;
+      background: rgba(10, 25, 47, 0.35);
+      padding: 0.3rem;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .step-btn.active {
+      background: #ffffff;
+      color: var(--blue-pedago);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .time-chip {
+      font-size: 0.73rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 99px;
+      background: rgba(29, 111, 165, 0.22);
+      font-weight: 800;
+    }
+
+    /* Classroom Controls (Timer + Fullscreen + Keyboard Hint) */
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 0.3rem 0.6rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-clock {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #38bdf8;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .hud-icon-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .hud-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-top: 0.55rem;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       3. MAIN WORKSPACE & CARDS
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      max-width: 1340px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+
+    .phase-view {
+      display: none;
+      animation: panelEnter 0.3s ease;
+    }
+
+    .phase-view.active {
+      display: block;
+    }
+
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 2px solid var(--blue-soft);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue-pedago);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 99px;
+      margin-bottom: 0.35rem;
+    }
+
+    .title-fr {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .title-ar {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      direction: rtl;
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(390px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-accent), var(--blue-pedago));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 76, 129, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--slate-light);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 2px solid var(--blue-accent);
+      color: var(--blue-accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--blue-tint);
+    }
+
+    /* ==========================================================================
+       4. SECTION 1: COVER SHEET (واجهة الاستقبال)
+       ========================================================================== */
+    .ministry-banner {
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--blue-pedago);
+      border-radius: var(--radius-lg);
+      padding: 1.85rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .rep-line {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-deep);
+    }
+
+    .min-line {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .institution-pill {
+      display: inline-block;
+      margin-top: 0.9rem;
+      background: var(--blue-pedago);
+      color: #ffffff;
+      padding: 0.6rem 1.5rem;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--blue-deep) 0%, var(--blue-pedago) 58%, var(--blue-accent) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero-chip {
+      display: inline-block;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 900;
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-h2-ar {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #bae6fd;
+      direction: rtl;
+    }
+
+    .meta-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-box {
+      background: #ffffff;
+      border: 1px solid var(--slate-border);
+      border-left: 5px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-k {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .meta-v {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    .operational-callout {
+      background: var(--blue-tint);
+      border: 2px solid #7dd3fc;
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ==========================================================================
+       5. SECTION 2: AMORÇAGE & SITUATION-PROBLÈME (30 MIN)
+       ========================================================================== */
+    .hook-question-box {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 2px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .situation-box {
+      background: var(--amber-bg);
+      border-left: 6px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .discovery-item {
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 0.95rem;
+      background: #f8fafc;
+    }
+
+    .discovery-answer {
+      display: none;
+      margin-top: 0.8rem;
+      padding: 0.9rem;
+      background: var(--emerald-bg);
+      border-left: 4px solid var(--emerald);
+      border-radius: 6px;
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .discovery-answer.open {
+      display: block;
+      animation: panelEnter 0.25s ease;
+    }
+
+    .svg-frame {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       6. SECTION 3: 5 CORE ELEMENTS & INTERACTIVE EXPLORER (75 MIN)
+       ========================================================================== */
+    .elements-nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .el-tab {
+      flex: 1;
+      min-width: 190px;
+      background: #ffffff;
+      border: 2px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .el-tab:hover {
+      border-color: var(--blue-accent);
+      background: #f8fafc;
+    }
+
+    .el-tab.active {
+      border-color: var(--blue-pedago);
+      background: var(--blue-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .el-num {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 50%;
+      background: var(--blue-pedago);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-right: 0.4rem;
+    }
+
+    .el-panel {
+      display: none;
+    }
+
+    .el-panel.active {
+      display: block;
+      animation: panelEnter 0.25s ease;
+    }
+
+    .quick-check-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-top: 1.15rem;
+    }
+
+    .qc-options {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.7rem;
+    }
+
+    .qc-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--slate-border);
+      background: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qc-btn:hover {
+      border-color: var(--blue-accent);
+    }
+
+    .qc-btn.is-correct {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .qc-btn.is-wrong {
+      background: var(--crimson);
+      color: #ffffff;
+      border-color: var(--crimson);
+    }
+
+    /* Interactive Hotspot Explorer */
+    .hotspot-pin {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot-pin:hover circle.halo {
+      r: 23;
+      stroke-width: 3.5;
+    }
+
+    .inspector-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       7. SECTION 4: FORMATIVE EVALUATION & SUMMARY (15 MIN)
+       ========================================================================== */
+    .eval-subnav {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .eval-sub-btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: 2px solid var(--slate-border);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .eval-sub-btn.active {
+      background: var(--blue-pedago);
+      color: #ffffff;
+      border-color: var(--blue-pedago);
+    }
+
+    .eval-subview {
+      display: none;
+    }
+
+    .eval-subview.active {
+      display: block;
+    }
+
+    /* Activity 1: Visual Identification Selectors */
+    .vis-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      background: #f8fafc;
+      border: 1px solid var(--slate-border);
+      border-radius: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    .vis-select {
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--blue-accent);
+      font-weight: 600;
+      background: #ffffff;
+      min-width: 220px;
+    }
+
+    /* Activity 2: Matching Grid */
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .pair-card {
+      padding: 0.9rem 1.05rem;
+      border: 2px solid var(--slate-border);
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+      transition: all 0.2s;
+    }
+
+    .pair-card.selected {
+      border-color: var(--blue-pedago);
+      background: var(--blue-soft);
+      transform: scale(1.01);
+    }
+
+    .pair-card.paired {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #064e3b;
+      cursor: default;
+    }
+
+    .pair-card.mismatch {
+      border-color: var(--crimson);
+      background: var(--crimson-bg);
+    }
+
+    /* Activity 3: QCM */
+    .qcm-box {
+      border: 1px solid var(--slate-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.1rem;
+      background: #ffffff;
+    }
+
+    .qcm-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      margin-top: 0.55rem;
+      border: 1px solid var(--slate-border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .qcm-opt:hover:not(:disabled) {
+      background: var(--blue-tint);
+      border-color: var(--blue-accent);
+    }
+
+    .qcm-opt.opt-right {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: #064e3b;
+    }
+
+    .qcm-opt.opt-wrong {
+      background: var(--crimson-bg);
+      border-color: var(--crimson);
+      color: #7f1d1d;
+    }
+
+    .qcm-exp {
+      margin-top: 0.7rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    /* Activity 4: Summary Table */
+    .recap-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: #ffffff;
+    }
+
+    .recap-table th,
+    .recap-table td {
+      border: 1px solid var(--slate-border);
+      padding: 0.9rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .recap-table th {
+      background: var(--blue-pedago);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .recap-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .blur-cell {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.25s ease;
+    }
+
+    .blur-cell.visible {
+      filter: none;
+      user-select: auto;
+    }
+
+    /* Bottom Footer Nav */
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--slate-border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-split, .match-columns {
+        grid-template-columns: 1fr;
+      }
+      .hero-h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="../../assets/css/lesson-common.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       PERSISTENT DATA SHOW HUD BAR
+       ======================================================================== -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="hud-identity">
+        <span class="hud-badge">MQ 01 • L03</span>
+        <div>
+          <div class="hud-lesson-name">Microprocesseur (CPU) & Refroidissement</div>
+          <div class="hud-sub">CFPA Saoudi Mohamed Ben Larbi – Negrine • Bir El Ater</div>
+        </div>
+      </div>
+
+      <!-- Pedagogical Phases Stepper (30 + 75 + 15 = 120 min) -->
+      <nav class="phase-stepper" aria-label="Navigation des phases de la leçon">
+        <button class="step-btn active" onclick="navigatePhase(0)">
+          <span>🏠 Accueil</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(1)">
+          <span>1. Amorçage</span>
+          <span class="time-chip">30 min</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(2)">
+          <span>2. Présentation & Exploration</span>
+          <span class="time-chip">75 min</span>
+        </button>
+        <button class="step-btn" onclick="navigatePhase(3)">
+          <span>3. Évaluation & Synthèse</span>
+          <span class="time-chip">15 min</span>
+        </button>
+      </nav>
+
+      <!-- Classroom Timer (120 min) & Fullscreen -->
+      <div class="hud-controls">
+        <div class="timer-widget" title="Chronomètre de séance (120 minutes)">
+          <span>⏱️</span>
+          <span class="timer-clock" id="clockDisplay">120:00</span>
+          <button class="hud-icon-btn" id="clockToggleBtn" onclick="toggleClock()" title="Démarrer / Pause">▶</button>
+          <button class="hud-icon-btn" onclick="resetClock()" title="Réinitialiser 120 min">↺</button>
+        </div>
+        <button class="hud-icon-btn" onclick="toggleFullScreen()" title="Mode Data Show Plein Écran">⛶ Plein Écran</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="lessonProgressFill"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN PEDAGOGICAL WORKSPACE
+       ======================================================================== -->
+  <main class="workspace">
+
+    <!-- ======================================================================
+         SECTION 1: واجهة الاستقبال (ÉCRAN D'ACCUEIL)
+         ====================================================================== -->
+    <section id="phase-0" class="phase-view active">
+      <div class="ministry-banner">
+        <div class="rep-line">RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE</div>
+        <div class="rep-line ar" style="margin-top: 2px;">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div class="min-line">Ministère de la Formation et de l'Enseignement Professionnels — وزارة التكوين والتعليم المهنيين</div>
+        <div class="institution-pill">
+          CFPA Saoudi Mohamed Ben Larbi – Negrine – Wilaya de Bir El Ater<br />
+          <span class="ar" style="font-size: 0.96rem; font-weight: 500;">مركز التكوين المهني والتمهين سعودي محمد بن العربي - نقرين - ولاية بئر العاتر</span>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="bilingual-header">
+          <span class="hero-chip">LEÇON N° 03 • الدرس رقم 03</span>
+          <span class="hero-chip" style="background: #ffffff; color: var(--blue-pedago);">Durée totale : 120 min (2h) • المدة : 120 دقيقة</span>
+        </div>
+        <h1 class="hero-h1">Étude et montage du microprocesseur (CPU) et du système de refroidissement</h1>
+        <h2 class="hero-h2-ar">دراسة وتركيب المعالج الدقيق (Microprocesseur) ونظام التبريد</h2>
+      </div>
+
+      <div class="meta-cards-grid">
+        <div class="meta-box">
+          <div class="meta-k"><span>Spécialité</span><span class="ar">التخصص</span></div>
+          <div class="meta-v">Opérateur en Micro-Informatique</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">عامل في الميكرو معلوماتية</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Module</span><span class="ar">المقياس</span></div>
+          <div class="meta-v">MQ 01 – Installation et configuration du matériel informatique</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">تثبيت وتهيئة عتاد الإعلام الآلي</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Formateur</span><span class="ar">الأستاذ</span></div>
+          <div class="meta-v">Hicham Haroun</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">هشام هارون</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="meta-k"><span>Objectif Intermédiaire (OPI 1.2)</span><span class="ar">الغرض الوسيطي</span></div>
+          <div class="meta-v">Assembler les composants matériels de l'unité centrale d'un ordinateur de bureau</div>
+          <div class="ar" style="color: var(--blue-accent); margin-top: 3px;">تجميع المكونات المادية للوحدة المركزية لحاسوب مكتبي</div>
+        </div>
+      </div>
+
+      <div class="operational-callout">
+        <div class="bilingual-header" style="margin-bottom: 0.5rem;">
+          <strong style="color: var(--blue-pedago); font-size: 1.06rem;">🎯 Objectif Opérationnel Pratique :</strong>
+          <strong class="ar" style="color: var(--blue-pedago); font-size: 1.06rem;">🎯 الهدف الإجرائي العملي :</strong>
+        </div>
+        <p style="font-size: 1.04rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.45rem;">
+          À la fin de la séance, le stagiaire sera capable de monter le microprocesseur sur le socket, d'appliquer la pâte thermique en quantité appropriée et de brancher le connecteur CPU_FAN sans erreur.
+        </p>
+        <p class="ar" style="font-size: 1.06rem; color: var(--blue-deep);">
+          في نهاية الحصة يصبح المتربص قادراً على أن يركّب المعالج الدقيق على المقبس، مع المعجون الحراري بالكمية المناسبة، و مع توصيل منفذ CPU_FAN بدون أخطاء.
+        </p>
+      </div>
+
+      <!-- Chronological Breakdown (30 + 75 + 15 = 120 min) -->
+      <div class="panel-card" style="background: #f8fafc;">
+        <div class="bilingual-header" style="margin-bottom: 0.85rem;">
+          <strong style="color: var(--blue-deep);">📋 Structure chronologique de la séance (30 min + 75 min + 15 min = 120 min) :</strong>
+          <strong class="ar" style="color: var(--blue-deep);">التوزيع الزمني لمراحل الدرس :</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.9rem;">
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 1 • 30 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Mise en train & Amorçage</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">التمهيد والانطلاق</div>
+          </div>
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 2 • 75 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Présentation & Exploration (5 éléments)</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">العرض والتطبيق الجزئي والاستكشاف التفاعلي</div>
+          </div>
+          <div style="background: #ffffff; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border);">
+            <span class="tag-pill">Phase 3 • 15 min</span>
+            <div style="font-weight: 800; color: var(--blue-deep);">Évaluation Formative & Synthèse</div>
+            <div class="ar" style="font-size: 0.92rem; color: var(--text-secondary);">التقويم التكويني والتلخيص</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2.5rem;" onclick="navigatePhase(1)">
+          <span>ابدأ الدرس • Commencer la leçon</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: التمهيد والانطلاق (AMORÇAGE & MISE EN SITUATION — 30 MIN)
+         ====================================================================== -->
+    <section id="phase-1" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 01 • DURÉE : 30 MINUTES</span>
+            <h2 class="title-fr">Mise en train et Amorçage</h2>
+          </div>
+          <div class="title-ar">التمهيد والانطلاق (30 دقيقة)</div>
+        </div>
+
+        <!-- Question d'accroche -->
+        <div class="hook-question-box">
+          <div class="bilingual-header" style="margin-bottom: 0.5rem;">
+            <span style="font-weight: 800; color: var(--blue-pedago);">❓ Question d'ouverture (السؤال الافتتاحي) :</span>
+            <span class="tag-pill" style="background: var(--blue-pedago); color: #ffffff; margin: 0;">Discussion Collective</span>
+          </div>
+          <p style="font-size: 1.15rem; font-weight: 800; color: var(--blue-deep); margin-bottom: 0.5rem;">
+            « Pourquoi le microprocesseur chauffe-t-il très rapidement au démarrage, et comment assurer un transfert thermique efficace vers le dissipateur ? »
+          </p>
+          <p class="ar" style="font-size: 1.15rem; color: var(--blue-pedago);">
+            « لماذا يسخن المعالج الدقيق بسرعة كبيرة عند التشغيل، وكيف نضمن انتقال الحرارة بكفاءة نحو المبدد الحراري؟ »
+          </p>
+        </div>
+
+        <div class="grid-split">
+          <!-- Left Column: Situation-problème & Progressive Exploratory Questions -->
+          <div>
+            <div class="situation-box">
+              <div class="bilingual-header" style="margin-bottom: 0.45rem;">
+                <strong style="color: #92400e; font-size: 1.05rem;">⚠️ Situation-Problème (وضعية مشكلة) :</strong>
+              </div>
+              <p style="font-size: 0.96rem; color: #78350f; margin-bottom: 0.55rem;">
+                Lors d'un TP d'assemblage, un stagiaire installe un processeur neuf sur la carte mère, pose directement le radiateur en aluminium <strong>sans appliquer de pâte thermique</strong>, et branche le câble du ventilateur sur un port <code>SYS_FAN</code> éloigné au lieu de <code>CPU_FAN</code>. Au démarrage, le PC s'éteint brusquement après 15 secondes avec le message BIOS : <strong>« CPU Over Temperature Error / CPU Fan Error »</strong>.
+              </p>
+              <p class="ar" style="font-size: 0.96rem; color: #78350f;">
+                أثناء حصة تطبيقية، قام متربص بتركيب معالج جديد على اللوحة الأم ووضع المبدد الحراري مباشرة <strong>دون وضع المعجون الحراري</strong>، كما وصّل سلك المروحة بمنفذ <code>SYS_FAN</code> بدلاً من <code>CPU_FAN</code>. عند التشغيل، انطفأ الحاسوب فجأة بعد 15 ثانية مع ظهور رسالة خطأ في البيوس!
+              </p>
+            </div>
+
+            <div class="bilingual-header" style="margin-bottom: 0.75rem;">
+              <h3 style="color: var(--blue-deep); font-size: 1.08rem;">🔍 Questions exploratoires (أسئلة استكشافية) :</h3>
+              <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.82rem;" onclick="revealAllDiscovery()">
+                👁️ Tout révéler / كشف الكل
+              </button>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>1. D'où provient la chaleur intense dégagée par le processeur ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">ما مصدر الحرارة الشديدة المنبعثة من المعالج؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-1')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-1" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> Le CPU contient des milliards de transistors commutant plusieurs milliards de fois par seconde (GHz). Par effet Joule, cette activité électrique intense produit une forte densité thermique sur une surface minuscule.</div>
+                <div class="ar" style="margin-top: 4px;">يحتوي المعالج على مليارات الترانزستورات التي تعمل بترددات عالية جداً (GHz)، مما يولّد حرارة كبيرة في مساحة صغيرة.</div>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>2. Pourquoi le contact métal-contre-métal (CPU / Radiateur) ne suffit-il pas ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">لماذا لا يكفي التلامس المباشر بين المعالج والمبدد؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-2')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-2" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> À l'échelle microscopique, les surfaces métalliques présentent des creux remplis d'<strong>air</strong> (excellent isolant thermique). La <strong>pâte thermique</strong> comble ces micro-aspérités pour conduire la chaleur vers le dissipateur.</div>
+                <div class="ar" style="margin-top: 4px;">مجهرياً، توجد فراغات مجهرية مملوءة بالهواء العازل للحرارة بين سطح المعالج والمبدد؛ يقوم المعجون الحراري بملء هذه الفراغات لنقل الحرارة بكفاءة.</div>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="discovery-item">
+              <div class="bilingual-header">
+                <strong>3. Pourquoi la carte mère affiche-t-elle « CPU Fan Error » ?</strong>
+                <span class="ar" style="font-size: 0.92rem;">لماذا ظهرت رسالة خطأ مروحة المعالج؟</span>
+              </div>
+              <button class="btn btn-outline" style="margin-top: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="toggleDiscovery('disc-3')">
+                👁️ Révéler la réponse / إظهار الإجابة
+              </button>
+              <div id="disc-3" class="discovery-answer">
+                <div>✅ <strong>Réponse :</strong> Le connecteur <code>CPU_FAN</code> mesure en temps réel la vitesse de rotation (RPM) et régule le refroidissement selon la température du CPU. S'il est vide, le BIOS bloque le démarrage par sécurité.</div>
+                <div class="ar" style="margin-top: 4px;">منفذ <code>CPU_FAN</code> يراقب سرعة دوران مروحة المعالج وينظمها حسب الحرارة؛ وتركه فارغاً يُفعّل حماية الإيقاف التلقائي في البيوس.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Detailed Custom SVG Thermal Transfer Schematic -->
+          <div class="svg-frame">
+            <div style="font-weight: 800; color: var(--blue-deep); margin-bottom: 0.55rem; text-align: center;">
+              Chaîne de Dissipation Thermique du Microprocesseur<br />
+              <span class="ar" style="font-size: 0.92rem; color: var(--blue-accent);">سلسلة انتقال وتبديد الحرارة في المعالج الدقيق</span>
+            </div>
+
+            <svg viewBox="0 0 520 410" width="100%" style="max-width: 500px; height: auto;" role="img" aria-label="Schéma transfert thermique CPU">
+              <rect x="6" y="6" width="508" height="398" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+
+              <!-- Airflow Top Arrows (Hot Air Exhaust) -->
+              <path d="M 160 65 L 160 22 M 260 65 L 260 22 M 360 65 L 360 22" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+              <polygon points="153,26 160,13 167,26" fill="#dc2626"/>
+              <polygon points="253,26 260,13 267,26" fill="#dc2626"/>
+              <polygon points="353,26 360,13 367,26" fill="#dc2626"/>
+              <text x="260" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">Évacuation de l'air chaud (طرد الهواء الساخن)</text>
+
+              <!-- Cooling Fan (Ventilateur) -->
+              <rect x="115" y="88" width="290" height="34" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+              <text x="260" y="109" text-anchor="middle" font-size="12" font-weight="800" fill="#38bdf8">VENTILATEUR PWM (المروحة • CPU_FAN)</text>
+
+              <!-- Aluminum Heatsink Fins (Ailettes du dissipateur) -->
+              <g fill="#94a3b8" stroke="#475569" stroke-width="1.5">
+                <rect x="125" y="126" width="16" height="72" rx="2"/>
+                <rect x="152" y="126" width="16" height="72" rx="2"/>
+                <rect x="179" y="126" width="16" height="72" rx="2"/>
+                <rect x="206" y="126" width="16" height="72" rx="2"/>
+                <rect x="233" y="126" width="16" height="72" rx="2"/>
+                <rect x="260" y="126" width="16" height="72" rx="2"/>
+                <rect x="287" y="126" width="16" height="72" rx="2"/>
+                <rect x="314" y="126" width="16" height="72" rx="2"/>
+                <rect x="341" y="126" width="16" height="72" rx="2"/>
+                <rect x="368" y="126" width="16" height="72" rx="2"/>
+              </g>
+              <!-- Heatsink Base (Semelle en Cuivre/Aluminium) -->
+              <rect x="115" y="198" width="290" height="22" rx="3" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+              <text x="260" y="213" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">Dissipateur Aluminium / Base Cuivre (المبدد الحراري)</text>
+
+              <!-- Thermal Paste Layer (Pâte thermique) -->
+              <rect x="145" y="222" width="230" height="11" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="452" y="231" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0284c7">⬅ Pâte thermique</text>
+              <text x="452" y="244" text-anchor="middle" font-size="9.5" fill="#0369a1">(المعجون الحراري)</text>
+
+              <!-- CPU IHS (Integrated Heat Spreader) -->
+              <rect x="145" y="235" width="230" height="24" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+              <text x="260" y="251" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">Capsulage métallique IHS (سطح المعالج)</text>
+
+              <!-- Silicon Die (Cœur du CPU) -->
+              <rect x="195" y="261" width="130" height="24" rx="4" fill="#dc2626"/>
+              <text x="260" y="277" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">DIE Silicium (نواة المعالج)</text>
+
+              <!-- CPU Substrate & Socket -->
+              <rect x="130" y="287" width="260" height="18" rx="3" fill="#059669"/>
+              <text x="260" y="300" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Substrat PCB du CPU (شريحة المعالج)</text>
+
+              <rect x="105" y="307" width="310" height="28" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <text x="260" y="325" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">SOCKET CARTE MÈRE (مقبس اللوحة الأم)</text>
+
+              <!-- Motherboard -->
+              <rect x="45" y="337" width="430" height="26" rx="6" fill="#0f4c81"/>
+              <text x="260" y="354" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">CARTE MÈRE (اللوحة الأم)</text>
+
+              <!-- Heat Transfer Upward Arrows -->
+              <path d="M 175 268 L 175 150 M 345 268 L 345 150" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,3"/>
+              <polygon points="169,153 175,141 181,153" fill="#f59e0b"/>
+              <polygon points="339,153 345,141 351,153" fill="#f59e0b"/>
+              <text x="72" y="210" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Flux thermique</text>
+              <text x="72" y="224" text-anchor="middle" font-size="9.5" fill="#b45309">(انتقال الحرارة)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(0)">⬅ Accueil (واجهة الاستقبال)</button>
+        <button class="btn btn-primary" onclick="navigatePhase(2)">Phase 2 : Présentation & Exploration (75 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: العرض والتطبيق الجزئي (PRÉSENTATION & EXPLORATION — 75 MIN)
+         ====================================================================== -->
+    <section id="phase-2" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 02 • DURÉE : 75 MINUTES</span>
+            <h2 class="title-fr">Présentation des 5 Éléments & Exploration Interactive</h2>
+          </div>
+          <div class="title-ar">العرض والتطبيق الجزئي والاستكشاف التفاعلي (75 دقيقة)</div>
+        </div>
+
+        <!-- 5 Core Lesson Tabs -->
+        <div class="elements-nav" role="tablist">
+          <button class="el-tab active" onclick="showElementCard(0, this)">
+            <div><span class="el-num">1</span><strong>Caractéristiques CPU</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">التردد، الأنوية، الكاش</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(1, this)">
+            <div><span class="el-num">2</span><strong>Sockets (LGA, AM4/AM5)</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">أنواع المقابس والتوافق</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(2, this)">
+            <div><span class="el-num">3</span><strong>Montage & Triangle Doré</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">تقنية التركيب والدليل</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(3, this)">
+            <div><span class="el-num">4</span><strong>Pâte Thermique</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">التنظيف والمعجون الحراري</div>
+          </button>
+          <button class="el-tab" onclick="showElementCard(4, this)">
+            <div><span class="el-num">5</span><strong>Ventirad & CPU_FAN</strong></div>
+            <div class="ar" style="font-size: 0.84rem; color: var(--text-muted);">تثبيت المبدد وسلك المروحة</div>
+          </button>
+        </div>
+
+        <!-- Dynamic Host for the 5 Core Lesson Cards -->
+        <div id="elementsHost"></div>
+      </div>
+
+      <!-- INTERACTIVE VISUAL EXPLORER (الاستكشاف التفاعلي) -->
+      <div class="panel-card" style="border: 2px solid var(--blue-accent);">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill" style="background: var(--blue-pedago); color: #ffffff;">EXPLORATION INTERACTIVE</span>
+            <h3 class="title-fr" style="font-size: 1.35rem;">Explorateur Visuel : Ensemble Microprocesseur, Socket & Système de Refroidissement</h3>
+          </div>
+          <div class="title-ar" style="font-size: 1.2rem;">الاستكشاف التفاعلي للمعالج الدقيق ونظام التبريد</div>
+        </div>
+
+        <p style="margin-bottom: 1rem; color: var(--text-secondary); font-weight: 600;">
+          👆 Cliquez sur les pastilles numérotées (1 à 6) sur le schéma éclaté pour afficher la fiche technique, les précautions de montage et les règles de sécurité :
+          <span class="ar" style="display: block; color: var(--blue-pedago);">انقر على النقاط المرقمة (من 1 إلى 6) في الرسم التخطيطي لاستعراض البطاقة التقنية وقواعد التركيب:</span>
+        </p>
+
+        <div class="grid-split">
+          <!-- Interactive Exploded SVG Diagram -->
+          <div class="svg-frame" style="background: #ffffff;">
+            <svg viewBox="0 0 540 420" width="100%" style="max-width: 520px; height: auto;">
+              <rect x="8" y="8" width="524" height="404" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+
+              <!-- 1. Ventirad (Heatsink + Fan) at top -->
+              <rect x="135" y="28" width="210" height="32" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+              <text x="240" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#38bdf8">VENTILATEUR (المروحة)</text>
+
+              <rect x="145" y="64" width="190" height="58" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+              <line x1="165" y1="64" x2="165" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="185" y1="64" x2="185" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="205" y1="64" x2="205" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="225" y1="64" x2="225" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="245" y1="64" x2="245" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="265" y1="64" x2="265" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="285" y1="64" x2="285" y2="122" stroke="#64748b" stroke-width="2"/>
+              <line x1="305" y1="64" x2="305" y2="122" stroke="#64748b" stroke-width="2"/>
+              <text x="240" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">Radiateur / Dissipateur (المبدد الحراري)</text>
+
+              <!-- 2. Thermal Paste Dot -->
+              <ellipse cx="240" cy="166" rx="28" ry="9" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+              <text x="345" y="170" font-size="10.5" font-weight="800" fill="#0284c7">⬅ Pâte thermique</text>
+
+              <!-- 3. Microprocessor (CPU) with Golden Triangle -->
+              <rect x="165" y="192" width="150" height="62" rx="6" fill="#059669" stroke="#064e3b" stroke-width="2.5"/>
+              <rect x="182" y="202" width="116" height="42" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              <text x="240" y="227" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">CPU (IHS)</text>
+              <!-- Golden Triangle Marker on Bottom-Left of CPU -->
+              <polygon points="170,249 183,249 170,236" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+              <text x="105" y="246" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Triangle doré ➔</text>
+
+              <!-- 4. Motherboard & Socket with ZIF Lever -->
+              <rect x="40" y="282" width="460" height="112" rx="10" fill="#0f4c81" stroke="#0a365c" stroke-width="2.5"/>
+              <text x="85" y="382" font-size="11" font-weight="800" fill="#bae6fd">CARTE MÈRE (اللوحة الأم)</text>
+
+              <!-- Socket Cavity -->
+              <rect x="155" y="295" width="170" height="72" rx="6" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+              <rect x="172" y="305" width="136" height="52" rx="4" fill="#94a3b8"/>
+              <text x="240" y="335" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">SOCKET (LGA / AM4-AM5)</text>
+
+              <!-- ZIF Retention Lever -->
+              <path d="M 332 300 L 332 365 L 348 365" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+              <text x="392" y="340" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047">Levier ZIF</text>
+              <text x="392" y="354" text-anchor="middle" font-size="9.5" fill="#fef08a">(ذراع التثبيت)</text>
+
+              <!-- 5. CPU_FAN 4-Pin Header on Motherboard -->
+              <rect x="415" y="294" width="66" height="24" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+              <circle cx="426" cy="306" r="3" fill="#0f172a"/>
+              <circle cx="440" cy="306" r="3" fill="#0f172a"/>
+              <circle cx="454" cy="306" r="3" fill="#0f172a"/>
+              <circle cx="468" cy="306" r="3" fill="#0f172a"/>
+              <text x="448" y="330" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">CPU_FAN (4-pin)</text>
+
+              <!-- PWM Cable from Fan to CPU_FAN -->
+              <path d="M 345 44 C 455 44, 455 180, 448 292" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,3"/>
+
+              <!-- HOTSPOT 1: Fan & Ventirad -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(0)">
+                <circle class="halo" cx="145" cy="44" r="18" fill="rgba(29,111,165,0.28)" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="145" cy="44" r="13" fill="#0f4c81"/>
+                <text x="145" y="49" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">1</text>
+              </g>
+
+              <!-- HOTSPOT 2: Thermal Paste -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(1)">
+                <circle class="halo" cx="240" cy="166" r="18" fill="rgba(2,132,199,0.28)" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="240" cy="166" r="13" fill="#0284c7"/>
+                <text x="240" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">2</text>
+              </g>
+
+              <!-- HOTSPOT 3: Golden Triangle / Keying -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(2)">
+                <circle class="halo" cx="172" cy="245" r="18" fill="rgba(217,119,6,0.32)" stroke="#d97706" stroke-width="2"/>
+                <circle cx="172" cy="245" r="13" fill="#d97706"/>
+                <text x="172" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">3</text>
+              </g>
+
+              <!-- HOTSPOT 4: Socket -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(3)">
+                <circle class="halo" cx="240" cy="331" r="18" fill="rgba(5,150,105,0.28)" stroke="#059669" stroke-width="2"/>
+                <circle cx="240" cy="331" r="13" fill="#059669"/>
+                <text x="240" y="336" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">4</text>
+              </g>
+
+              <!-- HOTSPOT 5: ZIF Lever -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(4)">
+                <circle class="halo" cx="348" cy="365" r="18" fill="rgba(234,179,8,0.35)" stroke="#ca8a04" stroke-width="2"/>
+                <circle cx="348" cy="365" r="13" fill="#ca8a04"/>
+                <text x="348" y="370" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">5</text>
+              </g>
+
+              <!-- HOTSPOT 6: CPU_FAN Header -->
+              <g class="hotspot-pin" onclick="showHotspotDetail(5)">
+                <circle class="halo" cx="448" cy="306" r="18" fill="rgba(220,38,38,0.28)" stroke="#dc2626" stroke-width="2"/>
+                <circle cx="448" cy="306" r="13" fill="#dc2626"/>
+                <text x="448" y="311" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">6</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Technical Inspector Panel -->
+          <div class="inspector-card" id="hotspotInspector">
+            <span class="hud-badge" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+              Point #1 • Refroidissement Actif
+            </span>
+            <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">Le Ventirad (Radiateur + Ventilateur)</h4>
+            <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">المبدد الحراري والمروحة (Ventirad)</div>
+            <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">
+              Composé d'une semelle conductrice (cuivre ou aluminium) qui absorbe la chaleur du CPU, d'ailettes augmentant la surface d'échange, et d'un ventilateur qui évacue l'air chaud.
+            </p>
+            <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">
+              يتكون من قاعدة ناقلة للحرارة (نحاس أو ألمنيوم) وشفرات معدنية لزيادة مساحة التبادل الحراري، ومروحة لطرد الهواء الساخن.
+            </p>
+            <div style="background: rgba(56, 189, 248, 0.15); border-left: 4px solid #38bdf8; padding: 0.8rem; border-radius: 6px; font-size: 0.92rem;">
+              <strong>🛡️ Précaution atelier :</strong> Retirer impérativement le film plastique transparent sous la base du ventirad neuf avant la pose, et serrer les 4 vis en croix (en X).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(1)">⬅ Phase 1 : Amorçage (30 min)</button>
+        <button class="btn btn-primary" onclick="navigatePhase(3)">Phase 3 : Évaluation & Synthèse (15 min) ➔</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: التقويم التكويني والتلخيص (ÉVALUATION & SYNTHÈSE — 15 MIN)
+         ====================================================================== -->
+    <section id="phase-3" class="phase-view">
+      <div class="panel-card">
+        <div class="panel-top">
+          <div>
+            <span class="tag-pill">PHASE 03 • DURÉE : 15 MINUTES</span>
+            <h2 class="title-fr">Évaluation Formative et Synthèse Collective</h2>
+          </div>
+          <div class="title-ar">التقويم التكويني والتلخيص وتثبيت المكتسبات (15 دقيقة)</div>
+        </div>
+
+        <!-- Sub-navigation for the 4 Activities -->
+        <div class="eval-subnav">
+          <button class="eval-sub-btn active" onclick="switchEvalTab(0, this)">1️⃣ Identification Visuelle (التعرف البصري)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(1, this)">2️⃣ Association / Relier (الربط التفاعلي)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(2, this)">3️⃣ Test QCM – 5 Questions (اختبار)</button>
+          <button class="eval-sub-btn" onclick="switchEvalTab(3, this)">4️⃣ Tableau Récapitulatif (الجدول التلخيصي)</button>
+        </div>
+
+        <!-- ACTIVITY 1: IDENTIFICATION VISUELLE (1 à 6) -->
+        <div id="eval-view-0" class="eval-subview active">
+          <div style="background: var(--blue-tint); padding: 1rem; border-radius: 10px; margin-bottom: 1.15rem; border: 1px solid #bae6fd;">
+            <div class="bilingual-header">
+              <strong>🎯 Consigne : Associez chaque numéro (1 à 6) du schéma technique au nom exact du composant.</strong>
+              <strong class="ar">التعليمة: اختر التسمية الصحيحة لكل رقم (من 1 إلى 6) في الرسم التخطيطي.</strong>
+            </div>
+          </div>
+
+          <div class="grid-split">
+            <!-- Numbered SVG Diagram -->
+            <div class="svg-frame" style="background: #ffffff;">
+              <svg viewBox="0 0 480 350" width="100%" style="max-width: 470px; height: auto;">
+                <rect x="6" y="6" width="468" height="338" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+
+                <!-- #1 Fan -->
+                <rect x="115" y="24" width="190" height="28" rx="5" fill="#1e293b"/>
+                <circle cx="92" cy="38" r="14" fill="#0f4c81"/>
+                <text x="92" y="43" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">1</text>
+
+                <!-- #2 Heatsink Fins -->
+                <rect x="125" y="56" width="170" height="52" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                <line x1="150" y1="56" x2="150" y2="108" stroke="#64748b" stroke-width="2"/>
+                <line x1="180" y1="56" x2="180" y2="108" stroke="#64748b" stroke-width="2"/>
+                <line x1="210" y1="56" x2="210" y2="108" stroke="#64748b" stroke-width="2"/>
+                <line x1="240" y1="56" x2="240" y2="108" stroke="#64748b" stroke-width="2"/>
+                <line x1="270" y1="56" x2="270" y2="108" stroke="#64748b" stroke-width="2"/>
+                <circle cx="92" cy="82" r="14" fill="#0f4c81"/>
+                <text x="92" y="87" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">2</text>
+
+                <!-- #3 Thermal Paste -->
+                <ellipse cx="210" cy="134" rx="26" ry="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+                <circle cx="92" cy="134" r="14" fill="#0284c7"/>
+                <text x="92" y="139" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">3</text>
+
+                <!-- #4 CPU with Golden Triangle -->
+                <rect x="145" y="158" width="130" height="52" rx="6" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+                <rect x="160" y="166" width="100" height="36" rx="4" fill="#e2e8f0"/>
+                <polygon points="149,206 162,206 149,193" fill="#fbbf24"/>
+                <circle cx="92" cy="184" r="14" fill="#059669"/>
+                <text x="92" y="189" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">4</text>
+
+                <!-- #5 Socket & ZIF Lever -->
+                <rect x="40" y="232" width="400" height="96" rx="8" fill="#0f4c81"/>
+                <rect x="135" y="245" width="150" height="62" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                <path d="M 292 248 L 292 302 L 306 302" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="92" cy="276" r="14" fill="#d97706"/>
+                <text x="92" y="281" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">5</text>
+
+                <!-- #6 CPU_FAN Header -->
+                <rect x="355" y="248" width="62" height="22" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+                <circle cx="366" cy="259" r="2.5" fill="#0f172a"/><circle cx="379" cy="259" r="2.5" fill="#0f172a"/>
+                <circle cx="392" cy="259" r="2.5" fill="#0f172a"/><circle cx="405" cy="259" r="2.5" fill="#0f172a"/>
+                <path d="M 305 38 C 392 38, 392 140, 386 246" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <circle cx="386" cy="296" r="14" fill="#dc2626"/>
+                <text x="386" y="301" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">6</text>
+              </svg>
+            </div>
+
+            <!-- Dropdown Selectors for 1..6 -->
+            <div>
+              <div id="visualRowsContainer"></div>
+              <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="verifyVisualIdentification()">✔️ Vérifier les réponses / تصحيح</button>
+                <button class="btn btn-secondary" onclick="initVisualIdentification()">↺ Réinitialiser</button>
+              </div>
+              <div id="visualScoreBanner" style="margin-top: 0.85rem; font-weight: 800; font-size: 1.02rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: ASSOCIATION / RELIER LES 5 ÉLÉMENTS -->
+        <div id="eval-view-1" class="eval-subview">
+          <div style="background: var(--blue-tint); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #bae6fd;">
+            <div class="bilingual-header">
+              <strong>🔗 Consigne : Cliquez sur un élément à gauche, puis sur sa fonction correspondante à droite.</strong>
+              <strong class="ar">التعليمة: انقر على العنصر في اليسار ثم على وظيفته الصحيحة في اليمين.</strong>
+            </div>
+            <div id="pairFeedback" style="margin-top: 0.45rem; font-weight: 800; color: var(--blue-pedago);"></div>
+          </div>
+
+          <div class="match-columns">
+            <div id="pairLeftList"></div>
+            <div id="pairRightList"></div>
+          </div>
+          <button class="btn btn-secondary" style="margin-top: 0.85rem;" onclick="initPairActivity()">↺ Réinitialiser l'exercice</button>
+        </div>
+
+        <!-- ACTIVITY 3: TEST QCM (5 QUESTIONS) -->
+        <div id="eval-view-2" class="eval-subview">
+          <div class="bilingual-header" style="background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--slate-border); margin-bottom: 1rem;">
+            <div>
+              <strong>📝 Évaluation Formative (5 Questions QCM)</strong>
+              <span style="color: var(--text-muted); font-size: 0.9rem; display: block;">Correction immédiate, explication pédagogique et calcul du score.</span>
+            </div>
+            <div style="font-size: 1.25rem; font-weight: 900; color: var(--blue-pedago);" id="quizScoreText">
+              Score : 0 / 5
+            </div>
+          </div>
+
+          <div id="quizHost"></div>
+          <button class="btn btn-secondary" onclick="initQuiz()">↺ Recommencer le QCM</button>
+        </div>
+
+        <!-- ACTIVITY 4: TABLEAU RÉCAPITULATIF (SYNTHÈSE) -->
+        <div id="eval-view-3" class="eval-subview">
+          <div class="bilingual-header" style="margin-bottom: 1rem;">
+            <div>
+              <strong>📊 Tableau de Synthèse des 5 Éléments Clés de la Leçon</strong>
+              <span class="ar" style="display: block; color: var(--blue-accent);">الجدول التلخيصي للعناصر الخمسة الأساسية للدرس للمراجعة الجماعية</span>
+            </div>
+            <button class="btn btn-primary" onclick="toggleAllRecapCells()">
+              👁️ Tout afficher / Tout masquer (إظهار / إخفاء الكل)
+            </button>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="recap-table">
+              <thead>
+                <tr>
+                  <th style="width: 5%;">#</th>
+                  <th style="width: 27%;">Élément / المصطلح التقني</th>
+                  <th style="width: 38%;">Rôle & Caractéristiques / الوظيفة والخصائص</th>
+                  <th style="width: 30%;">Règle d'or en Atelier / قاعدة السلامة</th>
+                </tr>
+              </thead>
+              <tbody id="recapTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-nav">
+        <button class="btn btn-secondary" onclick="navigatePhase(2)">⬅ Phase 2 : Présentation & Exploration (75 min)</button>
+        <button class="btn btn-emerald" onclick="navigatePhase(0)">🏁 Terminer & Retour à l'Accueil</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT STATE & INTERACTIVITY (100% OFFLINE)
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. DATA REPOSITORY (5 CORE LESSON ELEMENTS + HOTSPOTS + EVALUATIONS)
+       ======================================================================== */
+    const LESSON_ELEMENTS = [
+      {
+        num: 1,
+        titleFr: "Caractéristiques du CPU : Fréquence, Cœurs (Cores), Mémoire Cache",
+        titleAr: "خصائص المعالج : التردد، عدد الأنوية (Cores)، الذاكرة المخبأة (Cache)",
+        descFr: "• Fréquence d'horloge (GHz) : nombre de cycles d'instructions exécutés par seconde.\n• Nombre de cœurs (Cores) : unités de calcul physiques indépendantes permettant le multitâche parallèle (ex. : 4, 6, 8, 16 cœurs).\n• Mémoire Cache (L1, L2, L3) : mémoire ultra-rapide intégrée au processeur stockant les données fréquemment utilisées pour éviter d'attendre la RAM.",
+        descAr: "• التردد (GHz): عدد العمليات المنفذة في الثانية الواحدة.\n• عدد الأنوية (Cores): وحدات معالجة مستقلة داخل المعالج تتيح تنفيذ عدة مهام في آنٍ واحد.\n• الذاكرة المخبأة (Cache L1/L2/L3): ذاكرة فائقة السرعة مدمجة داخل المعالج لتخزين البيانات المتكررة وتقليل زمن الانتظار.",
+        roleFr: "Comprendre ces caractéristiques permet de choisir un processeur adapté à l'usage (bureautique, CAO, serveurs) et de dimensionner son refroidissement (TDP en Watts).",
+        roleAr: "تسمح هذه الخصائص باختيار المعالج المناسب لطبيعة العمل وتحديد نظام التبريد الملائم حسب الاستطاعة الحرارية (TDP).",
+        checkQ: "À quoi sert la mémoire Cache (L1/L2/L3) intégrée dans le microprocesseur ?",
+        checkOpts: [
+          "Stocker le système d'exploitation Windows de façon permanente",
+          "Accélérer l'accès aux données fréquentes sans attendre la RAM",
+          "Alimenter le ventilateur CPU_FAN en 12V"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0a365c">Architecture interne d'un CPU Multi-Cœurs</text>
+            <!-- Outer CPU Package -->
+            <rect x="45" y="45" width="370" height="175" rx="10" fill="#eff6ff" stroke="#0f4c81" stroke-width="2.5"/>
+            <!-- 4 Cores -->
+            <rect x="65" y="62" width="76" height="58" rx="6" fill="#0f4c81"/>
+            <text x="103" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Core 1</text>
+            <text x="103" y="104" text-anchor="middle" font-size="9" fill="#bae6fd">Cache L1/L2</text>
+
+            <rect x="150" y="62" width="76" height="58" rx="6" fill="#0f4c81"/>
+            <text x="188" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Core 2</text>
+            <text x="188" y="104" text-anchor="middle" font-size="9" fill="#bae6fd">Cache L1/L2</text>
+
+            <rect x="235" y="62" width="76" height="58" rx="6" fill="#0f4c81"/>
+            <text x="273" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Core 3</text>
+            <text x="273" y="104" text-anchor="middle" font-size="9" fill="#bae6fd">Cache L1/L2</text>
+
+            <rect x="320" y="62" width="76" height="58" rx="6" fill="#0f4c81"/>
+            <text x="358" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Core 4</text>
+            <text x="358" y="104" text-anchor="middle" font-size="9" fill="#bae6fd">Cache L1/L2</text>
+
+            <!-- Shared L3 Cache -->
+            <rect x="65" y="132" width="331" height="36" rx="6" fill="#059669"/>
+            <text x="230" y="154" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">Mémoire Cache L3 Partagée (الذاكرة المخبأة المشتركة)</text>
+
+            <!-- Memory Controller & Clock -->
+            <rect x="65" y="176" width="160" height="30" rx="5" fill="#d97706"/>
+            <text x="145" y="195" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Horloge : 3.6 – 5.2 GHz</text>
+            <rect x="236" y="176" width="160" height="30" rx="5" fill="#1d6fa5"/>
+            <text x="316" y="195" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Contrôleur RAM DDR4/DDR5</text>
+
+            <!-- RAM Bar below -->
+            <rect x="90" y="234" width="280" height="26" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+            <text x="230" y="251" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Mémoire Vive Centrale (RAM)</text>
+          </svg>
+        `
+      },
+      {
+        num: 2,
+        titleFr: "Types de Sockets (LGA, AM4/AM5) et compatibilité avec la carte mère",
+        titleAr: "أنواع المقابس (Sockets : LGA, AM4/AM5) والتوافق مع اللوحة الأم",
+        descFr: "Le socket est l'interface mécanique et électrique reliant le processeur à la carte mère :\n• Socket LGA (Land Grid Array — Intel & AMD AM5) : les broches (pins) très fragiles se trouvent sur le socket de la carte mère, tandis que le dessous du CPU possède des contacts plats.\n• Socket PGA (Pin Grid Array — AMD AM4) : les broches dorées sont situées sous le processeur et s'insèrent dans les trous du socket ZIF.",
+        descAr: "المقبس (Socket) هو الواجهة الميكانيكية والكهربائية التي تثبّت المعالج على اللوحة الأم:\n• مقبس LGA (مثل Intel و AMD AM5): تكون الإبر الدقيقة الحساسة داخل مقبس اللوحة الأم وقاعدة المعالج مسطحة.\n• مقبس PGA (مثل AMD AM4): تكون الإبر الذهبية أسفل المعالج نفسه وتدخل في ثقوب المقبس.",
+        roleFr: "Un processeur ne peut être monté que sur une carte mère dotée du socket exactement compatible (ex. : CPU AM5 incompatible avec une carte mère AM4 ou LGA1700).",
+        roleAr: "يجب التحقق من التطابق التام بين نوع مقبس المعالج ومقبس اللوحة الأم قبل الشراء أو التركيب لتجنب إتلاف الإبر.",
+        checkQ: "Sur un socket de type LGA (ex. Intel LGA 1700 ou AMD AM5), où se trouvent les broches (pins) ?",
+        checkOpts: [
+          "Sous le processeur (CPU)",
+          "Sur le socket de la carte mère",
+          "Sur le radiateur en aluminium"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Left: LGA -->
+            <rect x="24" y="26" width="196" height="228" rx="10" fill="#eff6ff" stroke="#1d6fa5" stroke-width="2"/>
+            <text x="122" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#0a365c">Socket LGA</text>
+            <text x="122" y="64" text-anchor="middle" font-size="10" fill="#1d6fa5">(Intel LGA1700 / AMD AM5)</text>
+            <!-- CPU flat pads -->
+            <rect x="62" y="82" width="120" height="26" rx="4" fill="#059669"/>
+            <text x="122" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">CPU : Contacts plats</text>
+            <!-- Pins on motherboard socket -->
+            <path d="M 75 148 L 82 132 M 95 148 L 102 132 M 115 148 L 122 132 M 135 148 L 142 132 M 155 148 L 162 132" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <rect x="55" y="148" width="134" height="32" rx="4" fill="#334155"/>
+            <text x="122" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#fde047">Broches sur le Socket</text>
+            <text x="122" y="205" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">⚠️ Ne jamais toucher les pins !</text>
+            <text x="122" y="222" text-anchor="middle" font-size="9.5" fill="#334155">الإبر موجودة في اللوحة الأم</text>
+
+            <!-- Right: PGA AM4 -->
+            <rect x="240" y="26" width="196" height="228" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+            <text x="338" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">Socket PGA (AM4)</text>
+            <text x="338" y="64" text-anchor="middle" font-size="10" fill="#047857">(AMD Ryzen AM4)</text>
+            <!-- CPU with pins underneath -->
+            <rect x="278" y="82" width="120" height="26" rx="4" fill="#059669"/>
+            <text x="338" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">CPU avec broches</text>
+            <path d="M 290 108 L 290 126 M 314 108 L 314 126 M 338 108 L 338 126 M 362 108 L 362 126 M 386 108 L 386 126" stroke="#d97706" stroke-width="3"/>
+            <!-- Socket holes -->
+            <rect x="271" y="148" width="134" height="32" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+            <text x="338" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Trous de réception ZIF</text>
+            <text x="338" y="205" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065f46">Insertion sans force (ZIF)</text>
+            <text x="338" y="222" text-anchor="middle" font-size="9.5" fill="#334155">الإبر موجودة أسفل المعالج</text>
+          </svg>
+        `
+      },
+      {
+        num: 3,
+        titleFr: "Technique de montage du CPU et repère d'orientation (Triangle doré / Détrompeur)",
+        titleAr: "تقنية تركيب المعالج وعلامة التوجيه (المثلث الذهبي / Détrompeur)",
+        descFr: "Le processeur ne possède qu'un seul sens de montage possible :\n1. Relever complètement le levier de verrouillage ZIF (Zero Insertion Force).\n2. Aligner le petit triangle doré gravé sur un coin du processeur avec le repère triangulaire sur le socket (et vérifier les encoches détrompeurs latérales).\n3. Déposer délicatement le CPU à plat sans exercer aucune pression verticale, puis rabattre le levier de blocage.",
+        descAr: "للمعالج اتجاه تركيب وحيد صحيح:\n1. رفع ذراع التثبيت (ZIF) بالكامل.\n2. مطابقة المثلث الذهبي الموجود في زاوية المعالج مع علامة المثلث على المقبس والتأكد من تطابق الحزوز الجانبية (Détrompeurs).\n3. وضع المعالج بلطف تام دون أي ضغط باليد، ثم إغلاق ذراع التثبيت.",
+        roleFr: "Forcer l'insertion du processeur dans le mauvais sens tord instantanément les broches du socket ou du CPU, rendant le matériel hors service.",
+        roleAr: "الضغط على المعالج في الاتجاه الخاطئ يؤدي فوراً إلى اعوجاج الإبر الدقيقة وإتلاف المعالج أو اللوحة الأم.",
+        checkQ: "Quelle pression faut-il exercer avec les doigts pour insérer le processeur dans le socket ?",
+        checkOpts: [
+          "Appuyer fortement au centre jusqu'à entendre un clic",
+          "Aucune pression (Zero Insertion Force) : le CPU se pose naturellement par gravité",
+          "Tapoter avec le manche d'un tournevis"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0a365c">Alignement du Triangle Doré & Détrompeurs</text>
+            <!-- Socket Frame -->
+            <rect x="120" y="48" width="200" height="195" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+            <!-- ZIF Lever -->
+            <path d="M 332 60 L 332 225 L 352 225" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+            <text x="394" y="145" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">Levier ZIF</text>
+            <text x="394" y="160" text-anchor="middle" font-size="9.5" fill="#78350f">(ذراع القفل)</text>
+
+            <!-- Socket Triangle Marker (Bottom-Left) -->
+            <polygon points="128,234 146,234 128,216" fill="#dc2626"/>
+
+            <!-- CPU Inside -->
+            <rect x="148" y="74" width="144" height="144" rx="6" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+            <!-- Lateral Keying Notches -->
+            <circle cx="148" cy="122" r="6" fill="#e2e8f0"/>
+            <circle cx="292" cy="122" r="6" fill="#e2e8f0"/>
+            <text x="220" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#d1fae5">Encoches détrompeurs</text>
+
+            <!-- IHS -->
+            <rect x="166" y="114" width="108" height="84" rx="5" fill="#cbd5e1"/>
+            <text x="220" y="160" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">CPU</text>
+
+            <!-- Golden Triangle on CPU (Bottom-Left) -->
+            <polygon points="152,213 170,213 152,195" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+
+            <!-- Alignment Callout -->
+            <line x1="65" y1="224" x2="145" y2="215" stroke="#d97706" stroke-width="2.5"/>
+            <text x="64" y="202" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">Triangle doré</text>
+            <text x="64" y="216" text-anchor="middle" font-size="9.5" fill="#92400e">(المثلث الذهبي)</text>
+          </svg>
+        `
+      },
+      {
+        num: 4,
+        titleFr: "Nettoyage de surface et application de la pâte thermique (Pâte thermique)",
+        titleAr: "تنظيف السطح ووضع المعجون الحراري (Pâte thermique)",
+        descFr: "1. Nettoyage : Avant toute pose ou remplacement, nettoyer la surface métallique du CPU (IHS) et la base du dissipateur avec un chiffon non pelucheux imbibé d'alcool isopropylique (≥ 90%).\n2. Application : Déposer une noisette de la taille d'un grain de riz / petit pois (environ 4 à 5 mm de diamètre) exactement au centre du processeur. La pression du radiateur étalera uniformément la pâte.",
+        descAr: "1. التنظيف: مسح سطح المعالج وقاعدة المبدد الحراري بقطعة قماش ناعمة مبللة بالكحول الإيزوبروبيلي لإزالة أي بقايا قديمة أو دهون.\n2. وضع المعجون الحراري: وضع قطرة بحجم حبة أرز أو بازلاء صغيرة في منتصف المعالج تماماً؛ وسيقوم ضغط المبدد الحراري بتوزيعها بالتساوي.",
+        roleFr: "Trop peu de pâte laisse des bulles d'air isolantes (surchauffe) ; un excès déborde sur la carte mère et peut souiller le socket.",
+        roleAr: "الكمية القليلة جداً تترك فراغات هوائية تسبب ارتفاع الحرارة، والكمية الزائدة تفيض على أطراف اللوحة الأم.",
+        checkQ: "Quelle est la méthode recommandée pour appliquer la pâte thermique sur un processeur standard ?",
+        checkOpts: [
+          "Recouvrir toute la carte mère autour du socket",
+          "Déposer une petite goutte (taille d'un grain de riz / petit pois) au centre du CPU",
+          "Utiliser de l'huile moteur ou de la colle"
+        ],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="800" fill="#0a365c">Dosage de la Pâte Thermique (كمية المعجون الحراري)</text>
+
+            <!-- Case 1: Correct Dosage -->
+            <rect x="24" y="50" width="130" height="195" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+            <rect x="49" y="72" width="80" height="80" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="89" cy="112" r="10" fill="#0284c7"/>
+            <text x="89" y="175" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">✔ IDÉAL</text>
+            <text x="89" y="192" text-anchor="middle" font-size="9.5" fill="#064e3b">Grain de riz / pois</text>
+            <text x="89" y="207" text-anchor="middle" font-size="9.5" fill="#064e3b">au centre (4-5 mm)</text>
+            <text x="89" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">كمية مثالية</text>
+
+            <!-- Case 2: Too Little -->
+            <rect x="165" y="50" width="130" height="195" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <rect x="190" y="72" width="80" height="80" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="230" cy="112" r="3" fill="#0284c7"/>
+            <text x="230" y="175" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">✖ INSUFFISANT</text>
+            <text x="230" y="192" text-anchor="middle" font-size="9.5" fill="#78350f">Poches d'air isolantes</text>
+            <text x="230" y="207" text-anchor="middle" font-size="9.5" fill="#78350f">➔ Surchauffe CPU</text>
+            <text x="230" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">كمية ناقصة</text>
+
+            <!-- Case 3: Too Much -->
+            <rect x="306" y="50" width="130" height="195" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+            <rect x="331" y="72" width="80" height="80" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="371" cy="112" r="44" fill="rgba(2,132,199,0.65)"/>
+            <text x="371" y="175" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">✖ EXCÈS</text>
+            <text x="371" y="192" text-anchor="middle" font-size="9.5" fill="#7f1d1d">Débordement sur</text>
+            <text x="371" y="207" text-anchor="middle" font-size="9.5" fill="#7f1d1d">le socket / carte mère</text>
+            <text x="371" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">كمية مفرطة</text>
+          </svg>
+        `
+      },
+      {
+        num: 5,
+        titleFr: "Fixation du Ventirad et branchement du connecteur CPU_FAN",
+        titleAr: "تثبيت المبدد الحراري والمروحة (Ventirad) وتوصيل سلك CPU_FAN",
+        descFr: "1. Fixation mécanique : Positionner le ventirad bien à plat sur le processeur (après avoir retiré le film protecteur sous la base) et serrer les 4 vis ou poussoirs en croix (diagonale 1-2-3-4) pour répartir uniformément la pression.\n2. Alimentation & Régulation : Brancher obligatoirement le connecteur 4 broches (PWM) du ventilateur sur l'embase dédiée CPU_FAN de la carte mère.",
+        descAr: "1. التثبيت الميكانيكي: وضع المبدد الحراري بشكل مستوٍ فوق المعالج (بعد نزع الغلاف البلاستيكي الشفاف من قاعدته) وشد البراغي الأربعة بشكل متقاطع (على شكل X) لتوزيع الضغط بالتساوي.\n2. التوصيل الكهربائي: توصيل كابل المروحة ذي 4 إبر (PWM) حصراً في منفذ CPU_FAN على اللوحة الأم.",
+        roleFr: "Le port CPU_FAN contrôle automatiquement la vitesse du ventilateur (PWM) selon la température du processeur et prévient le BIOS en cas d'arrêt du ventilateur.",
+        roleAr: "يتحكم منفذ CPU_FAN تلقائياً في سرعة المروحة حسب حرارة المعالج ويحمي الجهاز من التلف عند توقفها.",
+        checkQ: "Sur quel connecteur de la carte mère faut-il brancher le câble du ventilateur du processeur ?",
+        checkOpts: ["USB_3.0", "CPU_FAN (4 broches PWM)", "AUDIO_HD"],
+        checkCorrect: 1,
+        svg: `
+          <svg viewBox="0 0 460 280" width="100%" style="max-width:440px;">
+            <rect x="8" y="8" width="444" height="264" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <!-- Left: Cross-tightening order -->
+            <rect x="24" y="28" width="205" height="224" rx="10" fill="#eff6ff" stroke="#0f4c81" stroke-width="2"/>
+            <text x="126" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0a365c">Serrage en Croix (en X)</text>
+            <rect x="64" y="72" width="124" height="124" rx="10" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+            <!-- Diagonal lines -->
+            <line x1="78" y1="86" x2="174" y2="182" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <line x1="174" y1="86" x2="78" y2="182" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,3"/>
+            <!-- 4 Screws numbered 1,2,3,4 -->
+            <circle cx="78" cy="86" r="13" fill="#dc2626"/><text x="78" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1</text>
+            <circle cx="174" cy="182" r="13" fill="#dc2626"/><text x="174" y="187" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2</text>
+            <circle cx="174" cy="86" r="13" fill="#059669"/><text x="174" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">3</text>
+            <circle cx="78" cy="182" r="13" fill="#059669"/><text x="78" y="187" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">4</text>
+            <text x="126" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#0f4c81">Ordre : 1 ➔ 2 puis 3 ➔ 4</text>
+            <text x="126" y="236" text-anchor="middle" font-size="9.5" fill="#334155">الشد المتقاطع يوزع الضغط</text>
+
+            <!-- Right: 4-pin CPU_FAN Header -->
+            <rect x="245" y="28" width="191" height="224" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="2"/>
+            <text x="340" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065f46">Port CPU_FAN (4-pin)</text>
+            <!-- Header body -->
+            <rect x="275" y="75" width="130" height="44" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <rect x="292" y="69" width="70" height="6" fill="#0f172a"/>
+            <!-- 4 pins -->
+            <circle cx="294" cy="97" r="5" fill="#d97706"/>
+            <circle cx="324" cy="97" r="5" fill="#d97706"/>
+            <circle cx="354" cy="97" r="5" fill="#d97706"/>
+            <circle cx="384" cy="97" r="5" fill="#d97706"/>
+
+            <text x="340" y="142" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">1: GND  |  2: +12V</text>
+            <text x="340" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f4c81">3: Tachymètre (RPM)</text>
+            <text x="340" y="174" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">4: Contrôle vitesse PWM</text>
+            <text x="340" y="212" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">Détrompeur mécanique</text>
+            <text x="340" y="228" text-anchor="middle" font-size="9.5" fill="#334155">منفذ تغذية ومراقبة المروحة</text>
+          </svg>
+        `
+      }
+    ];
+
+    const HOTSPOT_DETAILS = [
+      {
+        badge: "Point #1 • Refroidissement Actif",
+        titleFr: "Le Ventirad (Radiateur + Ventilateur)",
+        titleAr: "المبدد الحراري والمروحة (Ventirad)",
+        descFr: "Composé d'une semelle conductrice (cuivre ou aluminium) qui absorbe la chaleur du CPU, d'ailettes augmentant la surface d'échange, et d'un ventilateur qui évacue l'air chaud.",
+        descAr: "يتكون من قاعدة ناقلة للحرارة (نحاس أو ألمنيوم) وشفرات معدنية لزيادة مساحة التبادل الحراري، ومروحة لطرد الهواء الساخن.",
+        safety: "Retirer impérativement le film plastique transparent sous la base du ventirad neuf avant la pose, et serrer les 4 vis en croix (en X)."
+      },
+      {
+        badge: "Point #2 • Interface Thermique",
+        titleFr: "La Pâte Thermique (Thermal Compound)",
+        titleAr: "المعجون الحراري (Pâte thermique)",
+        descFr: "Comble les micro-aspérités remplies d'air entre le capot du CPU (IHS) et la base du radiateur pour assurer une conduction thermique optimale.",
+        descAr: "يملأ الفراغات المجهرية المملوءة بالهواء بين سطح المعالج وقاعدة المبدد لضمان انتقال الحرارة بكفاءة عالية.",
+        safety: "Nettoyer l'ancienne pâte à l'alcool isopropylique puis déposer une seule goutte (taille d'un grain de riz / petit pois) au centre."
+      },
+      {
+        badge: "Point #3 • Orientation & Détrompeur",
+        titleFr: "Le Triangle Doré (Repère d'alignement)",
+        titleAr: "المثلث الذهبي وعلامات التوجيه",
+        descFr: "Repère gravé sur un angle du processeur devant coïncider exactement avec le triangle dessiné sur le socket de la carte mère.",
+        descAr: "علامة مثلثية صغيرة في إحدى زوايا المعالج يجب مطابقتها بدقة مع علامة المثلث على مقبس اللوحة الأم.",
+        safety: "Ne jamais forcer l'insertion : le CPU doit reposer parfaitement à plat avant d'abaisser le levier."
+      },
+      {
+        badge: "Point #4 • Interface Carte Mère",
+        titleFr: "Le Socket CPU (LGA / AM4 / AM5)",
+        titleAr: "مقبس المعالج على اللوحة الأم (Socket)",
+        descFr: "Assure la liaison mécanique et les centaines de connexions électriques (alimentation et bus de données) entre le processeur et la carte mère.",
+        descAr: "يؤمّن التثبيت الميكانيكي ومئات التوصيلات الكهربائية بين المعالج واللوحة الأم.",
+        safety: "Conserver le cache de protection en plastique du socket tant que le processeur n'est pas prêt à être posé."
+      },
+      {
+        badge: "Point #5 • Verrouillage Mécanique",
+        titleFr: "Le Levier de Rétention ZIF",
+        titleAr: "ذراع التثبيت والقفل (Levier ZIF)",
+        descFr: "Permet d'ouvrir le mécanisme de maintien (Zero Insertion Force) lors de la pose du CPU, puis de verrouiller fermement le processeur en position.",
+        descAr: "يتيح فتح المقبس لوضع المعالج دون أي ضغط، ثم إغلاقه بإحكام لتأمين التلامس الكهربائي.",
+        safety: "S'assurer que le levier est bien engagé sous son ergot de verrouillage latéral après fermeture."
+      },
+      {
+        badge: "Point #6 • Alimentation & Contrôle RPM",
+        titleFr: "Le Connecteur CPU_FAN (4 broches PWM)",
+        titleAr: "منفذ مروحة المعالج (CPU_FAN)",
+        descFr: "Embase 4 broches sur la carte mère qui alimente le ventilateur en +12V, lit sa vitesse de rotation (RPM) et ajuste automatiquement sa vitesse via signal PWM.",
+        descAr: "منفذ ذو 4 إبر يغذي المروحة بالكهرباء ويراقب سرعة دورانها وينظمها تلقائياً حسب حرارة المعالج.",
+        safety: "Ne jamais laisser le port CPU_FAN vide au démarrage, sous peine de déclencher une alerte BIOS ou une surchauffe."
+      }
+    ];
+
+    /* ========================================================================
+       2. PHASE NAVIGATION, 120-MIN TIMER & FULLSCREEN
+       ======================================================================== */
+    let activePhase = 0;
+    const totalPhases = 4;
+
+    function navigatePhase(idx) {
+      if (idx < 0 || idx >= totalPhases) return;
+      activePhase = idx;
+
+      document.querySelectorAll(".phase-view").forEach((view, i) => {
+        view.classList.toggle("active", i === idx);
+      });
+
+      document.querySelectorAll(".step-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+
+      document.getElementById("lessonProgressFill").style.width = ((idx + 1) / totalPhases) * 100 + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Keyboard Arrows Navigation
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight") navigatePhase(activePhase + 1);
+      if (e.key === "ArrowLeft") navigatePhase(activePhase - 1);
+    });
+
+    // 120-Minute Countdown Clock
+    let secondsLeft = 120 * 60;
+    let clockTimer = null;
+
+    function renderClock() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      document.getElementById("clockDisplay").textContent =
+        String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function toggleClock() {
+      const btn = document.getElementById("clockToggleBtn");
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+        btn.textContent = "▶";
+      } else {
+        btn.textContent = "⏸";
+        clockTimer = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            renderClock();
+          } else {
+            clearInterval(clockTimer);
+            clockTimer = null;
+            btn.textContent = "▶";
+          }
+        }, 1000);
+      }
+    }
+
+    function resetClock() {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = null;
+      }
+      secondsLeft = 120 * 60;
+      document.getElementById("clockToggleBtn").textContent = "▶";
+      renderClock();
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* ========================================================================
+       3. PHASE 1 & PHASE 2 INTERACTIONS
+       ======================================================================== */
+    function toggleDiscovery(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function revealAllDiscovery() {
+      document.querySelectorAll(".discovery-answer").forEach(el => el.classList.add("open"));
+    }
+
+    function renderElementsHost() {
+      const host = document.getElementById("elementsHost");
+      host.innerHTML = LESSON_ELEMENTS.map((item, idx) => `
+        <div class="el-panel ${idx === 0 ? "active" : ""}" id="el-panel-${idx}">
+          <div style="background: #f8fafc; border: 1px solid var(--slate-border); border-radius: 14px; padding: 1.4rem;">
+            <div class="bilingual-header" style="border-bottom: 2px solid var(--blue-soft); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+              <h3 style="color: var(--blue-deep); font-size: 1.25rem;">${item.num}. ${item.titleFr}</h3>
+              <span class="ar" style="color: var(--blue-accent); font-size: 1.15rem;">${item.titleAr}</span>
+            </div>
+
+            <div class="grid-split">
+              <div>
+                <p style="white-space: pre-line; margin-bottom: 0.85rem; font-size: 0.97rem;">${item.descFr}</p>
+                <p class="ar" style="white-space: pre-line; margin-bottom: 1rem; color: var(--blue-deep); font-size: 0.97rem; background: var(--blue-tint); padding: 0.85rem; border-radius: 8px;">${item.descAr}</p>
+
+                <div style="background: #fefce8; border-left: 4px solid #eab308; padding: 0.85rem; border-radius: 6px; font-size: 0.92rem;">
+                  <strong>🛠️ Application & Règle de sécurité :</strong> ${item.roleFr}
+                  <div class="ar" style="margin-top: 4px; color: #854d0e;">${item.roleAr}</div>
+                </div>
+
+                <div class="quick-check-box">
+                  <strong style="color: #065f46;">⚡ Vérification rapide de compréhension :</strong>
+                  <div style="margin-top: 0.35rem; font-weight: 700;">${item.checkQ}</div>
+                  <div class="qc-options">
+                    ${item.checkOpts.map((opt, oIdx) => `
+                      <button class="qc-btn" onclick="verifyQuickCheck(this, ${oIdx === item.checkCorrect}, 'qc-fb-${idx}')">${opt}</button>
+                    `).join("")}
+                  </div>
+                  <div id="qc-fb-${idx}" style="margin-top: 0.5rem; font-weight: 700; font-size: 0.9rem;"></div>
+                </div>
+              </div>
+
+              <div class="svg-frame">
+                ${item.svg}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showElementCard(idx, tabBtn) {
+      document.querySelectorAll(".el-tab").forEach(t => t.classList.remove("active"));
+      tabBtn.classList.add("active");
+      document.querySelectorAll(".el-panel").forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+      });
+    }
+
+    function verifyQuickCheck(btn, isRight, fbId) {
+      btn.parentElement.querySelectorAll(".qc-btn").forEach(b => b.classList.remove("is-correct", "is-wrong"));
+      const fb = document.getElementById(fbId);
+      if (isRight) {
+        btn.classList.add("is-correct");
+        fb.style.color = "#059669";
+        fb.textContent = "✅ Exact ! Bonne réponse / أحسنت! إجابة صحيحة.";
+      } else {
+        btn.classList.add("is-wrong");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Incorrect, réessayez / إجابة غير صحيحة، حاول مرة أخرى.";
+      }
+    }
+
+    function showHotspotDetail(idx) {
+      const h = HOTSPOT_DETAILS[idx];
+      document.getElementById("hotspotInspector").innerHTML = `
+        <span class="hud-badge" style="align-self: flex-start; background: #38bdf8; color: #0f172a; margin-bottom: 0.75rem;">
+          ${h.badge}
+        </span>
+        <h4 style="font-size: 1.3rem; color: #ffffff; margin-bottom: 0.3rem;">${h.titleFr}</h4>
+        <div class="ar" style="font-size: 1.15rem; color: #7dd3fc; margin-bottom: 1rem;">${h.titleAr}</div>
+        <p style="color: #e2e8f0; margin-bottom: 0.85rem; line-height: 1.6;">${h.descFr}</p>
+        <p class="ar" style="color: #cbd5e1; margin-bottom: 1rem; line-height: 1.6;">${h.descAr}</p>
+        <div style="background: rgba(56, 189, 248, 0.15); border-left: 4px solid #38bdf8; padding: 0.8rem; border-radius: 6px; font-size: 0.92rem;">
+          <strong>🛡️ Précaution atelier :</strong> ${h.safety}
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       4. PHASE 3: FORMATIVE EVALUATION & SUMMARY ACTIVITIES
+       ======================================================================== */
+    function switchEvalTab(idx, btn) {
+      document.querySelectorAll(".eval-sub-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".eval-subview").forEach((v, i) => {
+        v.classList.toggle("active", i === idx);
+      });
+    }
+
+    // Activity 1: Visual Identification (1..6)
+    const VISUAL_PARTS = [
+      { num: 1, correct: "fan", label: "Ventilateur PWM (المروحة)" },
+      { num: 2, correct: "heatsink", label: "Radiateur / Dissipateur thermique (المبدد الحراري)" },
+      { num: 3, correct: "paste", label: "Pâte thermique (المعجون الحراري)" },
+      { num: 4, correct: "cpu", label: "Microprocesseur CPU & Triangle doré (المعالج)" },
+      { num: 5, correct: "socket", label: "Socket & Levier ZIF (المقبس وذراع التثبيت)" },
+      { num: 6, correct: "cpufan", label: "Connecteur 4 broches CPU_FAN (منفذ المروحة)" }
+    ];
+
+    function initVisualIdentification() {
+      const container = document.getElementById("visualRowsContainer");
+      document.getElementById("visualScoreBanner").textContent = "";
+      const shuffledOptions = [...VISUAL_PARTS].sort(() => Math.random() - 0.5);
+
+      container.innerHTML = VISUAL_PARTS.map(part => `
+        <div class="vis-row" id="vis-row-${part.num}">
+          <strong>Repère N° ${part.num} :</strong>
+          <select class="vis-select" id="vis-sel-${part.num}">
+            <option value="">-- Choisir l'élément --</option>
+            ${shuffledOptions.map(o => `<option value="${o.correct}">${o.label}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    }
+
+    function verifyVisualIdentification() {
+      let score = 0;
+      VISUAL_PARTS.forEach(part => {
+        const sel = document.getElementById(`vis-sel-${part.num}`);
+        const row = document.getElementById(`vis-row-${part.num}`);
+        if (sel.value === part.correct) {
+          score++;
+          row.style.background = "#d1fae5";
+          row.style.borderColor = "#059669";
+        } else {
+          row.style.background = "#fee2e2";
+          row.style.borderColor = "#dc2626";
+        }
+      });
+      const banner = document.getElementById("visualScoreBanner");
+      banner.style.color = score === 6 ? "#059669" : "#0f4c81";
+      banner.textContent = `Résultat de l'identification visuelle : ${score} / 6`;
+    }
+
+    // Activity 2: Matching Pairs (5 elements)
+    const PAIR_DATA = [
+      { id: 1, left: "1. Mémoire Cache (L1/L2/L3)", right: "Stocke les données fréquentes à très haute vitesse dans le CPU" },
+      { id: 2, left: "2. Socket LGA (Intel / AM5)", right: "Comporte les broches délicates directement sur la carte mère" },
+      { id: 3, left: "3. Triangle doré & Levier ZIF", right: "Garantissent le bon sens de pose sans aucune force mécanique" },
+      { id: 4, left: "4. Pâte thermique (Grain de riz)", right: "Élimine les micro-bulles d'air isolantes entre le CPU et le radiateur" },
+      { id: 5, left: "5. Connecteur CPU_FAN (4-pin)", right: "Alimente et régule la vitesse PWM du ventilateur du processeur" }
+    ];
+    let currentLeftId = null;
+    let totalPaired = 0;
+
+    function initPairActivity() {
+      currentLeftId = null;
+      totalPaired = 0;
+      document.getElementById("pairFeedback").textContent = "";
+      const shuffledRight = [...PAIR_DATA].sort(() => Math.random() - 0.5);
+
+      document.getElementById("pairLeftList").innerHTML = PAIR_DATA.map(p => `
+        <div class="pair-card" id="p-left-${p.id}" onclick="pickLeftPair(${p.id})">${p.left}</div>
+      `).join("");
+
+      document.getElementById("pairRightList").innerHTML = shuffledRight.map(p => `
+        <div class="pair-card" id="p-right-${p.id}" onclick="pickRightPair(${p.id})">${p.right}</div>
+      `).join("");
+    }
+
+    function pickLeftPair(id) {
+      const el = document.getElementById(`p-left-${id}`);
+      if (el.classList.contains("paired")) return;
+      document.querySelectorAll("#pairLeftList .pair-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      currentLeftId = id;
+    }
+
+    function pickRightPair(rightId) {
+      const fb = document.getElementById("pairFeedback");
+      if (!currentLeftId) {
+        fb.style.color = "#d97706";
+        fb.textContent = "⚠️ Cliquez d'abord sur un élément dans la colonne de gauche.";
+        return;
+      }
+      const rightEl = document.getElementById(`p-right-${rightId}`);
+      if (rightEl.classList.contains("paired")) return;
+
+      const leftEl = document.getElementById(`p-left-${currentLeftId}`);
+      if (currentLeftId === rightId) {
+        leftEl.classList.remove("selected");
+        leftEl.classList.add("paired");
+        rightEl.classList.add("paired");
+        currentLeftId = null;
+        totalPaired++;
+        fb.style.color = "#059669";
+        fb.textContent = totalPaired === 5
+          ? "🏆 Bravo ! Toutes les associations sont réussies (5/5) !"
+          : `✅ Bonne association ! (${totalPaired}/5)`;
+      } else {
+        rightEl.classList.add("mismatch");
+        fb.style.color = "#dc2626";
+        fb.textContent = "❌ Incorrect, réessayez une autre correspondance.";
+        setTimeout(() => rightEl.classList.remove("mismatch"), 600);
+      }
+    }
+
+    // Activity 3: 5-Question QCM
+    const QUIZ_ITEMS = [
+      {
+        q: "1. Quelle caractéristique exprime le nombre de cycles d'instructions exécutés par seconde par un microprocesseur ?",
+        opts: ["La capacité de la mémoire Cache L3 (en Mo)", "La fréquence d'horloge (en GHz)", "La vitesse de rotation du ventilateur (en RPM)"],
+        correct: 1,
+        exp: "La fréquence d'horloge mesurée en Gigahertz (GHz) indique le nombre de milliards de cycles exécutés par seconde."
+      },
+      {
+        q: "2. Quelle est la particularité d'un socket de type LGA (ex. Intel LGA 1700 ou AMD AM5) ?",
+        opts: [
+          "Les broches (pins) se trouvent sur le socket de la carte mère",
+          "Les broches se trouvent sous le processeur",
+          "Il ne nécessite aucun levier de verrouillage"
+        ],
+        correct: 0,
+        exp: "Dans un socket LGA (Land Grid Array), les broches sont intégrées au socket de la carte mère et le processeur a des contacts plats."
+      },
+      {
+        q: "3. Comment repère-t-on le sens exact de montage du processeur sur le socket ?",
+        opts: [
+          "En alignant le triangle doré du CPU avec le repère du socket",
+          "En poussant fortement jusqu'à ce qu'il rentre",
+          "Peu importe le sens, le processeur est symétrique"
+        ],
+        correct: 0,
+        exp: "Le triangle doré situé sur un coin du processeur doit impérativement correspondre au triangle repère du socket."
+      },
+      {
+        q: "4. Quelle quantité de pâte thermique faut-il appliquer sur un processeur avant de fixer le radiateur ?",
+        opts: [
+          "Vider tout le tube sur la carte mère",
+          "Une noisette de la taille d'un grain de riz / petit pois au centre du CPU",
+          "Aucune pâte n'est nécessaire si le ventilateur est rapide"
+        ],
+        correct: 1,
+        exp: "Une petite goutte au centre (méthode du grain de riz) s'étale uniformément sous la pression du radiateur sans déborder."
+      },
+      {
+        q: "5. Sur quel port de la carte mère doit être branché le câble 4 broches du ventilateur du processeur ?",
+        opts: ["CHA_FAN2", "CPU_FAN", "FRONT_AUDIO"],
+        correct: 1,
+        exp: "Le port CPU_FAN assure l'alimentation, la régulation PWM selon la température du CPU et la sécurité BIOS."
+      }
+    ];
+    let currentQuizScore = 0;
+
+    function initQuiz() {
+      currentQuizScore = 0;
+      document.getElementById("quizScoreText").textContent = "Score : 0 / 5";
+      document.getElementById("quizHost").innerHTML = QUIZ_ITEMS.map((item, qIdx) => `
+        <div class="qcm-box" id="quiz-box-${qIdx}">
+          <div style="font-weight: 800; color: var(--blue-deep);">${item.q}</div>
+          <div>
+            ${item.opts.map((opt, oIdx) => `
+              <button class="qcm-opt" onclick="submitQuizChoice(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="qcm-exp" id="quiz-exp-${qIdx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function submitQuizChoice(qIdx, chosenIdx, btn) {
+      const box = document.getElementById(`quiz-box-${qIdx}`);
+      const allBtns = box.querySelectorAll(".qcm-opt");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const item = QUIZ_ITEMS[qIdx];
+      const exp = document.getElementById(`quiz-exp-${qIdx}`);
+      exp.style.display = "block";
+
+      if (chosenIdx === item.correct) {
+        btn.classList.add("opt-right");
+        currentQuizScore++;
+        document.getElementById("quizScoreText").textContent = `Score : ${currentQuizScore} / 5`;
+        exp.style.background = "#d1fae5";
+        exp.style.color = "#064e3b";
+        exp.innerHTML = `✅ <strong>Bonne réponse !</strong> ${item.exp}`;
+      } else {
+        btn.classList.add("opt-wrong");
+        allBtns[item.correct].classList.add("opt-right");
+        exp.style.background = "#fee2e2";
+        exp.style.color = "#7f1d1d";
+        exp.innerHTML = `❌ <strong>Réponse incorrecte.</strong> ${item.exp}`;
+      }
+    }
+
+    // Activity 4: Summary Table
+    const RECAP_DATA = [
+      {
+        num: 1,
+        term: "Caractéristiques du CPU\nخصائص المعالج (GHz, Cores, Cache)",
+        role: "Fréquence (vitesse d'exécution), Cœurs (multitâche parallèle), Mémoire Cache L1/L2/L3 (accès ultra-rapide).",
+        rule: "Adapter le système de refroidissement à l'enveloppe thermique (TDP) du CPU."
+      },
+      {
+        num: 2,
+        term: "Types de Sockets\nأنواع المقابس (LGA, AM4/AM5)",
+        role: "Interface physique et électrique entre le CPU et la carte mère (LGA = pins sur carte mère ; AM4 PGA = pins sous CPU).",
+        rule: "Vérifier la compatibilité stricte Socket CPU / Carte mère et ne jamais toucher les pins."
+      },
+      {
+        num: 3,
+        term: "Montage & Triangle Doré\nتقنية التركيب والمثلث الذهبي",
+        role: "Alignement du repère triangulaire et insertion sans pression mécanique (Zero Insertion Force).",
+        rule: "Relever le levier ZIF avant la pose et ne jamais forcer l'insertion."
+      },
+      {
+        num: 4,
+        term: "Nettoyage & Pâte Thermique\nالتنظيف والمعجون الحراري",
+        role: "Élimine les micro-poches d'air isolantes pour transférer efficacement la chaleur vers le radiateur.",
+        rule: "Nettoyer à l'alcool isopropylique et déposer la taille d'un grain de riz au centre."
+      },
+      {
+        num: 5,
+        term: "Ventirad & Port CPU_FAN\nتثبيت المبدد وسلك CPU_FAN",
+        role: "Dissipe la chaleur dans l'air et régule la vitesse du ventilateur (PWM) selon la température CPU.",
+        rule: "Retirer le film plastique sous le radiateur, serrer en croix (en X) et brancher sur CPU_FAN."
+      }
+    ];
+
+    function initRecapTable() {
+      document.getElementById("recapTableBody").innerHTML = RECAP_DATA.map(row => `
+        <tr>
+          <td style="font-weight: 800; color: var(--blue-pedago);">${row.num}</td>
+          <td style="font-weight: 700; white-space: pre-line;">${row.term}</td>
+          <td class="blur-cell visible" onclick="this.classList.toggle('visible')" title="Cliquer pour masquer/afficher">${row.role}</td>
+          <td class="blur-cell visible" onclick="this.classList.toggle('visible')" title="Cliquer pour masquer/afficher">${row.rule}</td>
+        </tr>
+      `).join("");
+    }
+
+    let cellsVisible = true;
+    function toggleAllRecapCells() {
+      cellsVisible = !cellsVisible;
+      document.querySelectorAll(".blur-cell").forEach(c => c.classList.toggle("visible", cellsVisible));
+    }
+
+    /* ========================================================================
+       INITIALIZATION ON DOM LOAD
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderClock();
+      renderElementsHost();
+      initVisualIdentification();
+      initPairActivity();
+      initQuiz();
+      initRecapTable();
+    });
+  </script>
+<script src="../../assets/js/lesson-common.js"></script>
+</body>
+</html>
